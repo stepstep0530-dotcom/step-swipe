@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>動く点と面積 スワイプ教材</title>
+<meta name="claude:search" content="スマートフォンで左右にスワイプして1コマずつめくる、中学数学の動点問題の教材。長方形の辺の上を点Pが動き、三角形の面積の変化とグラフが同時に進む。途中のコマでは図やグラフを指でなぞると点Pとグラフ上の点が一緒に動く。パラパラ漫画や4コマ漫画のようなコマ送り形式の学習ページ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 静かで明快。生徒が自分の指で進める教材
+   IDEA: 1コマずつめくるパラパラ漫画（4コマ漫画の発想）
+   PICTURE: 長方形の上を動く点Pと、同時に伸びるグラフ
+   COLOUR and TYPE: 紙の白地に墨、区間ごとに赤・橙・青。Zen Kaku Gothic New
+   LAYOUT: 上に図とグラフ、下に1文、最下部にめくる操作 */
+:root{color-scheme:light;--bg:#fbfaf6;--ink:#1d1d1f;--mute:#76736c;--line:#d8d4ca;--card:#fff;--r:#d9402f;--o:#d98200;--b:#2b6fd8;--tipbg:#fff4dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#15171b;--ink:#ecebe7;--mute:#9a988f;--line:#3a3d44;--card:#1f2227;--r:#ff6a55;--o:#ffad33;--b:#5c9bff;--tipbg:#2e2614}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#15171b;--ink:#ecebe7;--mute:#9a988f;--line:#3a3d44;--card:#1f2227;--r:#ff6a55;--o:#ffad33;--b:#5c9bff;--tipbg:#2e2614}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden}
+.r{color:var(--r)}.o{color:var(--o)}.bl{color:var(--b)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100vh;height:100dvh;max-width:480px;margin:0 auto;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;touch-action:none;user-select:none;-webkit-user-select:none}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 2px}
+.ttl{font-weight:900;font-size:15px}
+.goal{font-size:13px;font-weight:700;border:1.5px solid var(--ink);border-radius:999px;padding:2px 10px;white-space:nowrap}
+#tip{margin:6px 14px 0;padding:10px 12px;border:2.5px solid var(--o);border-radius:12px;background:var(--tipbg);text-align:center;font-size:20px;font-weight:900;line-height:1.3}
+#tip[hidden]{display:none}
+header{grid-row:1}#tip{grid-row:2}.fig{grid-row:3}#cap{grid-row:4}footer{grid-row:5}
+#tip i{font-style:normal;color:var(--o);display:inline-block;animation:sway 1.2s ease-in-out infinite}
+#tip i:last-child{animation-direction:reverse}
+@keyframes sway{50%{transform:translateX(-5px)}}
+#tip small{display:block;font-size:14px;font-weight:700;color:var(--mute);margin-top:2px}
+.fig{position:relative}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+</style>
+<main id="app">
+<header><div class="ttl">動く点と面積</div><div class="goal">求める：△PBCの面積 y cm²</div></header>
+<div id="tip" hidden><i>◀</i> 指でなぞって、Pを動かそう <i>▶</i><small>図の上でも、グラフの上でも動く</small></div>
+<div class="fig"><svg id="sv" viewBox="0 0 360 490" preserveAspectRatio="xMidYMid meet" aria-label="長方形ABCDと点P、面積のグラフ"></svg></div>
+<style>
+#cap{padding:4px 18px 2px;min-height:9.6em}
+#m{font-size:20px;font-weight:900;line-height:1.4;margin:0 0 4px;text-wrap:balance}
+#s{font-size:16px;margin:0;line-height:1.65}
+#live{margin:6px 0 0;font-size:15px;font-weight:700;min-height:1.5em;font-variant-numeric:tabular-nums}
+.prob{display:block;font-size:15px;line-height:1.7}
+.nw{white-space:nowrap}
+.q{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.ans{display:inline-block;font-weight:900;border:2px solid currentColor;border-radius:6px;padding:0 8px;margin-top:4px}
+.txt{width:auto;height:44px;border-radius:999px;padding:0 20px;font:700 16px/1 inherit;margin-top:8px}
+footer{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:6px;padding:4px 10px calc(10px + env(safe-area-inset-bottom))}
+button{height:48px;width:48px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 26px/1 inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+button:disabled{opacity:.25}
+#dots{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+#dots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:transform .2s}
+#dots i.sc{border-radius:1px;background:var(--mute);opacity:.5}
+#dots i.on{background:var(--ink);opacity:1;transform:scale(1.35)}
+#hint{text-align:center;font-size:13px;color:var(--mute);margin-top:5px}
+</style>
+<section id="cap" aria-live="polite"><p id="m"></p><p id="s"></p><p id="live"></p></section>
+<footer>
+<button id="pv" aria-label="前のコマ">‹</button>
+<div><div id="dots"></div><div id="hint"></div></div>
+<button id="nx" aria-label="次のコマ">›</button>
+</footer>
+</main>
+<script>
+{
+const sv=document.getElementById('sv'),mEl=document.getElementById('m'),sEl=document.getElementById('s'),lv=document.getElementById('live');
+const dots=document.getElementById('dots'),hint=document.getElementById('hint'),pv=document.getElementById('pv'),nx=document.getElementById('nx');
+const R='var(--r)',O='var(--o)',B='var(--b)';
+const yOf=x=>x<=6?4*x:x<=14?24:4*(20-x);
+const hOf=x=>x<=6?x:x<=14?6:20-x;
+const col=x=>x<=6?R:x<=14?O:B;
+const Pof=x=>x<=6?[60,220-30*x]:x<=14?[60+30*(x-6),40]:[300,40+30*(x-14)];
+const gx=x=>50+14*x,gy=y=>462-5.5*y;
+const fmt=v=>Math.abs(v-Math.round(v))<1e-6?String(Math.round(v)):v.toFixed(1);
+const SEG=[[0,6,R],[6,14,O],[14,20,B]];
+
+/* コマの台本：x＝Pの位置（秒）、tr＝グラフを描く、h＝高さを見せる、base＝底辺を強調、
+   edges＝辺の色分け、full＝グラフ全体を薄く、fl＝式のラベル、hy＝横の点線、range＝指でなぞるコマ */
+const F=[
+{x:0,m:'問題',s:'<span class="prob">長方形ABCDで、AB＝6cm、BC＝8cmである。点PはBを出発し、辺の上をB→A→D→Cの順に毎秒1cmの速さで進み、Cで止まる。出発してからx秒後の△PBCの面積をycm²とする。<br><span class="q">(1) x＝3のとき、yの値を求めなさい。</span><br><span class="q">(2) yをxの式で表しなさい。</span><br><span class="q">(3) y＝16になるのは何秒後か。</span></span>'},
+{x:0,tr:1,m:'スタート。PはBにいる。',s:'まだ三角形になっていない。高さ0なので、<span class="nw">y＝0</span>。'},
+{x:3,base:1,h:1,m:'底辺BCは8cmのまま。変わるのは高さだけ。',s:'y＝8×高さ÷2＝<b>4×高さ</b><br>高さを追いかければ、yが分かる。'},
+{x:3,tr:1,h:1,m:'3秒後、高さは3cm。',s:'y＝4×3＝12<br><span class="ans">(1)の答え　12</span>'},
+{x:6,tr:1,h:1,m:'6秒後、PはAに着く。',s:'高さは毎秒1cmずつのびた。<br><b class="r">y＝4x（0≦x≦6）</b>'},
+{x:6,tr:1,h:1,range:[6,14],m:'図を指でなぞって、Pを動かそう。',s:'PはAとDの間だけ動く。三角形の形は変わる。では、面積は？',reveal:'形がどれだけ変わっても、底辺8cm・高さ6cmのまま。だから面積は24のまま。'},
+{x:14,tr:1,h:1,m:'Dに着くまで、ずっとy＝24。',s:'Pは8秒も歩いたのに、面積は1cm²も増えない。<br><b class="o">y＝24（6≦x≦14）</b>'},
+{x:17,tr:1,h:1,m:'DC上では、高さが縮んでいく。',s:'高さ＝20−x なので、y＝4×(20−x)<br><b class="bl">y＝−4x＋80（14≦x≦20）</b>'},
+{x:20,tr:1,m:'20秒後、PはCに着いて止まる。',s:'三角形はぺしゃんこ。y＝0。<br>おつかれさま、P。'},
+{x:20,tr:1,edges:1,fl:1,m:'まとめ：辺が変わると、式が変わる。',s:'<b class="r">BA上　y＝4x</b>　<b class="o">AD上　y＝24</b><br><b class="bl">DC上　y＝−4x＋80</b>　<span class="ans">(2)の答え</span>'},
+{x:0,tr:1,edges:1,full:1,hy:16,range:[0,20],find:1,m:'面積が16になるのは何秒後？',s:'指で図かグラフをなぞってPを動かし、横の点線と重なる所を探そう。'},
+{x:16,ghost:[4],edges:1,full:1,fl:1,hy:16,m:'高さ4cmになる場所は、2か所ある。',s:'<b class="r">4x＝16 → x＝4</b>　<b class="bl">−4x＋80＝16 → x＝16</b><br><span class="ans">(3)の答え　4秒後と16秒後</span>'},
+{x:0,np:1,edges:1,full:1,hy:20,m:'では、面積が20になるのは何秒後？',s:'答えは次のコマ。考えてから、めくろう。'},
+{x:15,ghost:[5],edges:1,full:1,fl:1,hy:20,m:'答え　5秒後と15秒後',s:'<b class="r">4x＝20 → x＝5</b>　<b class="bl">−4x＋80＝20 → x＝15</b><br><button class="txt" id="rs">最初から</button>'}
+];
+
+let cur=0,xv=0,anim=0,moved=0,found=[],last=null,touched=0,pid=0,pt0=0;
+const tip=document.getElementById('tip'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+dots.innerHTML=F.map(f=>`<i class="${f.range?'sc':''}"></i>`).join('');
+
+function trail(x,w,op){
+  let s='';
+  for(const [a,b,c] of SEG){ if(x<=a) break; const e=Math.min(b,x),[x1,y1]=Pof(a),[x2,y2]=Pof(e);
+    s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/>`;}
+  return s;
+}
+function trace(x,op){
+  let s='';
+  for(const [a,b,c] of SEG){ if(x<=a) break; const e=Math.min(b,x);
+    s+=`<line x1="${gx(a)}" y1="${gy(yOf(a))}" x2="${gx(e)}" y2="${gy(yOf(e))}" stroke="${c}" stroke-width="4" stroke-linecap="round" opacity="${op}"/>`;}
+  return s;
+}
+function pDot(x,ghost){
+  const [px,py]=Pof(x),c=col(x);
+  if(ghost) return `<circle cx="${px}" cy="${py}" r="9" fill="var(--bg)" stroke="${c}" stroke-width="2.5" stroke-dasharray="4 3"/>`;
+  const edge=px<=60||px>=300,lx=px<=60?px-17:px>=300?px+17:px,ly=!edge?py-15:py>200?py-10:py<60?py+20:py+5;
+  return `<circle cx="${px}" cy="${py}" r="9" fill="${c}" stroke="var(--bg)" stroke-width="2.5"/><text x="${lx}" y="${ly}" text-anchor="middle" font-size="16" font-weight="900" fill="${c}">P</text>`;
+}
+function gDot(x,lab){
+  const c=col(x),X=gx(x),Y=gy(yOf(x));
+  let s=`<line x1="${X}" y1="${Y}" x2="${X}" y2="462" stroke="${c}" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="${X}" cy="${Y}" r="6.5" fill="${c}" stroke="var(--bg)" stroke-width="2"/>`;
+  if(lab){const ed=x>18.5,ax=ed?'end':'start';s+=`<text x="${ed?X-14:X+10}" y="${ed?Y-4:Y-10}" text-anchor="${ax}" font-size="14" font-weight="700" fill="${c}">${lab}</text>`;}
+  return s;
+}
+function draw(){
+  const f=F[cur],x=xv,[px,py]=Pof(x),h=hOf(x),c=col(x),sc=!!f.range;
+  const T=(X,Y,t,o='')=>`<text x="${X}" y="${Y}" ${o} fill="var(--ink)" font-size="15" font-weight="700">${t}</text>`;
+  let s='<g font-family="Zen Kaku Gothic New,Hiragino Sans,sans-serif">';
+  s+=`<rect x="60" y="40" width="240" height="180" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+  if(f.edges) s+=trail(20,5,.3);
+  s+=trail(x,5,.95);
+  if(f.base) s+=`<line x1="60" y1="220" x2="300" y2="220" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><text x="180" y="245" text-anchor="middle" font-size="15" font-weight="900" fill="var(--ink)">底辺 8cm（ずっと同じ）</text>`;
+  if(!f.np&&h>0.01) s+=`<polygon points="${px},${py} 60,220 300,220" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if(!f.np&&f.h&&h>0.3){const lx=px>=300?px-10:px+10,an=px>=300?'end':'start';
+    s+=`<line x1="${px}" y1="${py}" x2="${px}" y2="220" stroke="${c}" stroke-width="3" stroke-dasharray="7 5"/><text x="${lx}" y="${(py+220)/2+5}" text-anchor="${an}" font-size="15" font-weight="900" fill="${c}">高さ${sc?h.toFixed(1):fmt(h)}cm</text>`;}
+  s+=T(44,36,'A','text-anchor="end"')+T(44,236,'B','text-anchor="end"')+T(316,236,'C')+T(316,36,'D');
+  if(f.np||px>60||Math.abs(py-135)>24) s+=`<text x="28" y="135" text-anchor="middle" font-size="13" fill="var(--mute)">6cm</text>`;
+  if(!f.base) s+=`<text x="180" y="240" text-anchor="middle" font-size="13" fill="var(--mute)">8cm</text>`;
+  (f.ghost||[]).forEach(g=>{s+=pDot(g,1);});
+  if(sc&&!touched){const r=15+5*Math.sin((performance.now()-pt0)/180);s+=`<circle cx="${px}" cy="${py}" r="${r}" fill="none" stroke="${c}" stroke-width="3" opacity=".55"/>`;}
+  if(!f.np) s+=pDot(x);
+  /* グラフ */
+  s+=`<line x1="50" y1="462" x2="342" y2="462" stroke="var(--ink)" stroke-width="1.8"/><line x1="50" y1="462" x2="50" y2="300" stroke="var(--ink)" stroke-width="1.8"/>`;
+  s+=T(348,467,'x','font-style="italic"')+T(50,293,'y','text-anchor="middle" font-style="italic"')+T(38,480,'O','text-anchor="middle"');
+  [6,14,20].forEach(t=>{s+=`<line x1="${gx(t)}" y1="462" x2="${gx(t)}" y2="${gy(24)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${gx(t)}" y="481" text-anchor="middle" font-size="13" fill="var(--mute)">${t}</text>`;});
+  [12,24].filter(t=>t!==f.hy).forEach(t=>{s+=`<text x="43" y="${gy(t)+5}" text-anchor="end" font-size="13" fill="var(--mute)">${t}</text>`;});
+  if(f.hy) s+=`<line x1="50" y1="${gy(f.hy)}" x2="${gx(20)}" y2="${gy(f.hy)}" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/><text x="43" y="${gy(f.hy)+5}" text-anchor="end" font-size="14" font-weight="900" fill="var(--ink)">${f.hy}</text>`;
+  if(f.full) s+=trace(20,.28);
+  if(f.tr||sc) s+=trace(x,1);
+  if(f.fl) s+=`<text x="102" y="420" font-size="14" font-weight="900" fill="${R}">y＝4x</text><text x="${gx(10)}" y="${gy(24)-9}" text-anchor="middle" font-size="14" font-weight="900" fill="${O}">y＝24</text><text x="272" y="420" text-anchor="end" font-size="14" font-weight="900" fill="${B}">y＝−4x＋80</text>`;
+  (f.ghost||[]).forEach(g=>{s+=gDot(g,`${g}秒`);});
+  found.forEach(g=>{if(f.find) s+=`<circle cx="${gx(g)}" cy="${gy(16)}" r="11" fill="none" stroke="${col(g)}" stroke-width="2.5"/>`;});
+  if(f.ghost) s+=gDot(x,`${x}秒`);
+  else if(f.tr&&!sc) s+=gDot(x,f.fl?'':`y＝${fmt(yOf(x))}`);
+  else if(sc) s+=gDot(x,'');
+  s+='</g>';
+  sv.innerHTML=s;
+  if(sc) lv.innerHTML=`x＝${x.toFixed(1)}秒　高さ${h.toFixed(1)}cm　<span style="color:${c}">y＝${yOf(x).toFixed(1)}cm²</span>`;
+}
+
+function go(i){
+  if(i<0||i>=F.length) return;
+  cur=i;const f=F[i];
+  mEl.innerHTML=f.m;sEl.innerHTML=f.s;lv.textContent='';
+  moved=0;found=[];last=null;touched=0;cancelAnimationFrame(pid);tip.hidden=!f.range;
+  [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+  pv.disabled=i===0;nx.disabled=i===F.length-1;
+  hint.textContent=f.range?'図かグラフをなぞるとPが動く／めくるのは文字の上で':`${i+1} / ${F.length}　左右にスワイプしてめくる`;
+  tweenTo(f.x);
+}
+function tweenTo(t){
+  cancelAnimationFrame(anim);
+  const a=xv,t0=performance.now(),d=Math.abs(t-a)<1e-6?0:430;
+  const step=n=>{const k=d?Math.min(1,(n-t0)/d):1,e=k<.5?2*k*k:1-((-2*k+2)**2)/2;xv=a+(t-a)*e;draw();if(k<1) anim=requestAnimationFrame(step);else if(F[cur].range&&!touched){pt0=performance.now();pulse();}};
+  anim=requestAnimationFrame(step);
+}
+function pulse(){
+  const f=F[cur];if(!f.range||touched) return;
+  const t=performance.now()-pt0;
+  if(!still&&t<2800){const k=Math.sin(Math.PI*t/1400);xv=f.x+2.5*k*k;}else xv=f.x;
+  draw();pid=requestAnimationFrame(pulse);
+}
+function toX(e){
+  const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
+  const q=p.matrixTransform(sv.getScreenCTM().inverse());
+  if(q.y>270) return (q.x-50)/14;
+  const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const y1=cl(q.y,40,220),x2=cl(q.x,60,300),y3=cl(q.y,40,220);
+  const c=[[Math.hypot(q.x-60,q.y-y1),(220-y1)/30],[Math.hypot(q.x-x2,q.y-40),6+(x2-60)/30],[Math.hypot(q.x-300,q.y-y3),14+(y3-40)/30]];
+  c.sort((u,v)=>u[0]-v[0]);return c[0][1];
+}
+function scrub(e){
+  const f=F[cur],[a,b]=f.range;
+  if(!touched){touched=1;cancelAnimationFrame(pid);}
+  let x=Math.max(a,Math.min(b,toX(e)));
+  if(f.find&&Math.abs(yOf(x)-16)<0.7){x=x<10?4:16;if(!found.includes(x)) found.push(x);}
+  if(last!==null) moved+=Math.abs(x-last);last=x;
+  cancelAnimationFrame(anim);xv=x;
+  if(f.reveal&&moved>3) sEl.textContent=f.reveal;
+  if(f.find&&found.length) sEl.innerHTML=found.length===2?'2か所とも見つけた。次のコマで、式で確かめよう。':`1つ見つけた（${found[0]}秒後）。もう1か所ある。`;
+  draw();
+}
+
+const app=document.getElementById('app');
+let sx=0,sy=0,sw=0,scr=0;
+app.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button')) return;
+  if(F[cur].range&&e.target.closest('svg')){scr=1;sv.setPointerCapture(e.pointerId);scrub(e);return;}
+  sw=1;sx=e.clientX;sy=e.clientY;
+});
+app.addEventListener('pointermove',e=>{if(scr) scrub(e);});
+const end=e=>{
+  if(scr){scr=0;return;}
+  if(!sw) return;sw=0;
+  const dx=e.clientX-sx,dy=e.clientY-sy;
+  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)) go(cur+(dx<0?1:-1));
+};
+app.addEventListener('pointerup',end);
+app.addEventListener('pointercancel',()=>{scr=0;sw=0;});
+pv.addEventListener('click',()=>go(cur-1));
+nx.addEventListener('click',()=>go(cur+1));
+document.getElementById('cap').addEventListener('click',e=>{if(e.target.id==='rs') go(0);});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight') go(cur+1);if(e.key==='ArrowLeft') go(cur-1);});
+go(0);
+}
+</script>
+</body>
+</html>
