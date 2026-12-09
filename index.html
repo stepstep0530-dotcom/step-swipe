@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>STEP教育学館 スワイプ教材</title>
+<meta name="description" content="STEP教育学館のスワイプ教材の目次。スマートフォンで1コマずつめくって学ぶ教材の一覧。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 目次ページ：棚（科目・単元）→ 中身（教材）の二段
+   教材を足すときは、下の LIST に1行足すだけ。棚は自動でできる */
+:root{color-scheme:light;--bg:#f6f8fb;--ink:#1b2333;--mute:#5f6b7d;--line:#d3dbe6;--card:#fff;--navy:#1f3a68;--sky:#4a9fd8;--soft:#e7f2fb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+header{border-bottom:3px solid var(--navy);padding-bottom:12px;margin-bottom:14px}
+.school{font-size:14px;font-weight:700;color:var(--sky);letter-spacing:.06em}
+h1{margin:2px 0 6px;font-size:26px;font-weight:900;color:var(--navy);line-height:1.3}
+.how{margin:0;font-size:15px;color:var(--mute)}
+.subj{margin:22px 0 8px;font-size:15px;font-weight:900;color:var(--mute);letter-spacing:.08em}
+details{background:var(--card);border:1.5px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+details[open]{border-color:var(--navy)}
+summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+summary::-webkit-details-marker{display:none}
+summary .nm{flex:1;font-size:20px;font-weight:900}
+summary .ct{font-size:15px;font-weight:700;color:var(--mute);border:1.5px solid var(--line);border-radius:999px;padding:0 10px}
+summary .ar{font-size:18px;color:var(--navy);transition:transform .2s}
+details[open] summary .ar{transform:rotate(90deg)}
+summary:focus-visible{outline:3px solid var(--sky);outline-offset:-3px;border-radius:14px}
+ul{list-style:none;margin:0;padding:0 10px 10px}
+li a{display:block;text-decoration:none;color:inherit;border-top:1px solid var(--line);padding:12px 8px 12px 10px;border-left:4px solid var(--sky);border-radius:4px;margin-top:6px;background:var(--soft)}
+li a:active{background:#d6e9f8}
+li a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.tt{display:block;font-size:18px;font-weight:900;color:var(--navy)}
+.can{display:block;font-size:15px;margin-top:2px;text-wrap:balance}
+.meta{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+footer{margin-top:28px;font-size:12px;color:var(--mute);text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="school">STEP教育学館</div>
+<h1>スワイプ教材</h1>
+<p class="how">見たい単元を押すと、教材が開く。<br>教材は、指でめくって1コマずつ進もう。</p>
+</header>
+<main id="shelves"></main>
+<footer>© STEP教育学館</footer>
+</div>
+<script>
+/* 台帳（Googleスプレッドシート）と同じ順の項目：科目／単元／教材名／できるようになること／ファイル名／コマ数／なぞる
+   棚のURL：…/step-swipe/#棚の記号 で、その棚が開いた状態になる */
+const SHELF={
+  '数学|関数':'kansu'
+};
+const LIST=[
+  ['数学','関数','動く点と面積','動く点がつくる面積を、図とグラフで表せる','ugokuten-menseki.html',14,1]
+];
+
+const box=document.getElementById('shelves');
+const order=[],group={};
+LIST.forEach(r=>{const k=r[0]+'|'+r[1];if(!group[k]){group[k]=[];order.push(k);}group[k].push(r);});
+let lastSubj='',html='';
+order.forEach(k=>{
+  const [subj,unit]=k.split('|'),items=group[k],id=SHELF[k]||'';
+  if(subj!==lastSubj){html+=`<h2 class="subj">${subj}</h2>`;lastSubj=subj;}
+  html+=`<details id="${id}"><summary><span class="nm">${unit}</span><span class="ct">${items.length}本</span><span class="ar" aria-hidden="true">▶</span></summary><ul>`;
+  items.forEach(r=>{
+    html+=`<li><a href="${r[4]}"><span class="tt">${r[2]}</span><span class="can">${r[3]}</span><span class="meta">${r[5]}コマ${r[6]?'　指でなぞるコマあり':''}</span></a></li>`;
+  });
+  html+='</ul></details>';
+});
+box.innerHTML=html;
+function openHash(){const id=decodeURIComponent(location.hash.slice(1));if(!id) return;const d=document.getElementById(id);if(d&&d.tagName==='DETAILS'){d.open=true;d.scrollIntoView({block:'start'});}}
+openHash();addEventListener('hashchange',openHash);
+</script>
+</body>
+</html>
