@@ -41,7 +41,7 @@ header{grid-row:1}#tip{grid-row:2}.fig{grid-row:3}#cap{grid-row:4}footer{grid-ro
 </style>
 <main id="app">
 <header><div class="ttl">動く点と面積</div><div class="goal">求める：△PBCの面積 y cm²</div></header>
-<div id="tip" hidden><i>◀</i> 指でなぞって、Pを動かそう <i>▶</i><small>図の上でも、グラフの上でも動く</small></div>
+<div id="tip" hidden><i>◀</i> 指でなぞって、Pを動かそう <i>▶</i><small>めくるときは、一番下の帯をスワイプ</small></div>
 <div class="fig"><svg id="sv" viewBox="0 0 360 490" preserveAspectRatio="xMidYMid meet" aria-label="長方形ABCDと点P、面積のグラフ"></svg></div>
 <style>
 #cap{padding:4px 18px 2px;min-height:9.6em}
@@ -54,6 +54,11 @@ header{grid-row:1}#tip{grid-row:2}.fig{grid-row:3}#cap{grid-row:4}footer{grid-ro
 .ans{display:inline-block;font-weight:900;border:2px solid currentColor;border-radius:6px;padding:0 8px;margin-top:4px}
 .txt{width:auto;height:44px;border-radius:999px;padding:0 20px;font:700 16px/1 inherit;margin-top:8px}
 footer{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:6px;padding:4px 10px calc(10px + env(safe-area-inset-bottom))}
+#dots{grid-column:1/-1;margin-bottom:2px}
+#band{height:52px;border:2px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card);touch-action:none}
+#band b{font-size:15px;font-weight:900;letter-spacing:.02em}
+#band span{font-size:12px;color:var(--mute)}
+#band.on{border:2.5px solid var(--o);background:var(--tipbg)}
 button{height:48px;width:48px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 26px/1 inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
 button:disabled{opacity:.25}
@@ -61,12 +66,12 @@ button:disabled{opacity:.25}
 #dots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:transform .2s}
 #dots i.sc{border-radius:1px;background:var(--mute);opacity:.5}
 #dots i.on{background:var(--ink);opacity:1;transform:scale(1.35)}
-#hint{text-align:center;font-size:13px;color:var(--mute);margin-top:5px}
 </style>
 <section id="cap" aria-live="polite"><p id="m"></p><p id="s"></p><p id="live"></p></section>
 <footer>
+<div id="dots"></div>
 <button id="pv" aria-label="前のコマ">‹</button>
-<div><div id="dots"></div><div id="hint"></div></div>
+<div id="band"><b>◀ ここをスワイプしてめくる ▶</b><span id="hint"></span></div>
 <button id="nx" aria-label="次のコマ">›</button>
 </footer>
 </main>
@@ -103,7 +108,7 @@ const F=[
 ];
 
 let cur=0,xv=0,anim=0,moved=0,found=[],last=null,touched=0,pid=0,pt0=0;
-const tip=document.getElementById('tip'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const band=document.getElementById('band'),tip=document.getElementById('tip'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 dots.innerHTML=F.map(f=>`<i class="${f.range?'sc':''}"></i>`).join('');
 
 function trail(x,w,op){
@@ -173,7 +178,7 @@ function go(i){
   moved=0;found=[];last=null;touched=0;cancelAnimationFrame(pid);tip.hidden=!f.range;
   [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
   pv.disabled=i===0;nx.disabled=i===F.length-1;
-  hint.textContent=f.range?'図かグラフをなぞるとPが動く／めくるのは文字の上で':`${i+1} / ${F.length}　左右にスワイプしてめくる`;
+  hint.textContent=f.range?`${i+1} / ${F.length}　図の上では、Pが動く`:`${i+1} / ${F.length}`;band.classList.toggle('on',!!f.range);
   tweenTo(f.x);
 }
 function tweenTo(t){
@@ -214,6 +219,7 @@ let sx=0,sy=0,sw=0,scr=0;
 app.addEventListener('pointerdown',e=>{
   if(e.target.closest('button')) return;
   if(F[cur].range&&e.target.closest('svg')){scr=1;sv.setPointerCapture(e.pointerId);scrub(e);return;}
+  if(F[cur].range&&!e.target.closest('#band')) return;
   sw=1;sx=e.clientX;sy=e.clientY;
 });
 app.addEventListener('pointermove',e=>{if(scr) scrub(e);});
