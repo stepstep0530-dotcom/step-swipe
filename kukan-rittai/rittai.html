@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>空間図形　円柱（見取り図・投影図・展開図・回転体）</title>
+<meta name="claude:search" content="中学1年の空間図形で使う、円柱を指で回して見る学習ページ。見取り図・真上・真正面・投影図・展開図・回転体の6つのボタンがあり、円柱が自動で回ったり開いたりする。展開図では底面の円が側面の辺の上を転がり、横の長さが円周になることを見せ、表面積の計算を示す。展開図の画面では半径と高さを指で変えられ、表面積の数字も一緒に変わる。">
+<style>html{padding-top:env(safe-area-inset-top)}</style>
+<style>
+  :root{
+    --navy:#1b3a6b; --navy2:#2d5a9e; --sky:#e8f3fb; --line:#c9d6e6;
+    --base:#a9d8f2; --baseDark:#3f86bd; --side:#f7c08a; --sideDark:#c06a20;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#fff;color:#1d2b3a;
+    font-family:"BIZ UDPGothic","BIZ UDゴシック","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif;
+    -webkit-text-size-adjust:100%;}
+  #app{display:flex;flex-direction:column;height:100vh;height:100dvh;
+    padding-bottom:env(safe-area-inset-bottom);}
+  header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+    padding:8px 12px;border-bottom:2px solid var(--navy);}
+  header h1{font-size:16px;color:var(--navy);font-weight:700;letter-spacing:.02em}
+  header small{font-size:10px;color:#6b7a8c}
+  #stage{position:relative;flex:1 1 auto;min-height:220px;touch-action:none;background:#fbfdff;}
+  #stage canvas{display:block;width:100%;height:100%;touch-action:none}
+  #hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--navy);
+    background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:14px;padding:4px 10px;
+    pointer-events:none;transition:opacity .6s}
+  #proj{position:absolute;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;transition:opacity .5s}
+  #proj.show{opacity:1}
+  #proj svg{width:100%;height:100%;max-width:520px}
+  #info{flex:0 0 auto;height:30vh;min-height:150px;max-height:230px;overflow-y:auto;
+    padding:10px 14px;border-top:1px solid var(--line);background:#fff;font-size:14px;line-height:1.65;}
+  #info h2{font-size:15px;color:var(--navy);margin-bottom:4px}
+  #info .rule{display:inline-block;border:2px solid var(--navy);border-radius:6px;padding:1px 8px;margin:2px 0 6px;font-weight:700}
+  #info .row{display:flex;align-items:flex-start;gap:8px;margin:3px 0}
+  #info .sw{flex:0 0 22px;height:18px;border:1.5px solid #333;border-radius:3px;margin-top:3px}
+  .sw.base{background-color:var(--base);
+    background-image:repeating-linear-gradient(45deg,transparent 0 4px,var(--baseDark) 4px 5.5px)}
+  .sw.side{background-color:var(--side);
+    background-image:radial-gradient(var(--sideDark) 1.3px,transparent 1.6px);background-size:6px 6px}
+  .sw.total{background:#fff;border-style:double;border-width:4px}
+  #info b.ans{font-size:15px}
+  #info .sub{color:#4a5a6c;font-size:13px}
+  #info button.inner{margin-top:6px;font:inherit;font-size:14px;font-weight:700;color:var(--navy);
+    background:var(--sky);border:2px solid var(--navy);border-radius:8px;padding:6px 12px}
+  #info .dot-sep{border-top:1.5px dashed #9aa8b8;margin:6px 0}
+  nav{flex:0 0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px 6px 8px;
+    border-top:2px solid var(--navy);background:#f4f8fc}
+  nav button{font:inherit;font-size:12.5px;font-weight:700;color:var(--navy);background:#fff;
+    border:1.5px solid var(--line);border-radius:8px;min-height:52px;padding:4px 2px;line-height:1.25;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  nav button .ic{display:block;font-size:17px;line-height:1.1;margin-bottom:2px}
+  nav button.on{border:2.5px solid var(--navy);background:var(--sky)}
+  #app.net #info{height:46vh;max-height:380px}
+  #info .sliders{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin:0 0 4px;padding:4px 8px;
+    border:1.5px solid var(--line);border-radius:8px;background:#f7fafd}
+  #info .sliders label{display:flex;flex-direction:column;font-weight:700;color:var(--navy);font-size:13px}
+  #info .sliders output{font-size:16px;margin-left:4px}
+  #info .sliders input{width:100%;height:28px;accent-color:#1b3a6b}
+  #info .rollmsg{margin-top:4px}
+  @media (min-width:600px){ nav button{font-size:14px} #info{font-size:15px} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>空間図形　円柱</h1>
+    <small>© STEP教育学館</small>
+  </header>
+
+  <div id="stage">
+    <div id="proj"></div>
+    <div id="hint">指でなぞると、円柱が回るよ</div>
+  </div>
+
+  <div id="info"></div>
+
+  <nav id="nav">
+    <button data-m="mitori" class="on"><span class="ic">◇</span>見取り図</button>
+    <button data-m="ue"><span class="ic">◎</span>上から</button>
+    <button data-m="shomen"><span class="ic">▭</span>正面</button>
+    <button data-m="toei"><span class="ic">⊟</span>投影図</button>
+    <button data-m="tenkai"><span class="ic">✂</span>展開図</button>
+    <button data-m="kaiten"><span class="ic">↻</span>回転体</button>
+  </nav>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+'use strict';
+// ===== 円柱の大きさ（cm）：展開図の画面で指で変えられる =====
+let R = 3, H = 5;
+const PI = Math.PI;
+const FONT = '"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif';
+const NAVY = 0x1b3a6b;
+const piStr = n => (n === 1 ? 'π' : n + 'π');
+
+const app   = document.getElementById('app');
+const stage = document.getElementById('stage');
+const info  = document.getElementById('info');
+const hint  = document.getElementById('hint');
+const proj  = document.getElementById('proj');
+
+// ===== 描画の準備 =====
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setClearColor(0xfbfdff);
+stage.insertBefore(renderer.domElement, proj);
+
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-1,1,1,-1,0.1,200);
+scene.add(camera);
+scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+const dl = new THREE.DirectionalLight(0xffffff, 0.45); dl.position.set(0.3,0.6,1); camera.add(dl);
+
+const cam = {az: 35*PI/180, el: 24*PI/180, fh: 11, tx:0, ty:2.5, tz:0};
+let camAnim = null;
+
+// ===== 模様（色が見分けにくくても区別できるように） =====
+function patternTex(kind){
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  if(kind === 'base'){
+    g.fillStyle = '#a9d8f2'; g.fillRect(0,0,64,64);
+    g.strokeStyle = '#3f86bd'; g.lineWidth = 4;
+    for(let i=-64;i<128;i+=16){ g.beginPath(); g.moveTo(i,64); g.lineTo(i+64,0); g.stroke(); }
+  } else {
+    g.fillStyle = '#f7c08a'; g.fillRect(0,0,64,64);
+    g.fillStyle = '#c06a20';
+    for(let y=8;y<64;y+=16) for(let x=8;x<64;x+=16){ g.beginPath(); g.arc(x,y,2.6,0,2*PI); g.fill(); }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+const texBase = patternTex('base'), texSide = patternTex('side');
+
+const matSide = new THREE.MeshLambertMaterial({map:texSide, side:THREE.DoubleSide, transparent:true, opacity:0.25, depthWrite:false});
+const matBase = new THREE.MeshLambertMaterial({map:texBase, side:THREE.DoubleSide, transparent:true, opacity:0.25, depthWrite:false});
+const lineMat = new THREE.LineBasicMaterial({color:NAVY});
+
+// ===== 側面（丸めた状態 t=0 → 平らな長方形 t=1） =====
+const NS = 128;
+const sideGeo = new THREE.BufferGeometry();
+const sidePos = new Float32Array((NS+1)*2*3);
+const sideUV  = new Float32Array((NS+1)*2*2);
+const idx = [];
+for(let i=0;i<=NS;i++){
+  sideUV.set([i/NS,0], (i*2)*2); sideUV.set([i/NS,1], (i*2+1)*2);
+  if(i<NS){ const a=i*2,b=i*2+1,c=i*2+2,d=i*2+3; idx.push(a,c,b, b,c,d); }
+}
+sideGeo.setAttribute('position', new THREE.BufferAttribute(sidePos,3));
+sideGeo.setAttribute('uv', new THREE.BufferAttribute(sideUV,2));
+sideGeo.setIndex(idx);
+const sideMesh = new THREE.Mesh(sideGeo, matSide);
+sideMesh.renderOrder = 2; sideMesh.frustumCulled = false;
+scene.add(sideMesh);
+
+// 切り口は真後ろ。正面の線（s=0）は動かさずに開く
+function sidePoint(s, y, t){
+  const k = (1-t)/R;
+  if(k < 1e-5) return [s, y, R];
+  const f = s*k;
+  return [Math.sin(f)/k, y, R - (1-Math.cos(f))/k];
+}
+const sideEdgeGeo = new THREE.BufferGeometry();
+const sideEdgePos = new Float32Array((NS+1)*2*3);
+sideEdgeGeo.setAttribute('position', new THREE.BufferAttribute(sideEdgePos,3));
+const sideEdge = new THREE.LineLoop(sideEdgeGeo, lineMat);
+sideEdge.renderOrder = 6; sideEdge.frustumCulled = false;
+scene.add(sideEdge);
+
+function updateSide(t){
+  for(let i=0;i<=NS;i++){
+    const s = -PI*R + 2*PI*R*i/NS;
+    const p0 = sidePoint(s,0,t), p1 = sidePoint(s,H,t);
+    sidePos.set(p0, (i*2)*3); sidePos.set(p1, (i*2+1)*3);
+    sideEdgePos.set(p0, i*3);
+    sideEdgePos.set(p1, ((NS+1)*2-1-i)*3);
+  }
+  sideGeo.attributes.position.needsUpdate = true;
+  sideGeo.computeVertexNormals();
+  sideEdgeGeo.attributes.position.needsUpdate = true;
+}
+
+// ===== 底面（上・下）：正面の点を蝶番にして開く =====
+const topDisk = new THREE.Group(), botDisk = new THREE.Group();
+scene.add(topDisk, botDisk);
+function circlePts(r, cz, n=96){
+  const pts=[]; for(let i=0;i<=n;i++){ const a=2*PI*i/n; pts.push(new THREE.Vector3(r*Math.cos(a),0,cz+r*Math.sin(a))); }
+  return pts;
+}
+function clearGroup(g){ while(g.children.length){ const c=g.children.pop(); if(c.geometry) c.geometry.dispose(); } }
+function buildDisk(g){
+  clearGroup(g);
+  const m = new THREE.Mesh(new THREE.CircleGeometry(R,72), matBase);
+  m.rotation.x = -PI/2; m.position.set(0,0,-R); m.renderOrder = 3;
+  const ol = new THREE.Line(new THREE.BufferGeometry().setFromPoints(circlePts(R,-R)), lineMat);
+  ol.renderOrder = 6;
+  g.add(m, ol); g.userData.outline = ol;
+}
+
+// ===== 軸（一点鎖線） =====
+const axis = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color:0xb0302a, transparent:true}));
+axis.renderOrder = 7; scene.add(axis);
+function buildAxis(){
+  const pts=[]; let y=-1.6; const y1=H+1.8, pat=[0.55,0.14,0.1,0.14]; let k=0;
+  while(y<y1){ const y2=Math.min(y+pat[k%4],y1); if(k%2===0) pts.push(new THREE.Vector3(0,y,0), new THREE.Vector3(0,y2,0)); y=y2; k++; }
+  axis.geometry.dispose(); axis.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+}
+
+// ===== 回転する前の長方形（軸から半径まで） =====
+const rectGroup = new THREE.Group(); scene.add(rectGroup);
+const rectFill = new THREE.Mesh(new THREE.PlaneGeometry(1,1),
+  new THREE.MeshBasicMaterial({color:0x8a97a8, transparent:true, opacity:0.18, side:THREE.DoubleSide, depthWrite:false}));
+rectFill.renderOrder = 1;
+const rectLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(0,0,0),new THREE.Vector3(1,0,0),new THREE.Vector3(1,1,0),new THREE.Vector3(0,1,0)]),
+  new THREE.LineBasicMaterial({color:0x5b6b80, transparent:true, opacity:0.6}));
+rectLine.renderOrder = 5;
+const ribSide = new THREE.Mesh(new THREE.BoxGeometry(0.16,1,0.16), new THREE.MeshBasicMaterial({color:0xc06a20}));
+const ribTop  = new THREE.Mesh(new THREE.BoxGeometry(1,0.16,0.16), new THREE.MeshBasicMaterial({color:0x3f86bd}));
+const ribBot  = ribTop.clone();
+const ribs = new THREE.Group(); ribs.add(ribSide, ribTop, ribBot); ribs.visible = false;
+rectGroup.add(rectFill, rectLine, ribs);
+function buildRect(){
+  rectFill.scale.set(R,H,1); rectFill.position.set(R/2,H/2,0);
+  rectLine.scale.set(R,H,1);
+  ribSide.scale.y = H; ribSide.position.set(R,H/2,0);
+  ribTop.scale.x = R; ribTop.position.set(R/2,H,0);
+  ribBot.scale.x = R; ribBot.position.set(R/2,0,0);
+}
+
+// ===== 回転体の通ったあと =====
+const sweep = new THREE.Group(); scene.add(sweep);
+const swSideMat = new THREE.MeshLambertMaterial({map:texSide, side:THREE.DoubleSide, transparent:true, opacity:0.45, depthWrite:false});
+const swBaseMat = new THREE.MeshLambertMaterial({map:texBase, side:THREE.DoubleSide, transparent:true, opacity:0.45, depthWrite:false});
+function updateSweep(psi){
+  clearGroup(sweep);
+  if(psi <= 0.001) return;
+  const segs = Math.max(2, Math.ceil(72*psi/(2*PI)));
+  const s = new THREE.Mesh(new THREE.CylinderGeometry(R,R,H,segs,1,true,PI/2,psi), swSideMat); s.position.y = H/2; s.renderOrder = 2;
+  const a = new THREE.Mesh(new THREE.CircleGeometry(R,segs,0,psi), swBaseMat); a.rotation.x=-PI/2; a.position.y=H; a.renderOrder=3;
+  const b = new THREE.Mesh(new THREE.CircleGeometry(R,segs,0,psi), swBaseMat); b.rotation.x=-PI/2; b.renderOrder=3;
+  sweep.add(s, a, b);
+}
+
+// ===== 見取り図の線（見える線は実線、見えない線は点線） =====
+const NR = 96;
+function mkLine(dashed){
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((NR+1)*3),3));
+  const m = dashed ? new THREE.LineDashedMaterial({color:NAVY, dashSize:0.22, gapSize:0.16}) : lineMat;
+  const l = new THREE.Line(g,m); l.renderOrder = 8; l.frustumCulled = false; scene.add(l); return l;
+}
+const rimTopV = mkLine(false), rimTopH = mkLine(true), rimBotV = mkLine(false), rimBotH = mkLine(true);
+const silG = new THREE.BufferGeometry(); silG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12),3));
+const sil = new THREE.LineSegments(silG, lineMat); sil.renderOrder=8; sil.frustumCulled=false; scene.add(sil);
+const outlineSet = [rimTopV,rimTopH,rimBotV,rimBotH,sil];
+let outlineOn = true;
+
+function setArc(line, y, a0, a1){
+  const p = line.geometry.attributes.position.array;
+  for(let i=0;i<=NR;i++){ const a=a0+(a1-a0)*i/NR; p[i*3]=R*Math.cos(a); p[i*3+1]=y; p[i*3+2]=R*Math.sin(a); }
+  line.geometry.attributes.position.needsUpdate = true;
+  if(line.material.isLineDashedMaterial) line.computeLineDistances();
+}
+function updateOutline(){
+  const az = cam.az, el = cam.el;
+  const f0 = -az, f1 = PI-az, b1 = 2*PI-az;      // 手前の半分：f0〜f1、うしろの半分：f1〜b1
+  const top = el > 0.01, bot = el < -0.01;
+  setArc(rimTopV, H, f0, top ? f0+2*PI : f1);
+  setArc(rimTopH, H, f1, b1); rimTopH.visible = !top;
+  setArc(rimBotV, 0, f0, bot ? f0+2*PI : f1);
+  setArc(rimBotH, 0, f1, b1); rimBotH.visible = !bot;
+  const p = silG.attributes.position.array;
+  [f0, f1].forEach((a,k)=>{ const x=R*Math.cos(a), z=R*Math.sin(a); p.set([x,0,z,x,H,z], k*6); });
+  silG.attributes.position.needsUpdate = true;
+  sil.visible = Math.abs(el) < 1.55;
+  rimTopV.visible = rimBotV.visible = true;
+}
+
+// ===== 文字ラベル（画面上の大きさを一定にし、図と重ならない位置に置く） =====
+const labels = [];
+function drawLabel(sp, text){
+  const lines = String(text).split('\n'), fs = 28, o = sp.userData.opt;
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  g.font = `700 ${fs}px ${FONT}`;
+  const w = Math.max(...lines.map(l=>g.measureText(l).width)) + 22, h = fs*1.3*lines.length + 12;
+  c.width = Math.ceil(w); c.height = Math.ceil(h);
+  g.font = `700 ${fs}px ${FONT}`;
+  g.fillStyle = 'rgba(255,255,255,0.92)';
+  const r=10; g.beginPath(); g.moveTo(r,0); g.arcTo(w,0,w,h,r); g.arcTo(w,h,0,h,r); g.arcTo(0,h,0,0,r); g.arcTo(0,0,w,0,r); g.fill();
+  if(o.border){ g.strokeStyle = o.border; g.lineWidth=3; g.stroke(); }
+  g.fillStyle = o.color || '#1b3a6b'; g.textBaseline = 'middle'; g.textAlign = 'center';
+  lines.forEach((l,i)=> g.fillText(l, w/2, 6 + fs*1.3*(i+0.5)));
+  const old = sp.material.map; const tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearFilter;
+  sp.material.map = tex; sp.material.needsUpdate = true; if(old) old.dispose();
+  sp.userData.lineCount = lines.length; sp.userData.aspect = w/h;
+}
+function makeLabel(text, px, opt, pos){
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false, transparent:true}));
+  sp.renderOrder = 20; sp.visible = false;
+  sp.userData = {px, opt:opt||{}, pos, want:false, text};
+  drawLabel(sp, typeof text === 'function' ? text() : text);
+  scene.add(sp); labels.push(sp); return sp;
+}
+function refreshLabelTexts(){ labels.forEach(sp=>{ if(typeof sp.userData.text === 'function') drawLabel(sp, sp.userData.text()); }); }
+function halfW(){ return cam.fh*((stage.clientWidth||1)/(stage.clientHeight||1))/2; }
+const z0 = () => R+0.1;
+const L = {
+  axis:   makeLabel('回転の軸', 13, {color:'#b0302a'}, (w,h)=>[0, H+1.9+h/2, 0]),
+  radius: makeLabel(()=>`半径 ${R}cm`, 13, {}, (w,h)=>[R/2, H+0.25+h/2, 0]),
+  radiusTop: makeLabel(()=>`半径 ${R}cm`, 13, {}, (w,h)=>[R/2, H+0.1, -(0.25+h/2)]),
+  height: makeLabel(()=>`高さ ${H}cm`, 13, {}, (w,h)=>[R+0.35+w/2, H/2, 0]),
+  rect:   makeLabel('回転する前の\n長方形', 12, {color:'#4a5a6c'}, (w,h)=>[R/2, Math.max(h/2+0.2, H*0.38), 0]),
+  baseT:  makeLabel('底面', 14, {border:'#3f86bd'}, ()=>[0, H+R, z0()]),
+  baseB:  makeLabel('底面', 14, {border:'#3f86bd'}, ()=>[0, -R, z0()]),
+  side:   makeLabel('側面', 14, {border:'#c06a20'}, (w,h)=> netWide() ? [PI*R*0.5, H/2, z0()] : [0, H*0.7, z0()]),
+  tate:   makeLabel(()=>`たて ${H}cm`, 13, {}, (w,h)=> netWide() ? [-PI*R+0.3+w/2, H/2, z0()] : [0, H*0.3, z0()]),
+  yoko:   makeLabel('側面の横の長さ\n＝ ？', 13, {}, (w,h)=>[Math.min(R+0.3+w/2, halfW()-0.2-w/2), H+0.3+h/2, z0()]),
+  yoko2:  makeLabel(()=>`側面の横の長さ\n＝ 円周 ＝ ${piStr(2*R)} cm`, 13, {border:'#1b3a6b'}, (w,h)=>[Math.min(R+0.3+w/2, halfW()-0.2-w/2), H+0.3+h/2, z0()]),
+  rSide:  makeLabel('この辺が回って\n側面になる', 12, {color:'#c06a20'}, (w,h)=>[R+0.35+w/2, H*0.6, 0]),
+  rBase:  makeLabel('この辺が回って\n底面になる', 12, {color:'#2f6f9f'}, (w,h)=>[R/2+0.5, H+0.4+h/2, 0]),
+};
+// 側面が細いときは「たて」と「側面」を上下にならべる
+function netWide(){ return 2*PI*R > (L.tate.scale.x + L.side.scale.x)*1.25 + 1.2; }
+function placeLabels(){
+  const hpx = stage.clientHeight || 400;
+  labels.forEach(sp=>{
+    const hh = sp.userData.px*(sp.userData.lineCount*1.3+0.45) * cam.fh / hpx, ww = hh*sp.userData.aspect;
+    sp.scale.set(ww, hh, 1);
+    sp.position.set(...sp.userData.pos(ww, hh));
+    let ok = sp.userData.want;
+    if(sp === L.rect && ww > R*1.15) ok = false;        // 長方形が小さいときは名前を出さない
+    sp.visible = ok;
+  });
+}
+function showLabels(list){ labels.forEach(l=>l.userData.want=false); list.forEach(l=>l.userData.want=true); }
+
+// ===== 円周を確かめる（底面が転がる） =====
+const roll = new THREE.Group(); roll.visible = false; scene.add(roll);
+const rollDisk = new THREE.Group(); roll.add(rollDisk);
+const rollMat = new THREE.MeshLambertMaterial({map:texBase, side:THREE.DoubleSide});
+const arcMat = new THREE.MeshBasicMaterial({color:0x1b3a6b, side:THREE.DoubleSide});
+let arcMesh = null;
+function buildRoll(){
+  clearGroup(rollDisk); arcMesh = null;
+  rollDisk.add(new THREE.Mesh(new THREE.CircleGeometry(R,72), rollMat));
+  const pts=[]; for(let i=0;i<=96;i++){ const a=2*PI*i/96; pts.push(new THREE.Vector3(R*Math.cos(a),R*Math.sin(a),0.02)); }
+  rollDisk.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat));
+  const spoke = new THREE.Mesh(new THREE.PlaneGeometry(0.12,R), new THREE.MeshBasicMaterial({color:0x1b3a6b}));
+  spoke.position.set(0,R/2,0.03); rollDisk.add(spoke);
+  const mark = new THREE.Mesh(new THREE.CircleGeometry(0.3,24), new THREE.MeshBasicMaterial({color:0xb0302a}));
+  mark.position.set(0,R,0.04); rollDisk.add(mark);
+}
+function setRollArc(th){
+  if(arcMesh){ rollDisk.remove(arcMesh); arcMesh.geometry.dispose(); arcMesh=null; }
+  if(th<0.001) return;
+  arcMesh = new THREE.Mesh(new THREE.RingGeometry(R-0.2,R+0.06,Math.max(2,Math.ceil(th*20)),1,PI/2-th,th), arcMat);
+  arcMesh.position.z = 0.035; rollDisk.add(arcMesh);
+}
+const trace = new THREE.Mesh(new THREE.PlaneGeometry(1,0.26), new THREE.MeshBasicMaterial({color:0x1b3a6b}));
+trace.visible = false; scene.add(trace);
+const startDot = new THREE.Mesh(new THREE.CircleGeometry(0.3,20), new THREE.MeshBasicMaterial({color:0xb0302a}));
+startDot.visible = false; scene.add(startDot);
+const endDot = startDot.clone(); scene.add(endDot);
+function setRoll(xc, th){          // xc：底面の中心のx、th：回った角
+  roll.position.set(xc, -R, R+0.06);
+  rollDisk.rotation.z = th;
+  setRollArc(th);
+}
+
+// ===== 大きさが変わったら、図をすべて作り直す =====
+function rebuildAll(){
+  buildDisk(topDisk); buildDisk(botDisk);
+  topDisk.position.set(0,H,R); botDisk.position.set(0,0,R);
+  buildAxis(); buildRect(); buildRoll();
+  texSide.repeat.set(2*R, H*0.4);
+  texBase.repeat.set(R, R);
+  refreshLabelTexts();
+  buildProj();
+}
+
+// ===== 状態 =====
+const st = {t:0, open:0, cylA:0.25, rectA:1, axisA:1, psi:0};
+function apply(){
+  updateSide(st.t);
+  topDisk.rotation.x =  st.open*PI/2;
+  botDisk.rotation.x = -st.open*PI/2;
+  const solid = st.cylA > 0.6;
+  [matSide, matBase].forEach(m=>{ m.opacity = st.cylA; m.depthWrite = solid; });
+  sideMesh.visible = topDisk.visible = botDisk.visible = st.cylA > 0.01;
+  if(roll.visible) botDisk.visible = false;
+  const netMode = st.t > 0.001 || st.open > 0.001;
+  sideEdge.visible = netMode && st.cylA > 0.01;
+  topDisk.userData.outline.visible = botDisk.userData.outline.visible = netMode;
+  outlineOn = !netMode && st.cylA > 0.01;
+  rectFill.material.opacity = 0.18*st.rectA + (ribs.visible?0.2:0);
+  rectLine.material.opacity = 0.6*st.rectA;
+  rectGroup.visible = st.rectA > 0.01;
+  axis.material.opacity = st.axisA; axis.visible = st.axisA > 0.01;
+}
+
+// ===== カメラ =====
+function updateCamera(){
+  const w = stage.clientWidth||1, h = stage.clientHeight||1, asp = w/h;
+  camera.left = -cam.fh*asp/2; camera.right = cam.fh*asp/2; camera.top = cam.fh/2; camera.bottom = -cam.fh/2;
+  camera.updateProjectionMatrix();
+  const el = Math.max(-1.5703, Math.min(1.5703, cam.el)), D = 60;
+  camera.position.set(cam.tx + D*Math.cos(el)*Math.sin(cam.az), cam.ty + D*Math.sin(el), cam.tz + D*Math.cos(el)*Math.cos(cam.az));
+  camera.up.set(0,1,0);
+  camera.lookAt(cam.tx, cam.ty, cam.tz);
+}
+function fitH(wNeed, hNeed){
+  const asp = (stage.clientWidth||1)/(stage.clientHeight||1);
+  return Math.max(hNeed, wNeed/asp);
+}
+const VIEW = {
+  mitori: () => ({az:35*PI/180, el:24*PI/180, fh:fitH(2*R+5.5, H+6.5), tx:0, ty:H/2+0.3, tz:0}),
+  ue:     () => ({az:0, el:1.5703, fh:fitH(2*R+3, 2*R+3), tx:0, ty:H/2, tz:0}),
+  shomen: () => ({az:0, el:0, fh:fitH(2*R+6.5, H+5), tx:0, ty:H/2, tz:0}),
+  kaiten: () => ({az:38*PI/180, el:22*PI/180, fh:fitH(2*R+7, H+7), tx:0, ty:H/2+0.3, tz:0}),
+  net:    () => ({az:0, el:0, fh:fitH(2*PI*R+2.2, H+4*R+3), tx:0, ty:H/2, tz:0}),
+  roll:   () => ({az:0, el:0, fh:fitH(2*PI*R+2*R+1.5, H+4*R+3), tx:0, ty:H/2, tz:0}),
+};
+const ease = x => x<0.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2;
+function camTo(target, dur=900){
+  const from = {...cam};
+  if(target.az !== undefined){ let d = target.az - from.az; d = Math.atan2(Math.sin(d), Math.cos(d)); target = {...target, az: from.az + d}; }
+  return new Promise(res=>{ camAnim = {from, to:target, t0:performance.now(), dur, res}; });
+}
+function stopCam(){ if(camAnim){ const r=camAnim.res; camAnim=null; r(false); } }
+function stepCam(now){
+  if(!camAnim) return;
+  const k = Math.min(1,(now-camAnim.t0)/camAnim.dur), e = ease(k);
+  for(const key in camAnim.to) cam[key] = camAnim.from[key] + (camAnim.to[key]-camAnim.from[key])*e;
+  if(k>=1){ const r = camAnim.res; camAnim=null; r(true); }
+}
+
+// ===== アニメーションの道具 =====
+let runId = 0;
+function tween(id, dur, fn){
+  return new Promise(res=>{
+    const t0 = performance.now();
+    function f(now){
+      if(id !== runId){ res(false); return; }
+      const k = Math.min(1,(now-t0)/dur); fn(ease(k), k);
+      if(k<1) requestAnimationFrame(f); else res(true);
+    }
+    requestAnimationFrame(f);
+  });
+}
+const wait = (id,ms) => tween(id, ms, ()=>{});
+function lerpState(id, to, dur){
+  const from = {...st};
+  return tween(id, dur, e=>{ for(const k in to) st[k] = from[k] + (to[k]-from[k])*e; });
+}
+
+// ===== 指で回す（2本指で拡大・縮小） =====
+const pts = new Map(); let hinted = false;
+const cv = renderer.domElement;
+function hideHint(){ if(!hinted){ hinted = true; hint.style.opacity = 0; } }
+cv.addEventListener('pointerdown', e=>{
+  cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  stopCam(); hideHint();
+});
+cv.addEventListener('pointermove', e=>{
+  if(!pts.has(e.pointerId)) return;
+  const prev = pts.get(e.pointerId), cur = {x:e.clientX, y:e.clientY};
+  if(pts.size === 2){
+    const [a,b] = [...pts.values()]; const d0 = Math.hypot(a.x-b.x, a.y-b.y);
+    pts.set(e.pointerId, cur);
+    const [c,d] = [...pts.values()]; const d1 = Math.hypot(c.x-d.x, c.y-d.y);
+    if(d0>0 && d1>0) cam.fh = Math.max(4, Math.min(60, cam.fh * d0/d1));
+    return;
+  }
+  pts.set(e.pointerId, cur);
+  cam.az -= (cur.x-prev.x)*0.0105;
+  cam.el = Math.max(-1.5703, Math.min(1.5703, cam.el + (cur.y-prev.y)*0.0105));
+});
+['pointerup','pointercancel','pointerleave'].forEach(n=>cv.addEventListener(n, e=>pts.delete(e.pointerId)));
+
+// ===== 説明の文 =====
+const TXT = {
+  mitori: () => `<h2>円柱の見取り図</h2>
+    <div class="row"><span class="sw base"></span><div>底面：同じ大きさの円が<b>2つ</b>（上と下）</div></div>
+    <div class="row"><span class="sw side"></span><div>側面：まわりをぐるっと囲む<b>曲面</b></div></div>
+    <div class="sub">赤い一点鎖線が<b>回転の軸</b>。中にうすく見える長方形を、軸のまわりに回すと円柱になる（「回転体」ボタン）。<br>見えない線は点線。指でなぞって、いろいろな向きから見てみよう。</div>`,
+  ue: () => `<h2>真上から見ると</h2>
+    <div>円柱を真上から見ると <b class="ans">円</b> に見える。</div>
+    <div>この図を <b>平面図</b> という。</div>
+    <div class="sub">円の半径は、底面の半径と同じ ${R}cm。指で少し傾けると、円柱だったことが分かる。</div>`,
+  shomen: () => `<h2>真正面から見ると</h2>
+    <div>円柱を真正面から見ると <b class="ans">長方形</b> に見える。</div>
+    <div>この図を <b>立面図</b> という。</div>
+    <div class="sub">横の長さは底面の<b>直径</b>（${R}×2＝${2*R}cm）、たての長さは高さ ${H}cm。</div>`,
+  toei: () => `<h2>投影図（立面図と平面図）</h2>
+    <div>上に <b>立面図</b>（正面から見た図）、下に <b>平面図</b>（真上から見た図）をならべる。</div>
+    <div>上と下の図は、<b>点線の位置をそろえて</b>かく。立面図の横の長さ（直径${2*R}cm）＝ 平面図の円の直径。</div>
+    <div class="sub">立面図が長方形、平面図が円 → 円柱。<br>「見取り図」ボタンで立体にもどる。</div>`,
+  kaiten0: () => `<h2>回転体</h2><div>長方形を、<b>回転の軸</b>のまわりに1回転させると……</div>`,
+  kaiten1: () => `<h2>回転体</h2>
+    <div>長方形を、回転の軸のまわりに1回転させると <b class="ans">円柱</b> ができる。</div>
+    <div class="row"><span class="sw side"></span><div>軸から<b>はなれた辺</b>（${H}cm）が回って → <b>側面</b></div></div>
+    <div class="row"><span class="sw base"></span><div><b>上と下の辺</b>（${R}cm）が回って → <b>底面</b>（半径${R}cmの円）</div></div>
+    <div class="sub">長方形の横の長さ${R}cmが、円柱の<b>半径</b>になる（直径ではない）。</div>`,
+};
+function calcHTML(step){
+  const b = R*R, b2 = 2*R*R, c = 2*R, s = 2*R*H, tot = b2 + s;
+  let h = '';
+  if(step>=1) h += `<div class="row"><span class="sw base"></span><div><b>底面積</b>（円）＝ 半径 × 半径 × π<br>${R} × ${R} × π ＝ <b>${piStr(b)}</b>（cm²）　2枚で <b>${piStr(b2)}</b>（cm²）</div></div>`;
+  if(step>=2) h += `<div class="row"><span class="sw side"></span><div><b>側面積</b>（長方形）＝ たて × 横<br>横 ＝ 底面の<b>円周</b> ＝ 直径 × π ＝ ${c} × π ＝ <b>${piStr(c)}</b><br>${H} × ${piStr(c)} ＝ <b>${piStr(s)}</b>（cm²）</div></div>`;
+  if(step>=3) h += `<div class="dot-sep"></div><div class="row"><span class="sw total"></span><div><b>表面積</b> ＝ ${piStr(b2)} ＋ ${piStr(s)} ＝ <b class="ans">${piStr(tot)}</b>（cm²）</div></div>`;
+  return h;
+}
+let rolled = false;
+function rollMsg(){
+  return rolled ? `<div class="rollmsg">底面の円をちょうど<b>1回転</b>させると、赤い点が側面の<b>右のはし</b>にぴったり着いた。<br>→ 側面の横の長さ ＝ 底面の<b>円周</b> ＝ ${piStr(2*R)} cm</div>` : '';
+}
+function netHTML(step){
+  let h = `<h2>展開図と表面積</h2><div><span class="rule">表面積 ＝ 底面積 × 2 ＋ 側面積</span></div>`;
+  if(step>=3) h += `<div class="sliders">
+      <label><span>半径 <output id="oR">${R}cm</output></span><input id="inR" type="range" min="1" max="5" step="1" value="${R}"></label>
+      <label><span>高さ <output id="oH">${H}cm</output></span><input id="inH" type="range" min="1" max="9" step="1" value="${H}"></label>
+    </div>`;
+  h += `<div id="calc">${calcHTML(step)}</div>`;
+  if(step>=3) h += `<button class="inner" id="btnRoll">▶ 横の長さ ＝ 円周 を確かめる</button><div id="rmsg">${rollMsg()}</div>`;
+  return h;
+}
+function bindNet(){
+  const b = document.getElementById('btnRoll'); if(b) b.onclick = () => rollDemo();
+  const iR = document.getElementById('inR'), iH = document.getElementById('inH');
+  if(iR) iR.oninput = () => changeSize(+iR.value, H);
+  if(iH) iH.oninput = () => changeSize(R, +iH.value);
+}
+function changeSize(r, h){
+  if(r === R && h === H) return;
+  runId++;                          // 転がしている途中なら止める
+  R = r; H = h;
+  resetRoll(); rolled = false;
+  rebuildAll();
+  stopCam(); Object.assign(cam, VIEW.net());
+  document.getElementById('oR').textContent = R + 'cm';
+  document.getElementById('oH').textContent = H + 'cm';
+  document.getElementById('calc').innerHTML = calcHTML(3);
+  document.getElementById('rmsg').innerHTML = '';
+  showLabels([L.baseT, L.baseB, L.side, L.tate, L.yoko]);
+}
+
+// ===== 投影図（SVG） =====
+function buildProj(){
+  const U = Math.min(24, 66/R, 120/H), CX = 180;
+  const top = 44, rh = H*U, rw = R*U, sepY = top + rh + 26, cy = sepY + 26 + rw, VH = cy + rw + 18;
+  proj.innerHTML = `
+<svg viewBox="0 0 340 ${VH}" xmlns="http://www.w3.org/2000/svg" font-family='${FONT}'>
+  <defs>
+    <pattern id="pb" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#a9d8f2"/><line x1="0" y1="0" x2="0" y2="8" stroke="#3f86bd" stroke-width="2.4"/></pattern>
+    <pattern id="ps" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#f7c08a"/><circle cx="4" cy="4" r="1.4" fill="#c06a20"/></pattern>
+  </defs>
+  <text x="12" y="${top+rh/2-8}" font-size="15" font-weight="700" fill="#1b3a6b">立面図</text>
+  <text x="12" y="${top+rh/2+10}" font-size="11" fill="#4a5a6c">正面から</text>
+  <text x="12" y="${top+rh/2+24}" font-size="11" fill="#4a5a6c">見た図</text>
+  <rect x="${CX-rw}" y="${top}" width="${2*rw}" height="${rh}" fill="url(#ps)" stroke="#1b3a6b" stroke-width="2.2"/>
+  <line x1="${CX}" y1="${top-10}" x2="${CX}" y2="${top+rh+10}" stroke="#b0302a" stroke-width="1.4" stroke-dasharray="12 3 2 3"/>
+  <text x="${CX+rw+8}" y="${top+rh/2+5}" font-size="13" fill="#1b3a6b">${H}cm</text>
+  <line x1="${CX-rw}" y1="22" x2="${CX+rw}" y2="22" stroke="#1b3a6b" stroke-width="1"/>
+  <line x1="${CX-rw}" y1="16" x2="${CX-rw}" y2="28" stroke="#1b3a6b"/><line x1="${CX+rw}" y1="16" x2="${CX+rw}" y2="28" stroke="#1b3a6b"/>
+  <rect x="${CX-22}" y="12" width="44" height="18" fill="#fff"/>
+  <text x="${CX}" y="26" font-size="13" fill="#1b3a6b" text-anchor="middle">${2*R}cm</text>
+  <line x1="8" y1="${sepY}" x2="332" y2="${sepY}" stroke="#1b3a6b" stroke-width="1"/>
+  <text x="12" y="${cy-8}" font-size="15" font-weight="700" fill="#1b3a6b">平面図</text>
+  <text x="12" y="${cy+10}" font-size="11" fill="#4a5a6c">真上から</text>
+  <text x="12" y="${cy+24}" font-size="11" fill="#4a5a6c">見た図</text>
+  <line x1="${CX-rw}" y1="${top+rh}" x2="${CX-rw}" y2="${cy}" stroke="#6b7a8c" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="${CX+rw}" y1="${top+rh}" x2="${CX+rw}" y2="${cy}" stroke="#6b7a8c" stroke-width="1" stroke-dasharray="4 4"/>
+  <circle cx="${CX}" cy="${cy}" r="${rw}" fill="url(#pb)" stroke="#1b3a6b" stroke-width="2.2"/>
+  <line x1="${CX}" y1="${cy}" x2="${CX+rw}" y2="${cy}" stroke="#1b3a6b" stroke-width="1.6"/>
+  <circle cx="${CX}" cy="${cy}" r="2.6" fill="#1b3a6b"/>
+  <rect x="${CX+rw/2-20}" y="${cy-25}" width="40" height="18" rx="4" fill="#fff"/>
+  <text x="${CX+rw/2}" y="${cy-11}" font-size="13" fill="#1b3a6b" text-anchor="middle">${R}cm</text>
+</svg>`;
+}
+
+// ===== モード =====
+let mode = 'mitori';
+const nav = document.getElementById('nav');
+nav.addEventListener('click', e=>{ const b = e.target.closest('button'); if(b) setMode(b.dataset.m); });
+
+function resetRoll(){
+  roll.visible = false; trace.visible = false; startDot.visible = false; endDot.visible = false; setRollArc(0);
+}
+async function restoreCylinder(id){
+  proj.classList.remove('show');
+  resetRoll();
+  ribs.visible = false; rectGroup.rotation.y = 0;
+  if(st.psi > 0){ st.psi = 0; updateSweep(0); }
+  if(st.t > 0 || st.open > 0){
+    showLabels([]);
+    if(!await lerpState(id, {t:0}, 900)) return false;
+    if(!await lerpState(id, {open:0}, 600)) return false;
+  }
+  return true;
+}
+
+async function setMode(m){
+  const id = ++runId; mode = m; rolled = false;
+  app.classList.toggle('net', m === 'tenkai');
+  if(m !== 'mitori') hideHint();
+  [...nav.children].forEach(b=>b.classList.toggle('on', b.dataset.m===m));
+  stopCam();
+
+  if(m === 'mitori' || m === 'ue' || m === 'shomen'){
+    info.innerHTML = TXT[m]();
+    if(!await restoreCylinder(id)) return;
+    lerpState(id, {cylA:0.25, rectA:1, axisA:1}, 500);
+    showLabels(m==='mitori' ? [L.axis, L.radius, L.height, L.rect] : m==='shomen' ? [L.axis, L.radius, L.height] : [L.radiusTop]);
+    await camTo(VIEW[m](), 1000);
+  }
+  else if(m === 'toei'){
+    info.innerHTML = TXT.toei();
+    if(!await restoreCylinder(id)) return;
+    lerpState(id, {cylA:0.25, rectA:1, axisA:1}, 400);
+    showLabels([]);
+    await camTo(VIEW.shomen(), 900); if(id!==runId) return;
+    if(!await wait(id, 500)) return;
+    await camTo({...VIEW.shomen(), el:1.5703}, 900); if(id!==runId) return;
+    if(!await wait(id, 400)) return;
+    proj.classList.add('show');
+  }
+  else if(m === 'tenkai'){
+    info.innerHTML = netHTML(0);
+    if(!await restoreCylinder(id)) return;
+    showLabels([]);
+    await Promise.all([
+      lerpState(id, {cylA:0.95, rectA:0, axisA:0}, 600),
+      camTo({az:20*PI/180, el:22*PI/180, fh:fitH(2*R+10, H+11), tx:0, ty:H/2, tz:0}, 800)
+    ]);
+    if(id!==runId) return;
+    if(!await lerpState(id, {open:1}, 1100)) return;            // ① 上と下の底面がパカッと開く
+    showLabels([L.baseT, L.baseB]); info.innerHTML = netHTML(1);
+    if(!await wait(id, 600)) return;
+    camTo(VIEW.net(), 1800);
+    if(!await lerpState(id, {t:1}, 2200)) return;               // ② 側面がひらいて長方形に
+    showLabels([L.baseT, L.baseB, L.side, L.tate, L.yoko]);
+    info.innerHTML = netHTML(2);
+    if(!await wait(id, 700)) return;
+    info.innerHTML = netHTML(3); bindNet();
+  }
+  else if(m === 'kaiten'){
+    info.innerHTML = TXT.kaiten0();
+    if(!await restoreCylinder(id)) return;
+    showLabels([L.axis]);
+    await Promise.all([ lerpState(id, {cylA:0, rectA:1, axisA:1}, 600), camTo(VIEW.kaiten(), 800) ]);
+    if(id!==runId) return;
+    ribs.visible = true;
+    showLabels([L.axis, L.rSide, L.rBase]);
+    if(!await wait(id, 1400)) return;
+    showLabels([L.axis]);
+    const ok = await tween(id, 4200, e=>{ st.psi = e*2*PI; rectGroup.rotation.y = st.psi; updateSweep(st.psi); });
+    if(!ok) return;
+    rectGroup.rotation.y = 0;
+    info.innerHTML = TXT.kaiten1();
+    await lerpState(id, {cylA:0.25}, 600);
+    if(id!==runId) return;
+    st.psi = 0; updateSweep(0);
+    showLabels([L.axis, L.radius, L.height]);
+  }
+}
+
+async function rollDemo(){
+  const id = ++runId;
+  const x0 = -PI*R, len = 2*PI*R;
+  resetRoll(); rolled = false;
+  const rm = document.getElementById('rmsg'); if(rm) rm.innerHTML = '';
+  roll.visible = true;
+  setRoll(0, 0);
+  showLabels([L.baseT, L.side, L.tate, L.yoko]);
+  camTo(VIEW.roll(), 800);
+  if(!await tween(id, 900, e=>setRoll(x0*e, 0))) return;      // 左のはしまで動かす
+  startDot.position.set(x0, 0, R+0.08); startDot.visible = true;
+  trace.visible = true;
+  const ok = await tween(id, 4200, (e,k)=>{                    // すべらずに転がす
+    const d = len*k;
+    setRoll(x0+d, d/R);
+    trace.scale.x = Math.max(0.001, d); trace.position.set(x0+d/2, 0, R+0.07);
+  });
+  if(!ok) return;
+  endDot.position.set(x0+len, 0, R+0.08); endDot.visible = true;
+  rolled = true;
+  if(rm) rm.innerHTML = rollMsg();
+  showLabels([L.baseT, L.side, L.tate, L.yoko2]);
+}
+
+// ===== ループ =====
+function resize(){ renderer.setSize(stage.clientWidth, stage.clientHeight, false); }
+window.addEventListener('resize', resize);
+new ResizeObserver(resize).observe(stage);
+function loop(now){
+  stepCam(now);
+  apply();
+  if(outlineOn) updateOutline(); else outlineSet.forEach(o=>o.visible=false);
+  updateCamera(); placeLabels();
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+rebuildAll();
+resize();
+Object.assign(cam, VIEW.mitori());
+info.innerHTML = TXT.mitori();
+showLabels([L.axis, L.radius, L.height, L.rect]);
+requestAnimationFrame(loop);
+window.__setMode = setMode; window.__st = st; window.__size = changeSize;
+window.__dbg = {cancel:()=>{runId++;}, updateSweep, rectGroup, ribs, setRoll, trace, showLabels, L};
+})();
+</script>
+</body>
+</html>
