@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>英検®5級の単語 スポーツ・遊び タップ英語</title>
+<meta name="description" content="英検®5級の程度の単語で、スポーツ・体の動き・遊びと、できること（can）を言う英語を学ぶスマートフォン向けの学習ページ。単語をタップすると意味と発音が出る。聞いて選ぶ・意味から選ぶ・穴うめ・会話の返事・並べ替え・聞いて答えるの6つの型が各10問あり、まちがえた問題だけをもう一度解ける。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 土台は eigo-3tan-tap.html。紙の白・付箋の黄・橙と青と緑の印。英語は Atkinson Hyperlegible、日本語は Zen Kaku Gothic New */
+:root{color-scheme:light;--bg:#fbfaf6;--ink:#1d1d1f;--mute:#706d66;--line:#dedad0;--card:#fff;--s:#d9580f;--a:#2463c9;--b:#1d8a4a;--note:#ffe680;--note2:#f5d24a;--sel:#fff1cf;--okbg:#e6f5ec;--ngbg:#fde9dd}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#16181c;--ink:#eceae5;--mute:#a19e96;--line:#3a3d44;--card:#202329;--s:#ff9a52;--a:#73a6ff;--b:#5fd08e;--note:#e8c94a;--note2:#c9a92a;--sel:#3a3320;--okbg:#1d3a28;--ngbg:#3d2618}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#16181c;--ink:#eceae5;--mute:#a19e96;--line:#3a3d44;--card:#202329;--s:#ff9a52;--a:#73a6ff;--b:#5fd08e;--note:#e8c94a;--note2:#c9a92a;--sel:#3a3320;--okbg:#1d3a28;--ngbg:#3d2618}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.en,.card,.sh-w,.ch b,.wl b{font-family:"Atkinson Hyperlegible","Helvetica Neue",Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 0}
+.top{max-width:640px;margin:0 auto}
+h1{font-size:19px;line-height:1.3;margin:0;font-weight:900}
+h1 small{display:block;font-size:13px;color:var(--mute);font-weight:700;margin-top:2px}
+.tabs{display:flex;gap:4px;margin-top:10px}
+.tabs button{flex:1;min-height:44px;border:0;background:none;border-bottom:3px solid transparent;font-weight:700;font-size:15px;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--s)}
+main{max-width:640px;margin:0 auto;padding:12px 14px calc(150px + env(safe-area-inset-bottom))}
+section[hidden],[hidden]{display:none!important}
+
+.ctrl{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row>span{font-size:13px;font-weight:700;color:var(--mute);width:4.5em}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:0 12px;min-height:38px;font-size:14px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
+
+/* 覚える */
+.grp{margin:18px 0 6px;font-size:14px;font-weight:900;color:var(--mute);letter-spacing:.06em}
+.wd{display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.play{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:900;align-self:start}
+.wd .head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.wd .head .w{font-size:23px;font-weight:700}
+.wd .head small{font-size:15px;font-weight:700}
+.ex{grid-column:2;font-size:17px;line-height:1.7;margin:0}
+.ex-ja{grid-column:2;font-size:13px;color:var(--mute);margin:0}
+
+/* 単語ボタン（文の中） */
+.w{display:inline;border:0;background:none;padding:2px 1px;margin:0 1px;border-radius:6px;font-size:inherit;line-height:inherit;font-family:"Atkinson Hyperlegible","Helvetica Neue",Arial,sans-serif;color:inherit}
+.w:active,.w.hit{background:var(--sel)}
+.blank{display:inline-block;min-width:4.5em;border-bottom:2px solid var(--ink);text-align:center;font-weight:700;color:var(--s)}
+
+/* 型を選ぶ */
+.pat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pat button{text-align:left;min-height:96px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:10px 12px;display:flex;flex-direction:column;gap:2px;box-shadow:0 2px 0 var(--line)}
+.pat b{font-size:16px}
+.pat span{font-size:12.5px;color:var(--mute);line-height:1.45}
+.pat em{font-style:normal;font-size:12px;font-weight:700;color:var(--b);margin-top:auto}
+
+/* 問題 */
+.qtop{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.qtop .back{min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:none;padding:0 14px;font-weight:700;font-size:14px}
+.qtop .nm{flex:1;font-weight:900;font-size:15px}
+.qtop .pg{font-size:14px;font-weight:700;color:var(--mute)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:var(--s);transition:width .25s}
+.qbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.ask{font-size:14px;font-weight:700;color:var(--mute);margin:0 0 8px}
+.qja{font-size:18px;font-weight:900;margin:0 0 6px}
+.qen{font-size:21px;line-height:1.75;margin:0 0 4px}
+.qen .who{font-weight:700;color:var(--mute);margin-right:4px;font-family:"Atkinson Hyperlegible",sans-serif}
+.listen{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.listen button{min-height:56px;border-radius:999px;border:2px solid var(--s);background:var(--sel);padding:0 22px;font-weight:900;font-size:17px}
+.listen button.slow{border-color:var(--line);background:none;font-size:15px}
+.chs{display:grid;gap:8px;margin-top:12px}
+.ch{text-align:left;min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:8px 14px;box-shadow:0 2px 0 var(--line)}
+.ch b{font-size:19px;font-weight:700;display:block}
+.ch small{display:block;font-size:13px;color:var(--mute);font-weight:700}
+.ch.ok{border-color:var(--b);background:var(--okbg);box-shadow:0 2px 0 var(--b)}
+.ch.ng{border-color:var(--s);background:var(--ngbg);box-shadow:0 2px 0 var(--s);animation:shake .3s}
+.ch.ok::after{content:"○ 正解";display:block;font-size:13px;font-weight:900;color:var(--b)}
+.ch.ng::after{content:"× ちがう";display:block;font-size:13px;font-weight:900;color:var(--s)}
+.chs.done .ch{cursor:default}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.msg{margin:12px 0 0;font-size:16px;font-weight:900;min-height:1.6em}
+.msg.ok{color:var(--b)}.msg.ng{color:var(--s)}
+.after{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.after .lab{font-size:12px;font-weight:700;color:var(--mute);margin:0}
+.after .en{font-size:19px;line-height:1.7;margin:0}
+.after .ja{font-size:14px;margin:0;color:var(--mute)}
+.after .line{display:flex;gap:6px;align-items:flex-start}
+.after .line .play{width:34px;height:34px;font-size:12px;flex:none;margin-top:2px}
+.tip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:12px;border:2px solid var(--a);border-radius:12px;padding:8px 12px;background:var(--card)}
+.tip b{font-size:18px;color:var(--a);font-family:"Atkinson Hyperlegible","Zen Kaku Gothic New",sans-serif}
+.tip span{font-size:15px;font-weight:700}
+.next{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.next button{min-height:48px;border-radius:999px;padding:0 22px;border:1.5px solid var(--line);background:var(--card);font-weight:900;font-size:16px}
+.next .go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* 並べ替え */
+.ans{min-height:56px;border:2px dashed var(--line);border-radius:10px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.ans:empty::before{content:"下のカードをタッチして、ここに並べる";font-size:13px;color:var(--mute);padding-left:4px}
+.ans.ok{border-style:solid;border-color:var(--b)}
+.ans.ng{border-style:solid;border-color:var(--s);animation:shake .3s}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;min-height:44px}
+.card{min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:18px;box-shadow:0 2px 0 var(--line)}
+.card.used{display:none}
+.ans .card{background:var(--sel);border-color:var(--s)}
+.cm{font-size:13px;color:var(--mute);margin:8px 0 0;min-height:1.4em}
+
+/* 終わり */
+.end{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.end h2{margin:0 0 6px;font-size:21px}
+.end p{margin:0 0 10px;color:var(--mute)}
+.end ul{list-style:none;margin:8px 0 0;padding:0;text-align:left}
+.end li{border-top:1px solid var(--line);padding:8px 2px;font-size:15px}
+.end li b{font-family:"Atkinson Hyperlegible",sans-serif}
+.end .next{justify-content:center}
+
+/* 見返す単語 */
+.wl{list-style:none;margin:0;padding:0}
+.wl li{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.wl b{font-size:19px;display:block}
+.wl small{color:var(--mute);font-size:13px}
+.cnt{font-size:13px;color:var(--mute);white-space:nowrap}
+.del{width:40px;height:40px;border:0;background:none;font-size:20px;color:var(--mute)}
+.empty{color:var(--mute);font-size:15px;padding:24px 0;text-align:center;display:block!important}
+.clear{margin-top:14px;min-height:44px;border-radius:999px;padding:0 18px;border:1.5px solid var(--line);background:none;font-weight:700}
+
+.foot{font-size:12px;color:var(--mute);margin-top:26px;line-height:1.7}
+
+/* 下の吹き出し */
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;padding:0 10px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
+#sheet>div{pointer-events:auto;width:100%;max-width:620px;background:var(--card);border:1.5px solid var(--ink);border-radius:16px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.18);transform:translateY(130%);transition:transform .25s ease}
+#sheet.show>div{transform:none}
+.sh-top{display:flex;align-items:center;gap:10px}
+.sh-w{font-size:26px;font-weight:700;flex:1}
+.sh-m{font-size:18px;font-weight:900;margin:2px 0 0}
+#shPlay,#shClose{min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:none;padding:0 14px;font-weight:700}
+#shClose{width:44px;padding:0;font-size:18px}
+#novoice{position:fixed;left:10px;right:10px;top:10px;z-index:20;background:var(--s);color:#fff;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="top">
+<h1>スポーツを、聞いて・選んで・並べる<small>英検®5級の単語　スポーツ・遊び　タップで意味と発音</small></h1>
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-tab="learn">覚える</button>
+<button role="tab" aria-selected="false" data-tab="quiz">問題</button>
+<button role="tab" aria-selected="false" data-tab="words">見返す単語</button>
+</div></div></header>
+
+<main>
+<section id="learn">
+<div class="ctrl"><div class="row"><span>速さ</span><div class="seg rate"><button data-r="0.6" aria-pressed="false">ゆっくり</button><button data-r="0.85" aria-pressed="true">ふつう</button><button data-r="1.05" aria-pressed="false">はやい</button></div></div></div>
+<p class="hint">▶ で単語を聞く。例文の単語をタッチすると、その文の中での意味と発音が出る。</p>
+<div id="wordlist"></div>
+</section>
+
+<section id="quiz" hidden>
+<div id="qsel">
+<div class="ctrl"><div class="row"><span>速さ</span><div class="seg rate"><button data-r="0.6" aria-pressed="false">ゆっくり</button><button data-r="0.85" aria-pressed="true">ふつう</button><button data-r="1.05" aria-pressed="false">はやい</button></div></div></div>
+<p class="hint">型を1つ選ぶ。どの型も10問。問題の英文の単語は、タッチすると意味と発音が出る。</p>
+<div class="pat" id="pat"></div>
+</div>
+<div id="qrun" hidden></div>
+</section>
+
+<section id="words" hidden>
+<p class="hint">タッチした単語が、自動でここにたまる。タッチした回数が多い順に並ぶ。覚えたら × で消す。記録はこの端末の中だけに残る。</p>
+<ul class="wl" id="wl"></ul>
+<button class="clear" id="wclear">全部消す</button>
+</section>
+
+<p class="foot">英文と問題はこの教材のための自作。発音はお使いの端末の読み上げ機能を使う。<br>英検®は、公益財団法人 日本英語検定協会の登録商標です。このコンテンツは、公益財団法人 日本英語検定協会の承認や推奨、その他の検討を受けたものではありません。<br>© STEP教育学館</p>
+</main>
+
+<div id="sheet" aria-live="polite"><div>
+<div class="sh-top"><span class="sh-w" id="shW"></span><button id="shPlay">▶ もう一度</button><button id="shClose" aria-label="閉じる">×</button></div>
+<p class="sh-m" id="shM"></p>
+</div></div>
+<div id="novoice" hidden>この端末では英語の読み上げが使えない。意味の表示と問題は使える。</div>
+
+<script>
+{
+/* ════════ 教材データ（英文はすべて自作） ════════
+   文の中の単語は、辞書 M の意味が出る。「語|意味」と書くと、その文だけの意味にできる */
+/*META {"file":"sports","title":"スポーツ・遊び","h1":"スポーツを、聞いて・選んで・並べる","desc":"スポーツ・体の動き・遊びと、できること（can）を言う英語","gname":{"スポーツ":"スポーツ","動き":"体の動き","遊び":"遊び・楽しみ","言う":"できること・上手さ"},"can":"スポーツ・遊びの英語を、聞いて・選んで・並べて使える"} META*/
+const EXTRA={
+ cat:'ネコ','is run':'まちがい（is と run はいっしょに使わない）','to run':'走ること（can のあとには置かない）','is dance':'まちがい（is と dance はいっしょに使わない）',dancing:'おどっている（このままでは文にならない）',
+ sport:'スポーツ',sports:'スポーツ（sport の複数形）',soccer:'サッカー',baseball:'野球',basketball:'バスケットボール',tennis:'テニス',volleyball:'バレーボール',table:'テーブル（table tennis で卓球）',ball:'ボール',
+ play:'（スポーツを）する・（楽器を）ひく・遊ぶ',plays:'する・ひく（play に s）',swim:'泳ぐ',swims:'泳ぐ（swim に s）',run:'走る',runs:'走る（run に s）',jump:'とぶ',ski:'スキーをする',dance:'おどる',dances:'おどる（dance に s）',
+ game:'ゲーム・試合',games:'ゲーム・試合（game の複数形）',piano:'ピアノ',guitar:'ギター',sing:'歌う',sings:'歌う（sing に s）',song:'歌',draw:'（絵を）かく',draws:'かく（draw に s）',pictures:'絵（picture の複数形）',park:'公園',fun:'楽しいこと',
+ can:'〜できる',"can't":'〜できない（cannot）',well:'上手に',fast:'速く',high:'高く',watch:'見る',write:'書く',
+ after:'〜のあとに',school:'学校',gym:'体育館',sea:'海',class:'クラス',together:'いっしょに',little:'（a little で）少し',
+ sundays:'日曜日（毎週の）',saturday:'土曜日',sunday:'日曜日',august:'8月',winter:'冬',every:'毎〜',day:'日',
+ sock:'くつ下',six:'6',bus:'バス',ten:'10',teacher:'先生',see:'見る・会う',june:'6月',juice:'ジュース',july:'7月',desk:'机',door:'ドア',girl:'女の子',good:'よい',
+ rain:'雨',red:'赤い',rice:'ごはん',drink:'飲む',dog:'犬',pen:'ペン',pink:'ピンク',walk:'歩く',speak:'話す',
+ racket:'ラケット',aya:'アヤ（人の名前）',
+ 'table tennis':'卓球','the guitar':'ギター','the piano':'ピアノ','in the park':'公園で','what sport':'どのスポーツ','every day':'毎日','my sister':'私の姉（妹）'
+};
+const KEY='step-tap-eiken5-sports';
+const M=Object.assign({},{
+ sunday:'日曜日',monday:'月曜日',tuesday:'火曜日',wednesday:'水曜日',thursday:'木曜日',friday:'金曜日',saturday:'土曜日',
+ sundays:'日曜日（毎週の）',mondays:'月曜日（毎週の）',wednesdays:'水曜日（毎週の）',saturdays:'土曜日（毎週の）',
+ day:'日・曜日',days:'日（day の複数形）',week:'週',weekend:'週末',weekends:'週末（weekend の複数形）',today:'今日',tomorrow:'明日',
+ morning:'朝・午前',afternoon:'午後',evening:'夕方',night:'夜',time:'時刻・時間',"o'clock":'〜時（ちょうど）',now:'今',
+ clock:'時計（置き時計・かけ時計）',watch:'腕時計',watches:'見る（watch に es）',early:'早く',late:'遅れて・遅い',every:'毎〜・どの〜も',
+ get:'（get up で）起きる',up:'（get up で）起きる',go:'行く',goes:'行く（go に es）',bed:'ベッド（go to bed で寝る）',breakfast:'朝食',lunch:'昼食',dinner:'夕食',
+ i:'私は',you:'あなたは・あなたを',he:'彼は',she:'彼女は',it:'それは（時刻・曜日を言うときの主語）',we:'私たちは',my:'私の',your:'あなたの',
+ is:'〜です',are:'〜です',am:'〜です',"it's":'it is を縮めた形',"i'm":'I am を縮めた形',"you're":'you are を縮めた形',"don't":'〜しない（do not）',"let's":'〜しよう',
+ do:'（疑問文をつくる語）',does:'（疑問文をつくる語）',what:'何',when:'いつ',how:'どのように',many:'たくさんの（how many で、いくつ）',
+ on:'〜に（曜日の前）',in:'〜に（朝・午後などの前）・〜の中で',at:'〜に（時刻の前）・〜で',to:'〜へ',for:'〜として・〜のために',with:'〜といっしょに',and:'そして・〜と',a:'1つの',the:'その',
+ play:'（スポーツを）する・（楽器を）ひく',plays:'ひく・する（play に s）',soccer:'サッカー',tennis:'テニス',piano:'ピアノ',music:'音楽',
+ study:'勉強する',studies:'勉強する（study → studies）',english:'英語',read:'読む',books:'本（book の複数形）',school:'学校',park:'公園',
+ eat:'食べる',eats:'食べる（eat に s）',bread:'パン',rice:'ごはん',miso:'みそ',soup:'スープ',have:'持っている・ある・食べる',
+ tv:'テレビ',father:'父',mother:'母',mom:'お母さん',brother:'兄・弟',sister:'姉・妹',friends:'友だち（friend の複数形）',
+ good:'よい（Good morning でおはよう）',see:'会う（See you でまたね）',yes:'はい',no:'いいえ',sure:'もちろん',
+ can:'〜できる',come:'来る',house:'家',seven:'7',six:'6',ten:'10',eight:'8',nine:'9',three:'3',two:'2',twelve:'12',thirty:'30',
+ ms:'〜さん・〜先生（女性）',green:'グリーン（人の名前）',ken:'ケン（人の名前）',taro:'タロウ（人の名前）',
+ new:'新しい',this:'この・これ',be:"（Don't be 〜 で）〜になるな",favorite:'いちばん好きな',hot:'暑い',fine:'元気な',
+ wall:'かべ',walk:'散歩させる',dog:'犬',sunny:'晴れた',bag:'かばん',room:'部屋',kitchen:'台所',
+ welcome:"（You're welcome で）どういたしまして",thank:'感謝する',please:'お願いします',
+ color:'色',name:'名前',summer:'夏',white:'白',thirteen:'13',class:'授業・クラス',cook:'料理する',
+ 'get up':'起きる','go to bed':'寝る','stand up':'立つ','go home':'家に帰る','go to school':'学校へ行く','see you':'またね',
+ all:'全部の',so:'だから',looks:'見る（look に s）',"isn't":'is not を縮めた形',not:'〜ない',"doesn't":'〜しない（does not）',has:'持っている（have が変わった形）',stand:'（stand up で）立つ',home:'家に・家へ',of:'〜の'
+},{
+ family:'家族',father:'父',mother:'母',brother:'兄・弟',brothers:'兄弟（brother の複数形）',sister:'姉・妹',sisters:'姉妹（sister の複数形）',
+ grandfather:'祖父（おじいさん）',grandmother:'祖母（おばあさん）',dad:'お父さん',mom:'お母さん',
+ friend:'友だち',friends:'友だち（friend の複数形）',boy:'男の子',girl:'女の子',man:'男の人',woman:'女の人',
+ teacher:'先生',student:'生徒・学生',doctor:'医者',name:'名前',"name's":'name is を縮めた形',
+ he:'彼は',she:'彼女は',his:'彼の',her:'彼女の',they:'彼らは・彼女らは',who:'だれ',how:'どのように（how old で何歳）',old:'年をとった・古い（how old で何歳）',
+ tall:'背が高い',cute:'かわいい',nice:'すてきな・よい',meet:'会う',too:'〜もまた',
+ i:'私は',you:'あなたは・あなたを',we:'私たちは',my:'私の',your:'あなたの',our:'私たちの',me:'私を',
+ is:'〜です',are:'〜です',am:'〜です',be:'〜である',"it's":'it is を縮めた形',"i'm":'I am を縮めた形',"he's":'he is を縮めた形',"she's":'she is を縮めた形',
+ "you're":'you are を縮めた形',"isn't":'is not を縮めた形',"don't":'〜しない（do not）',"what's":'what is を縮めた形',
+ do:'（疑問文をつくる語）',does:'（疑問文をつくる語）',what:'何',where:'どこ',many:'たくさんの（how many で、いくつ）',much:'たくさんの（量）',
+ this:'この・これ・こちら',that:'あの・あれ',these:'これらは',a:'1つの・1人の',an:'1つの（母音の前）',the:'その',any:'（疑問文で）いくらかの',
+ in:'〜の中に',at:'〜に・〜で',to:'〜へ・〜すること',with:'〜といっしょに',and:'そして・〜と',of:'〜の',very:'とても',
+ have:'いる・持っている',has:'いる・持っている（have が変わった形）',like:'好きだ',likes:'好きだ（like に s）',live:'住む',lives:'住む（live に s）',
+ make:'作る',makes:'作る（make に s）',look:'見る',go:'行く',say:'言う',see:'会う・見る',
+ yes:'はい',no:'いいえ',thank:'感謝する',welcome:"（You're welcome で）どういたしまして",good:'よい',night:'夜',
+ baseball:'野球',kitchen:'台所',home:'家に・家で',room:'部屋',bag:'かばん',bike:'自転車',dog:'犬',picture:'写真・絵',
+ cookies:'クッキー（cookie の複数形）',hungry:'おなかがすいた',big:'大きい',small:'小さい',red:'赤い',music:'音楽',english:'英語',fun:'楽しいこと',
+ junior:'（junior high school で）中学校',high:'高い（junior high school で中学校）',school:'学校',now:'今',tomorrow:'明日',
+ one:'1',two:'2',ten:'10',twelve:'12',thirteen:'13',fifteen:'15',forty:'40',six:'6',
+ "mother's":'母の',"father's":'父の',"sister's":'姉の・妹の',it:'それは',not:'〜ない',
+ osaka:'大阪',ken:'ケン（人の名前）',yuki:'ユキ（人の名前）',aya:'アヤ（人の名前）',taro:'タロウ（人の名前）',emi:'エミ（人の名前）',yumi:'ユミ（人の名前）',
+ mika:'ミカ（人の名前）',hiroshi:'ヒロシ（人の名前）',ms:'〜さん・〜先生（女性）',brown:'ブラウン（人の名前）',
+ bread:'パン',game:'ゲーム・試合',guitar:'ギター',monday:'月曜日',friday:'金曜日',february:'2月',fine:'元気な・すばらしい',
+ tennis:'テニス',tea:'お茶',door:'ドア',desk:'机',ball:'ボール',sit:'すわる',
+ 'how old':'何歳','how many':'いくつ・何人','this is':'こちらは〜です','my father':'私の父','your grandmother':'あなたのおばあさん','ken and yuki':'ケンとユキ'
+},EXTRA);
+const wd=(t,m,ex,exja,g)=>({t,m,ex,exja,g});
+const WORDS=[
+ wd('sport','スポーツ','What sport do you like?','あなたはどのスポーツが好きですか。','スポーツ'),
+ wd('soccer','サッカー','I play soccer after school.','私は放課後にサッカーをします。','スポーツ'),
+ wd('baseball','野球','We watch baseball on|〜で（テレビ） TV.','私たちはテレビで野球を見ます。','スポーツ'),
+ wd('basketball','バスケットボール','Ken plays basketball well.','ケンはバスケットボールが上手です。','スポーツ'),
+ wd('tennis','テニス',"Let's play tennis in the park.",'公園でテニスをしよう。','スポーツ'),
+ wd('volleyball','バレーボール','My sister likes volleyball.','姉はバレーボールが好きです。','スポーツ'),
+ wd('table tennis','卓球','I play table tennis with my father.','私は父と卓球をします。','スポーツ'),
+ wd('ball','ボール','This is my new ball.','これは私の新しいボールです。','スポーツ'),
+ wd('play','（スポーツを）する','They play soccer every day.','彼らは毎日サッカーをします。','動き'),
+ wd('swim','泳ぐ','I can swim fast.','私は速く泳げます。','動き'),
+ wd('run','走る','Can you run fast?','あなたは速く走れますか。','動き'),
+ wd('jump','とぶ','My cat can jump high.','私のネコは高くとべます。','動き'),
+ wd('ski','スキーをする','We ski in winter.','私たちは冬にスキーをします。','動き'),
+ wd('dance','おどる','She can dance well.','彼女は上手におどれます。','動き'),
+ wd('game','ゲーム・試合',"Let's play a game.",'ゲームをしよう。','遊び'),
+ wd('piano','ピアノ','I play the piano every day.','私は毎日ピアノをひきます。','遊び'),
+ wd('guitar','ギター','My father plays the guitar.','父はギターをひきます。','遊び'),
+ wd('sing','歌う',"Let's sing a song.",'歌を歌おう。','遊び'),
+ wd('draw','（絵を）かく','I can draw pictures.','私は絵がかけます。','遊び'),
+ wd('park','公園','We play in the park.','私たちは公園で遊びます。','遊び'),
+ wd('fun','楽しいこと','Soccer is fun.','サッカーは楽しいです。','遊び'),
+ wd('can','〜できる','I can play the piano.','私はピアノがひけます。','言う'),
+ wd('well','上手に','Yuki swims well.','ユキは泳ぐのが上手です。','言う'),
+ wd('fast','速く','He runs fast.','彼は速く走ります。','言う'),
+ wd('watch','見る','I watch soccer games on|〜で（テレビ） TV.','私はテレビでサッカーの試合を見ます。','言う')
+];
+const P=[
+ {id:'p1',name:'聞いて選ぶ',desc:'英語を聞いて、聞こえた単語を選ぶ',ask:'▶ を押して聞き、聞こえた単語を選ぶ',q:[
+  {say:'soccer',c:['soccer','sock','sing','six']},
+  {say:'baseball',c:['baseball','basketball','ball','bus']},
+  {say:'tennis',c:['tennis','ten','teacher','table']},
+  {say:'swim',c:['swim','sing','six','see']},
+  {say:'jump',c:['jump','June','juice','July']},
+  {say:'dance',c:['dance','desk','day','door']},
+  {say:'guitar',c:['guitar','girl','good','game']},
+  {say:'run',c:['run','rain','red','rice']},
+  {say:'draw',c:['draw','door','drink','dog']},
+  {say:'park',c:['park','pen','pink','piano']}]},
+ {id:'p2',name:'意味から選ぶ',desc:'日本語を見て、合う英単語を選ぶ',ask:'日本語に合う英単語を選ぶ',q:[
+  {ja:'野球',c:['baseball','basketball','volleyball','soccer']},
+  {ja:'卓球',c:['table tennis','tennis','volleyball','basketball']},
+  {ja:'泳ぐ',c:['swim','run','jump','ski']},
+  {ja:'走る',c:['run','jump','swim','walk']},
+  {ja:'おどる',c:['dance','sing','draw','jump']},
+  {ja:'（絵を）かく',c:['draw','write','sing','read']},
+  {ja:'歌う',c:['sing','dance','draw','speak']},
+  {ja:'楽しいこと',c:['fun','game','sport','park']},
+  {ja:'速く',c:['fast','well','high','early']},
+  {ja:'〜できる',c:['can','do','play','like']}]},
+ {id:'p3',name:'穴うめ',desc:'英文の（　）に入る語を選ぶ',ask:'（　）に入る語を選ぶ',q:[
+  {s:'I ___ soccer after school.',ja:'私は放課後にサッカーをします。',c:['play','do','go','swim']},
+  {s:'I play ___ piano every day.',ja:'私は毎日ピアノをひきます。',c:['the','a','an','it']},
+  {s:'Ken can ___ fast.',ja:'ケンは速く走れます。',c:['run','runs','is run','to run']},
+  {s:"Let's go ___ the park.",ja:'公園へ行こう。',c:['to','in','at','on']},
+  {s:'She ___ well.',ja:'彼女は上手におどります。',c:['dances','dance','is dance','dancing']},
+  {s:'A: ___ you swim?  B: Yes, I can.',ja:'A：あなたは泳げますか。　B：はい、泳げます。',c:['Can','Do','Are','Is']},
+  {s:'Soccer is ___.',ja:'サッカーは楽しいです。',c:['fun','fast','can','play']},
+  {s:'We ___ basketball in the gym.',ja:'私たちは体育館でバスケットボールをします。',c:['play','plays','are','is']},
+  {s:'I can ___ pictures well.',ja:'私は絵を上手にかけます。',c:['draw','write','sing','read']},
+  {s:'What ___ do you like?',ja:'あなたはどのスポーツが好きですか。',c:['sport','park','piano','fast']}]},
+ {id:'p4',name:'会話の返事',desc:'質問に合う返事を選ぶ',ask:'A に合う B の返事を選ぶ',q:[
+  {a:'What sport do you like?',aja:'あなたはどのスポーツが好きですか。',c:[['I like baseball.','野球が好きです。'],["I'm good.",'私は元気です。'],['Yes, I do.','はい、好きです。'],["It's my ball.",'それは私のボールです。']]},
+  {a:'Can you swim?',aja:'あなたは泳げますか。',c:[['Yes, I can.','はい、泳げます。'],['Yes, I do.','はい、します。'],['Yes, I am.','はい、私はそうです。'],['I like summer.','夏が好きです。']]},
+  {a:"Let's play tennis.",aja:'テニスをしよう。',c:[["Yes, let's.",'うん、そうしよう。'],["No, it isn't.",'いいえ、それはちがいます。'],["It's my racket.",'それは私のラケットです。'],['Yes, I am.','はい、私はそうです。']]},
+  {a:'Do you play the piano?',aja:'あなたはピアノをひきますか。',c:[['Yes, I do.','はい、ひきます。'],['Yes, I am.','はい、私はそうです。'],["It's a piano.",'それはピアノです。'],['Yes, it is.','はい、それはそうです。']]},
+  {a:'Can your brother run fast?',aja:'あなたのお兄さんは速く走れますか。',c:[['Yes, he can.','はい、走れます。'],['Yes, he is.','はい、彼はそうです。'],['Yes, she can.','はい、彼女はできます。'],['Yes, I can.','はい、私はできます。']]},
+  {a:'Where do you play soccer?',aja:'あなたはどこでサッカーをしますか。',c:[['In the park.','公園でです。'],['On Sunday.','日曜日にです。'],['With my friends.','友だちといっしょにです。'],["It's fun.",'楽しいです。']]},
+  {a:'Who plays the guitar in your family?',aja:'あなたの家族でギターをひくのはだれですか。',c:[['My father does.','父です。'],['My father is.','父はそうです。'],['Yes, he does.','はい、彼はします。'],["It's a guitar.",'それはギターです。']]},
+  {a:'What do you do after school?',aja:'あなたは放課後に何をしますか。',c:[['I play volleyball.','バレーボールをします。'],['After school.','放課後です。'],["It's fun.",'楽しいです。'],['Yes, I do.','はい、します。']]},
+  {a:'Is soccer fun?',aja:'サッカーは楽しいですか。',c:[['Yes, it is.','はい、楽しいです。'],['Yes, I do.','はい、します。'],['Yes, I can.','はい、できます。'],['Yes, I am.','はい、私はそうです。']]},
+  {a:'Can you play basketball?',aja:'あなたはバスケットボールができますか。',c:[["No, I can't.",'いいえ、できません。'],["No, I don't.",'いいえ、しません。'],["No, I'm not.",'いいえ、私はちがいます。'],["No, it isn't.",'いいえ、それはちがいます。']]}]},
+ {id:'p5',name:'並べ替え',desc:'カードをタッチして英文を作る',ask:'日本語に合う英文を作る。使わないカードもある',q:[
+  {ja:'私は泳げます。',a:['I','can','swim'],x:['swims','am'],p:'.',h:'can のあとは動詞の原形'},
+  {ja:'野球をしよう。',a:["Let's",'play','baseball'],x:['plays','do'],p:'.',h:'スポーツを「する」は play'},
+  {ja:'あなたはギターをひけますか。',a:['Can','you','play','the guitar'],x:['Are','plays'],p:'?',h:'「〜できますか」は Can で始める'},
+  {ja:'彼は速く走ります。',a:['He','runs','fast'],x:['run','is'],p:'.',h:'主語の He は1人。run に s'},
+  {ja:'私の姉は上手に歌います。',a:['My sister','sings','well'],x:['sing','good'],p:'.',h:'「上手に」は well。good は「よい」'},
+  {ja:'私たちは公園でテニスをします。',a:['We','play','tennis','in the park'],x:['plays','on'],p:'.',h:'主語が We なら play のまま'},
+  {ja:'あなたはどのスポーツが好きですか。',a:['What sport','do','you','like'],x:['does','likes'],p:'?',h:'「どのスポーツ」は What sport'},
+  {ja:'ユキはおどることができません。',a:['Yuki',"can't",'dance'],x:["doesn't",'dances'],p:'.',h:"「できない」は can't。あとは原形"},
+  {ja:'絵をかこう。',a:["Let's",'draw','pictures'],x:['write','draws'],p:'.',h:'絵を「かく」は draw'},
+  {ja:'ケンは毎日バスケットボールをします。',a:['Ken','plays','basketball','every day'],x:['play','on'],p:'.',h:'主語の Ken は1人。play に s'}]},
+ {id:'p6',name:'聞いて答える',desc:'質問を聞いて、合う返事を選ぶ',ask:'▶ を押して質問を聞き、合う返事を選ぶ。英文は答えたあとに出る',q:[
+  {a:'What sport do you play?',aja:'あなたはどのスポーツをしますか。',c:[['I play soccer.','サッカーをします。'],['In the park.','公園でです。'],['On Saturday.','土曜日にです。']]},
+  {a:'Can you play the piano?',aja:'あなたはピアノをひけますか。',c:[['Yes, a little.','はい、少し。'],['Yes, it is.','はい、それはそうです。'],["It's a piano.",'それはピアノです。']]},
+  {a:'When do you play tennis?',aja:'あなたはいつテニスをしますか。',c:[['On Sundays.','毎週日曜日です。'],['With my sister.','姉といっしょにです。'],['In the park.','公園でです。']]},
+  {a:'Can your sister swim?',aja:'あなたの妹は泳げますか。',c:[["No, she can't.",'いいえ、泳げません。'],["No, he can't.",'いいえ、彼はできません。'],["No, I'm not.",'いいえ、私はちがいます。']]},
+  {a:'Do you like basketball?',aja:'あなたはバスケットボールが好きですか。',c:[['Yes, I do.','はい、好きです。'],['Yes, I can.','はい、できます。'],['Yes, it is.','はい、それはそうです。']]},
+  {a:'Who can sing well in your class?',aja:'あなたのクラスでだれが上手に歌えますか。',c:[['Aya can.','アヤです。'],['Aya is.','アヤはそうです。'],['Yes, she can.','はい、彼女はできます。']]},
+  {a:"Let's play a game.",aja:'ゲームをしよう。',c:[["Yes, let's.",'うん、そうしよう。'],['Yes, I do.','はい、します。'],["It's a game.",'それはゲームです。']]},
+  {a:'Where do you swim?',aja:'あなたはどこで泳ぎますか。',c:[['In the sea.','海でです。'],['In August.','8月にです。'],['With my father.','父といっしょにです。']]},
+  {a:'What can you do well?',aja:'あなたは何が上手にできますか。',c:[['I can draw pictures.','絵がかけます。'],['Yes, I can.','はい、できます。'],["I'm fine.",'元気です。']]},
+  {a:'Is volleyball fun?',aja:'バレーボールは楽しいですか。',c:[['Yes, it is.','はい、楽しいです。'],['Yes, I am.','はい、私はそうです。'],['Yes, I can.','はい、できます。']]}]}
+];
+const TIPS={
+ p3:[['play ＋ スポーツ','play soccer（do は使わない）'],['play the ＋ 楽器','play the piano'],['can ＋ 動詞の原形','can run'],['go to ＋ 場所','go to the park'],['She ＝ 1人','dance ＋ s ＝ dances'],['〜できますか','→ Can you 〜?'],['fun ＝ 楽しいこと','Soccer is fun.'],['We ＋ play','s は付けない'],['draw ＝ 絵をかく','draw pictures'],['What sport ＝ どのスポーツ','What sport do you like?']],
+ p4:[['What sport ？','→ スポーツで答える'],['Can you 〜 ？','→ Yes, I can.'],["Let's 〜.","→ Yes, let's."],['Do you 〜 ？','→ Yes, I do.'],['Can your brother 〜 ？','→ Yes, he can.'],['Where ？','→ 場所で答える'],['Who plays ？','→ 〜 does.'],['What do you do ？','→ することで答える'],['Is 〜 fun ？','→ Yes, it is.'],['Can you 〜 ？',"→ No, I can't."]],
+ p5:null,
+ p6:[['What sport ？','→ スポーツで答える'],['Can you 〜 ？','→ Yes, a little.'],['When ？','→ 曜日で答える'],['Can your sister 〜 ？',"→ No, she can't."],['Do you like 〜 ？','→ Yes, I do.'],['Who can 〜 ？','→ 〜 can.'],["Let's 〜.","→ Yes, let's."],['Where ？','→ 場所で答える'],['What can you do ？','→ I can 〜.'],['Is 〜 fun ？','→ Yes, it is.']]
+};
+
+P.forEach(p=>{if(TIPS[p.id])p.q.forEach((q,i)=>q.t=TIPS[p.id][i]);if(p.id==='p5')p.q.forEach(q=>q.t=['ポイント',q.h]);});
+
+/* ════════ 読み上げ ════════ */
+const syn=window.speechSynthesis;let voice=null,rate=0.85;
+const pickVoice=()=>{try{const v=syn.getVoices().filter(x=>/^en/i.test(x.lang));voice=v.find(x=>/en-US/i.test(x.lang)&&/Samantha|Google US|Aria|Jenny|Zira/i.test(x.name))||v.find(x=>/en-US/i.test(x.lang))||v[0]||null;}catch(e){}};
+if(syn){pickVoice();syn.onvoiceschanged=pickVoice;}
+function say(text,r){
+  if(!syn){document.getElementById('novoice').hidden=false;return;}
+  try{syn.cancel();}catch(e){}
+  const u=new SpeechSynthesisUtterance(text.replace(/___/g,'').replace(/\b[AB]:\s*/g,''));u.lang='en-US';if(voice)u.voice=voice;u.rate=r||rate;syn.speak(u);
+}
+document.querySelectorAll('.rate').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rate=+b.dataset.r;document.querySelectorAll('.rate button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.r===b.dataset.r));say(b.dataset.r==='0.6'?'slow':b.dataset.r==='1.05'?'fast':'normal');}));
+
+/* ════════ 文を、タッチできる単語に分ける ════════ */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const keyOf=t=>t.toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g,'').replace(/^'+|'+$/g,'').replace(/^(it's|i'm|you're|don't|let's|o'clock)$/,'$1');
+const meanOf=t=>{const k=keyOf(t);if(M[t.toLowerCase()])return M[t.toLowerCase()];return M[k]||M[k.replace(/s$/,'')]||'';};
+/* fill：___ に入れる語（答えたあと）。blank：答える前は空欄にする */
+function tokens(s,fill){
+  return s.split(/\s+/).filter(Boolean).map(tok=>{
+    if(/^[AB]:$/.test(tok))return `<span class="who">${tok}</span>`;
+    if(tok.includes('___')){const tail=tok.replace('___','');return fill?`<button class="w" data-t="${esc(fill)}" data-m="${esc(meanOf(fill))}"><span class="blank" style="color:var(--b)">${esc(fill)}</span></button>${esc(tail)}`:`<span class="blank">（　）</span>${esc(tail)}`;}
+    let word=tok,m='';const bar=tok.indexOf('|');if(bar>0){word=tok.slice(0,bar);m=tok.slice(bar+1);}
+    const lead=(word.match(/^[^A-Za-z']*/)||[''])[0],tail=(word.match(/[^A-Za-z']*$/)||[''])[0];
+    const core=word.slice(lead.length,word.length-tail.length);
+    if(!core)return esc(word);
+    return `${esc(lead)}<button class="w" data-t="${esc(core)}" data-m="${esc(m||meanOf(core))}">${esc(core)}</button>${esc(tail)}`;
+  }).join(' ');
+}
+const plainText=s=>s.replace(/\|[^\s.,?!]+/g,'');
+
+/* ════════ 見返す単語 ════════ */
+const WKEY=KEY+'-words';let book={};
+try{book=JSON.parse(localStorage.getItem(WKEY)||'{}')||{};}catch(e){book={};}
+const save=()=>{try{localStorage.setItem(WKEY,JSON.stringify(book));}catch(e){}};
+function remember(t,m){const k=t.replace(/[,.?!]$/,'');const o=book[k]||{m,c:0};o.c++;if(m)o.m=m;book[k]=o;save();}
+const wl=document.getElementById('wl');
+function drawWords(){
+  const list=Object.entries(book).sort((a,b)=>b[1].c-a[1].c);
+  wl.innerHTML=list.length?list.map(([k,o])=>`<li><button class="play" data-say="${esc(k)}" aria-label="${esc(k)}を聞く">▶</button><div><b>${esc(k)}</b><small>${esc(o.m||'')}</small></div><span class="cnt">${o.c}回</span><button class="del" data-del="${esc(k)}" aria-label="${esc(k)}を消す">×</button></li>`).join(''):'<li class="empty">まだ単語はない。英文の単語をタッチすると、ここにたまる。</li>';
+}
+wl.addEventListener('click',e=>{const p=e.target.closest('[data-say]'),d=e.target.closest('[data-del]');if(p)say(p.dataset.say);if(d){delete book[d.dataset.del];save();drawWords();}});
+document.getElementById('wclear').addEventListener('click',()=>{book={};save();drawWords();});
+
+/* ════════ 下の吹き出し ════════ */
+const sheet=document.getElementById('sheet'),shW=document.getElementById('shW'),shM=document.getElementById('shM');let cur='';
+function showWord(t,m,btn){
+  document.querySelectorAll('.w.hit').forEach(b=>b.classList.remove('hit'));if(btn)btn.classList.add('hit');
+  cur=t;shW.textContent=t;shM.textContent=m||'';sheet.classList.add('show');say(t);remember(t,m);
+}
+const closeSheet=()=>{sheet.classList.remove('show');document.querySelectorAll('.w.hit').forEach(b=>b.classList.remove('hit'));};
+document.getElementById('shPlay').addEventListener('click',()=>say(cur));
+document.getElementById('shClose').addEventListener('click',closeSheet);
+document.addEventListener('click',e=>{const w=e.target.closest('.w');if(w){showWord(w.dataset.t,w.dataset.m,w);}});
+
+/* ════════ 覚える ════════ */
+const groups=[...new Set(WORDS.map(w=>w.g))];
+const gname={"スポーツ": "スポーツ", "動き": "体の動き", "遊び": "遊び・楽しみ", "言う": "できること・上手さ"};
+document.getElementById('wordlist').innerHTML=groups.map(g=>`<h2 class="grp">${gname[g]||g}</h2>`+WORDS.filter(w=>w.g===g).map(w=>`<div class="wd"><button class="play" data-sayw="${esc(w.t)}" aria-label="${esc(w.t)}を聞く">▶</button><div class="head"><button class="w" data-t="${esc(w.t)}" data-m="${esc(w.m)}">${esc(w.t)}</button><small>${esc(w.m)}</small></div><p class="ex en"><button class="play" style="width:30px;height:30px;font-size:11px;margin-right:4px;vertical-align:middle" data-sayx="${esc(plainText(w.ex))}" aria-label="例文を聞く">▶</button>${tokens(w.ex)}</p><p class="ex-ja">${esc(w.exja)}</p></div>`).join('')).join('');
+document.getElementById('wordlist').addEventListener('click',e=>{const a=e.target.closest('[data-sayw]'),b=e.target.closest('[data-sayx]');if(a)say(a.dataset.sayw);if(b)say(b.dataset.sayx);});
+
+/* ════════ 問題 ════════ */
+const DKEY=KEY+'-done';let done={};try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{};}catch(e){done={};}
+const saveDone=()=>{try{localStorage.setItem(DKEY,JSON.stringify(done));}catch(e){}};
+const pat=document.getElementById('pat'),qsel=document.getElementById('qsel'),qrun=document.getElementById('qrun');
+function drawPat(){pat.innerHTML=P.map((p,i)=>`<button data-p="${i}"><b>${i+1}．${p.name}</b><span>${p.desc}</span><em>${done[p.id]?'✓ 10問やった':''}</em></button>`).join('');}
+drawPat();
+const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+
+let run=null; /* {pi, order:[問題番号], n:今の位置, wrong:Set, answered} */
+pat.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;start(+b.dataset.p,P[+b.dataset.p].q.map((_,i)=>i));});
+function start(pi,order){run={pi,order,n:0,wrong:new Set(),answered:false};qsel.hidden=true;qrun.hidden=false;closeSheet();drawQ();scrollTo(0,0);}
+function back(){try{syn&&syn.cancel();}catch(e){}run=null;qrun.hidden=true;qsel.hidden=false;drawPat();closeSheet();scrollTo(0,0);}
+
+function head(){
+  const p=P[run.pi],tot=run.order.length;
+  return `<div class="qtop"><button class="back" data-back>← 型を選ぶ</button><span class="nm">${p.name}</span><span class="pg">${Math.min(run.n+1,tot)} / ${tot}</span></div><div class="bar"><i style="width:${run.n/tot*100}%"></i></div>`;
+}
+function drawQ(){
+  const p=P[run.pi];run.answered=false;
+  if(run.n>=run.order.length)return drawEnd();
+  const q=p.q[run.order[run.n]];let body='';
+  if(p.id==='p1'){body=`<div class="listen"><button data-listen="${esc(q.say)}">▶ 聞く</button><button class="slow" data-slow="${esc(q.say)}">ゆっくり聞く</button></div>`;}
+  if(p.id==='p2'){body=`<p class="qja">${esc(q.ja)}</p>`;}
+  if(p.id==='p3'){body=`<p class="qen en">${tokens(q.s)}</p>`;}
+  if(p.id==='p4'){body=`<p class="qen en"><span class="who">A:</span> ${tokens(q.a)}</p><p class="ask" style="margin-top:6px">B の返事は？</p>`;}
+  if(p.id==='p6'){body=`<div class="listen"><button data-listen="${esc(q.a)}">▶ 質問を聞く</button><button class="slow" data-slow="${esc(q.a)}">ゆっくり聞く</button></div>`;}
+  if(p.id==='p5'){
+    run.cards=shuffle([...q.a,...q.x]);run.pick=[];run.tries=0;
+    qrun.innerHTML=head()+`<div class="qbox"><p class="ask">${p.ask}</p><p class="qja">${esc(q.ja)}</p><div class="ans"></div><div class="pool"></div><p class="cm"></p><div class="next"><button class="go" data-check>答え合わせ</button><button data-reset>やり直す</button><button data-show hidden>答えを見る</button></div><p class="msg"></p><div class="afterbox"></div></div>`;
+    drawCards();return;
+  }
+  /* 選ぶ問題：c[0] が正解 */
+  const ch=shuffle(q.c.map((c,i)=>({en:Array.isArray(c)?c[0]:c,ja:Array.isArray(c)?c[1]:meanOf(c)||M[keyOf(c)]||'',ok:i===0})));
+  run.ch=ch;
+  qrun.innerHTML=head()+`<div class="qbox"><p class="ask">${p.ask}</p>${body}<div class="chs">${ch.map((c,i)=>`<button class="ch" data-ch="${i}"><b>${esc(c.en)}</b><small hidden>${esc(c.ja)}</small></button>`).join('')}</div><p class="msg"></p><div class="afterbox"></div></div>`;
+  if(p.id==='p1')setTimeout(()=>say(q.say),250);
+  if(p.id==='p6')setTimeout(()=>say(q.a),250);
+}
+/* 答えたあとに出す文（単語をタッチできる） */
+function tipHTML(q){return q.t?`<div class="tip"><b>${esc(q.t[0])}</b><span>${esc(q.t[1])}</span></div>`:'';}
+function afterHTML(p,q){return tipHTML(q)+afterBody(p,q);}
+function afterBody(p,q){
+  const line=(en,ja,lab)=>`<p class="lab">${lab}</p><div class="line"><button class="play" data-sayx="${esc(plainText(en))}" aria-label="聞く">▶</button><div><p class="en">${tokens(en)}</p><p class="ja">${esc(ja)}</p></div></div>`;
+  if(p.id==='p3'){const ans=q.c[0];return `<div class="after">${'<p class="lab">文の単語をタッチすると意味が出る</p>'}<div class="line"><button class="play" data-sayx="${esc(q.s.replace('___',ans))}" aria-label="聞く">▶</button><div><p class="en">${tokens(q.s,ans)}</p><p class="ja">${esc(q.ja)}</p></div></div></div>`;}
+  if(p.id==='p4'||p.id==='p6'){const c=q.c[0];return `<div class="after">${line('A: '+q.a,q.aja,p.id==='p6'?'聞こえた質問（単語をタッチすると意味が出る）':'会話（単語をタッチすると意味が出る）')}<div class="line" style="margin-top:4px"><button class="play" data-sayx="${esc(c[0])}" aria-label="聞く">▶</button><div><p class="en"><span class="who">B:</span> ${tokens(c[0])}</p><p class="ja">${esc(c[1])}</p></div></div></div>`;}
+  if(p.id==='p5'){const s=q.a.join(' ')+q.p;return `<div class="after">${line(s,q.ja,'できた英文（単語をタッチすると意味が出る）')}</div>`;}
+  return '';
+}
+function nextBtns(){return `<div class="next"><button class="go" data-next>${run.n+1>=run.order.length?'結果を見る':'次へ →'}</button></div>`;}
+
+function choose(i){
+  if(run.answered)return;run.answered=true;
+  const p=P[run.pi],q=p.q[run.order[run.n]],c=run.ch[i],box=qrun.querySelector('.chs'),msg=qrun.querySelector('.msg');
+  box.classList.add('done');
+  box.querySelectorAll('.ch').forEach((b,j)=>{b.querySelector('small').hidden=false;if(run.ch[j].ok)b.classList.add('ok');});
+  const right=run.ch.find(x=>x.ok);
+  if(c.ok){msg.className='msg ok';msg.textContent='正解！';}
+  else{box.querySelectorAll('.ch')[i].classList.add('ng');run.wrong.add(run.order[run.n]);msg.className='msg ng';msg.textContent='おしい。正しいのは「'+right.en+'」';}
+  /* 発音：正解の語・文を読む */
+  const speak=p.id==='p3'?q.s.replace('___',q.c[0]):(p.id==='p4'||p.id==='p6')?right.en:right.en;
+  say(speak);
+  qrun.querySelector('.afterbox').innerHTML=afterHTML(p,q)+nextBtns();
+}
+function drawCards(){
+  const ans=qrun.querySelector('.ans'),pool=qrun.querySelector('.pool');
+  ans.innerHTML=run.pick.map(i=>`<button class="card" data-backc="${i}">${esc(run.cards[i])}</button>`).join('');
+  pool.innerHTML=run.cards.map((c,i)=>`<button class="card${run.pick.includes(i)?' used':''}" data-pick="${i}">${esc(c)}</button>`).join('');
+}
+function cardMean(t){const k=t.toLowerCase();if(M[k])return M[k];return [...new Set(t.split(' ').map(w=>meanOf(w)).filter(Boolean))].join('／');}
+function finishOrder(ok){
+  const p=P[run.pi],q=p.q[run.order[run.n]],msg=qrun.querySelector('.msg'),ans=qrun.querySelector('.ans');
+  run.answered=true;run.pick=q.a.map(w=>run.cards.indexOf(w));drawCards();
+  ans.className='ans ok';qrun.querySelector('.pool').hidden=true;qrun.querySelector('.cm').hidden=true;
+  qrun.querySelectorAll('[data-check],[data-reset],[data-show]').forEach(b=>b.hidden=true);
+  msg.className='msg ok';msg.textContent=ok?'正解！ '+q.a.join(' ')+q.p:'答え：'+q.a.join(' ')+q.p;
+  say(q.a.join(' ')+q.p);
+  qrun.querySelector('.afterbox').innerHTML=afterHTML(p,q)+nextBtns();
+}
+function drawEnd(){
+  const p=P[run.pi],w=[...run.wrong];
+  if(run.order.length===p.q.length&&!w.length){done[p.id]=1;saveDone();}
+  if(!w.length&&run.order.length<p.q.length){done[p.id]=1;saveDone();}
+  const label=i=>{const q=p.q[i];if(p.id==='p1')return `<b>${esc(q.say)}</b>`;if(p.id==='p2')return `${esc(q.ja)} → <b>${esc(q.c[0])}</b>`;if(p.id==='p3')return `<b>${esc(q.s.replace('___',q.c[0]))}</b>`;if(p.id==='p5')return `<b>${esc(q.a.join(' ')+q.p)}</b>`;return `<b>${esc(q.a)}</b> → <b>${esc(q.c[0][0])}</b>`;};
+  qrun.innerHTML=`<div class="qtop"><button class="back" data-back>← 型を選ぶ</button><span class="nm">${p.name}</span></div><div class="end">`+
+   (w.length?`<h2>まちがえた問題が ${w.length}問</h2><p>まちがえた問題だけ、もう一度やろう。</p><div class="next"><button class="go" data-retry>まちがえた問題だけもう一度</button><button data-again>10問を最初から</button></div><ul>${w.map(i=>`<li>${label(i)}</li>`).join('')}</ul>`
+   :`<h2>全部できた！</h2><p>ほかの型にも挑戦しよう。</p><div class="next"><button class="go" data-back>型を選ぶ</button><button data-again>10問を最初から</button></div>`)+`</div>`;
+  scrollTo(0,0);
+}
+qrun.addEventListener('click',e=>{
+  if(e.target.closest('.w'))return;
+  const t=e.target;
+  if(t.closest('[data-back]'))return back();
+  if(t.closest('[data-listen]'))return say(t.closest('[data-listen]').dataset.listen);
+  if(t.closest('[data-slow]'))return say(t.closest('[data-slow]').dataset.slow,0.6);
+  if(t.closest('[data-sayx]'))return say(t.closest('[data-sayx]').dataset.sayx);
+  if(t.closest('[data-ch]'))return choose(+t.closest('[data-ch]').dataset.ch);
+  if(t.closest('[data-next]')){run.n++;closeSheet();drawQ();scrollTo(0,0);return;}
+  if(t.closest('[data-retry]')){const w=[...run.wrong];return start(run.pi,shuffle(w));}
+  if(t.closest('[data-again]'))return start(run.pi,P[run.pi].q.map((_,i)=>i));
+  if(run.answered)return;
+  const q=P[run.pi].q[run.order[run.n]],ans=qrun.querySelector('.ans'),msg=qrun.querySelector('.msg'),cm=qrun.querySelector('.cm');
+  const pk=t.closest('[data-pick]'),bk=t.closest('[data-backc]');
+  if(pk&&!run.pick.includes(+pk.dataset.pick)){const c=run.cards[+pk.dataset.pick];run.pick.push(+pk.dataset.pick);say(c);cm.textContent=c+'：'+cardMean(c);}
+  else if(bk){run.pick=run.pick.filter(i=>i!==+bk.dataset.backc);cm.textContent='';}
+  else if(t.closest('[data-reset]')){run.pick=[];run.cards=shuffle(run.cards);cm.textContent='';}
+  else if(t.closest('[data-show]')){return finishOrder(false);}
+  else if(t.closest('[data-check]')){
+    const made=run.pick.map(i=>run.cards[i]);
+    if(made.join(' ')===q.a.join(' ')){if(run.tries>0)run.wrong.add(run.order[run.n]);return finishOrder(true);}
+    run.tries++;run.wrong.add(run.order[run.n]);ans.className='ans';void ans.offsetWidth;ans.className='ans ng';msg.className='msg ng';msg.textContent=made.length<q.a.length?'まだカードが足りない。':'おしい。ヒント：'+q.h;qrun.querySelector('[data-show]').hidden=false;return;
+  }else return;
+  ans.className='ans';msg.textContent='';msg.className='msg';drawCards();
+});
+
+/* ════════ タブ ════════ */
+const tabs=document.querySelectorAll('[data-tab]');
+tabs.forEach(t=>t.addEventListener('click',()=>{try{syn&&syn.cancel();}catch(e){}closeSheet();tabs.forEach(x=>x.setAttribute('aria-selected',x===t));['learn','quiz','words'].forEach(id=>document.getElementById(id).hidden=id!==t.dataset.tab);if(t.dataset.tab==='words')drawWords();scrollTo(0,0);}));
+drawWords();
+
+/* 確かめ用：辞書にない語を書き出す */
+window.__check=()=>{const miss=new Set();const chk=s=>s.split(/\s+/).forEach(tok=>{if(tok.includes('|')||/^[AB]:$/.test(tok)||tok.includes('___'))return;const core=tok.replace(/^[^A-Za-z']+|[^A-Za-z']+$/g,'');if(core&&!meanOf(core))miss.add(core);});
+ WORDS.forEach(w=>chk(w.ex));P.forEach(p=>p.q.forEach(q=>{if(q.s)chk(q.s);if(q.a&&typeof q.a==='string')chk(q.a);if(Array.isArray(q.a))chk(q.a.join(' '));if(q.c)q.c.forEach(c=>chk(Array.isArray(c)?c[0]:c));if(q.x)chk(q.x.join(' '));}));return [...miss];};
+}
+</script>
+</body>
+</html>
