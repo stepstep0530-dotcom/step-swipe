@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>3人称単数 タップ英語</title>
+<meta name="claude:search" content="中学英語の3人称単数現在を、短い自作の英文10文で学ぶスマートフォン向けの学習ページ。単語をタップすると意味と発音が出て、文ごとに速さを変えて繰り返し聞ける。和訳は付箋で隠れていてタップでめくり、単語カードを並べ替えて英文を作る練習と、タップした単語が自動でたまる見返しリストがある。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 静かで明るい学習ノート。生徒が自分で触って確かめる
+   IDEA: 英文の上に付箋を貼ったノート。単語は押せるボタン、和訳は付箋の下
+   PICTURE: 10文の英文そのものが主役。黄色の付箋と、色のついた s
+   COLOUR and TYPE: 紙の白、付箋の黄、s の橙、does の青。英語は Atkinson Hyperlegible、日本語は Zen Kaku Gothic New
+   LAYOUT: 上にタブ、その下に操作の帯、本文は1列で縦に流す */
+:root{color-scheme:light;--bg:#fbfaf6;--ink:#1d1d1f;--mute:#706d66;--line:#dedad0;--card:#fff;--s:#d9580f;--a:#2463c9;--b:#1d8a4a;--note:#ffe680;--note2:#f5d24a;--sel:#fff1cf}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#16181c;--ink:#eceae5;--mute:#a19e96;--line:#3a3d44;--card:#202329;--s:#ff9a52;--a:#73a6ff;--b:#5fd08e;--note:#e8c94a;--note2:#c9a92a;--sel:#3a3320}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#16181c;--ink:#eceae5;--mute:#a19e96;--line:#3a3d44;--card:#202329;--s:#ff9a52;--a:#73a6ff;--b:#5fd08e;--note:#e8c94a;--note2:#c9a92a;--sel:#3a3320}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.en,.card,.sh-w{font-family:"Atkinson Hyperlegible","Helvetica Neue",Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 0}
+.top{max-width:640px;margin:0 auto}
+h1{font-size:19px;line-height:1.3;margin:0;font-weight:900}
+h1 small{display:block;font-size:13px;color:var(--mute);font-weight:700;margin-top:2px}
+.tabs{display:flex;gap:4px;margin-top:10px}
+.tabs button{flex:1;min-height:44px;border:0;background:none;border-bottom:3px solid transparent;font-weight:700;font-size:15px;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--s)}
+main{max-width:640px;margin:0 auto;padding:12px 14px calc(150px + env(safe-area-inset-bottom))}
+section[hidden]{display:none}
+</style>
+<header><div class="top">
+<h1>主語が「1人・1つ」なら、動詞に s<small>3人称単数現在　タップで意味と発音</small></h1>
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-tab="read">読む・聞く</button>
+<button role="tab" aria-selected="false" data-tab="order">並べ替え</button>
+<button role="tab" aria-selected="false" data-tab="words">見返す単語</button>
+</div></div></header>
+
+<main>
+<style>
+.ctrl{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row>span{font-size:13px;font-weight:700;color:var(--mute);width:4.5em}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:0 12px;min-height:38px;font-size:14px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tg{min-height:38px;border:1.5px solid var(--line);border-radius:999px;background:none;padding:0 14px;font-size:14px;font-weight:700}
+.tg[aria-pressed=true]{border-color:var(--s);background:var(--sel)}
+.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
+.sen{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 8px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.sen.on .en{background:var(--sel);border-radius:8px}
+.play{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:900;align-self:start}
+.sen.on .play{border-color:var(--s);color:var(--s)}
+.num{display:block;font-size:11px;color:var(--mute);text-align:center;margin-top:2px}
+.en{font-size:21px;line-height:1.75;margin:0;padding:2px 4px}
+.w{display:inline;border:0;background:none;padding:2px 1px;margin:0 1px;border-radius:6px;font-size:inherit;line-height:inherit;font-family:inherit}
+.w:active,.w.hit{background:var(--sel)}
+.colored .k-v{text-decoration:underline 2px var(--s);text-underline-offset:5px}
+.colored .k-v .e{color:var(--s);font-weight:700}
+.colored .k-a{color:var(--a);font-weight:700}
+.colored .k-b{text-decoration:underline 2px dotted var(--b);text-underline-offset:5px}
+.ja{grid-column:2;position:relative;min-height:38px;border-radius:6px;cursor:pointer}
+.ja p{margin:0;padding:7px 10px;font-size:15px}
+.note{position:absolute;inset:0;background:var(--note);border-radius:4px 4px 10px 4px;box-shadow:0 2px 0 var(--note2);display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:700;color:#5a4a00;transform-origin:left top;transition:transform .35s ease,opacity .35s ease}
+.note::after{content:"";position:absolute;right:0;bottom:0;border-width:0 0 12px 12px;border-style:solid;border-color:transparent transparent var(--bg) var(--note2)}
+.ja.open .note{transform:rotate(-7deg) translateY(-70%) scaleY(.25);opacity:0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:12px 0 0}
+.legend b{font-family:"Atkinson Hyperlegible",sans-serif}
+.foot{font-size:12px;color:var(--mute);margin-top:16px}
+</style>
+<section id="read">
+<div class="ctrl">
+<div class="row"><span>速さ</span><div class="seg" id="rate"><button data-r="0.6" aria-pressed="false">ゆっくり</button><button data-r="0.85" aria-pressed="true">ふつう</button><button data-r="1.05" aria-pressed="false">はやい</button></div></div>
+<div class="row"><span>くり返し</span><button class="tg" id="rep" aria-pressed="false">1回だけ</button><button class="tg" id="all">全文を通して聞く</button></div>
+<div class="row"><span>表示</span><button class="tg" id="col" aria-pressed="true">s を色で見る</button><button class="tg" id="jaAll" aria-pressed="false">和訳を全部めくる</button></div>
+</div>
+<p class="hint">単語をタッチすると、意味と発音が出る。左の ▶ で文を聞く。黄色い付箋をタッチすると和訳が見える。</p>
+<div id="text" class="colored"></div>
+<div class="legend"><span><b style="color:var(--s)">s・es</b>：主語が1人・1つのときの印</span><span><b style="color:var(--a)">does</b>：疑問文・否定文</span><span><b style="text-decoration:underline dotted var(--b)">原形</b>：does のあとは s なし</span></div>
+<p class="foot">英文はこの教材のための自作。発音はお使いの端末の読み上げ機能を使う。</p>
+</section>
+
+<style>
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
+.q h3{margin:0 0 8px;font-size:16px}
+.q h3 span{color:var(--mute);font-size:13px;margin-right:6px}
+.ans{min-height:56px;border:2px dashed var(--line);border-radius:10px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ans:empty::before{content:"下のカードをタッチして、ここに並べる";font-size:13px;color:var(--mute);padding-left:4px}
+.ans.ok{border-style:solid;border-color:var(--b)}
+.ans.ng{border-style:solid;border-color:var(--s);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;min-height:44px}
+.card{min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:18px;box-shadow:0 2px 0 var(--line)}
+.card.used{display:none}
+.ans .card{background:var(--sel);border-color:var(--s)}
+.qbtn{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.qbtn button{min-height:44px;border-radius:999px;padding:0 18px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
+.qbtn .go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.msg{margin:10px 0 0;font-size:15px;font-weight:700;min-height:1.6em}
+.msg.ok{color:var(--b)}.msg.ng{color:var(--s)}
+</style>
+<section id="order" hidden>
+<p class="hint">日本語に合う英文を作る。カードをタッチすると上に並び、上のカードをタッチすると戻る。使わないカードもある。</p>
+<div id="qs"></div>
+</section>
+
+<style>
+.wl{list-style:none;margin:0;padding:0}
+.wl li{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.wl .play{width:40px;height:40px}
+.wl b{font-family:"Atkinson Hyperlegible",sans-serif;font-size:19px;display:block}
+.wl small{color:var(--mute);font-size:13px}
+.cnt{font-size:13px;color:var(--mute);white-space:nowrap}
+.del{width:40px;height:40px;border:0;background:none;font-size:20px;color:var(--mute)}
+.empty{color:var(--mute);font-size:15px;padding:24px 0;text-align:center}
+.clear{margin-top:14px;min-height:44px;border-radius:999px;padding:0 18px;border:1.5px solid var(--line);background:none;font-weight:700}
+</style>
+<section id="words" hidden>
+<p class="hint">読む・聞くのページでタッチした単語が、自動でここにたまる。タッチした回数が多い順に並ぶ。覚えたら × で消す。記録はこの端末の中だけに残る。</p>
+<ul class="wl" id="wl"></ul>
+<button class="clear" id="wclear">全部消す</button>
+</section>
+</main>
+
+<style>
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;padding:0 10px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
+#sheet>div{pointer-events:auto;width:100%;max-width:620px;background:var(--card);border:1.5px solid var(--ink);border-radius:16px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.18);transform:translateY(130%);transition:transform .25s ease}
+#sheet.show>div{transform:none}
+.sh-top{display:flex;align-items:center;gap:10px}
+.sh-w{font-size:26px;font-weight:700;flex:1}
+.sh-w.k-v .e{color:var(--s)}
+.sh-w.k-v{text-decoration:underline 2px var(--s);text-underline-offset:6px}
+.sh-m{font-size:18px;font-weight:900;margin:2px 0 0}
+.sh-n{font-size:14px;color:var(--mute);margin:4px 0 0}
+#shPlay,#shClose{min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:none;padding:0 14px;font-weight:700}
+#shClose{width:44px;padding:0;font-size:18px}
+#stop{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9;min-height:48px;border-radius:999px;border:0;background:var(--s);color:#fff;font-weight:900;padding:0 20px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#stop[hidden]{display:none}
+#novoice{position:fixed;left:10px;right:10px;top:10px;z-index:20;background:var(--s);color:#fff;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700}
+#novoice[hidden]{display:none}
+</style>
+<div id="sheet" aria-live="polite"><div>
+<div class="sh-top"><span class="sh-w" id="shW"></span><button id="shPlay">▶ もう一度</button><button id="shClose" aria-label="閉じる">×</button></div>
+<p class="sh-m" id="shM"></p><p class="sh-n" id="shN"></p>
+</div></div>
+<button id="stop" hidden>■ 止める</button>
+<div id="novoice" hidden>この端末では英語の読み上げが使えない。意味の表示と並べ替えは使える。</div>
+
+<script>
+{
+/* ── 教材データ（英文は自作）。[x] の部分が色のつく語尾。k: v=3単現 a=does b=原形 */
+const W=(t,m,n='',k='')=>({t,m,n,k});
+const S=[
+ {w:[W('My','私の'),W('brother','兄（または弟）。ここでは兄'),W('Ken','ケン（人の名前）'),W('get[s] up','起きる','get up の get に s。主語の My brother Ken は1人だから','v'),W('at six','6時に'),W('every morning','毎朝')],p:'.',ja:'私の兄のケンは、毎朝6時に起きます。'},
+ {w:[W('He','彼は'),W('wash[es]','洗う','wash に es。sh で終わる語は es をつける','v'),W('his','彼の'),W('face','顔'),W('and','そして'),W('eat[s]','食べる','eat に s','v'),W('breakfast','朝食')],p:'.',ja:'彼は顔を洗って、朝食を食べます。'},
+ {w:[W('He','彼は'),W('go[es]','行く','go に es。o で終わる語は es をつける','v'),W('to','〜へ'),W('school','学校'),W('by bike','自転車で')],p:'.',ja:'彼は自転車で学校へ行きます。'},
+ {w:[W('Ken','ケン（人の名前）'),W('like[s]','好きだ','like に s','v'),W('math,','数学'),W('but','しかし'),W('he','彼は'),W("doesn't",'〜しない',"does not を縮めた形。否定文は doesn't＋動詞の原形",'a'),W('like','好きだ',"doesn't のあとは原形。s はつけない",'b'),W('English','英語')],p:'.',ja:'ケンは数学が好きですが、英語は好きではありません。'},
+ {w:[W('His','彼の'),W('friend','友だち'),W('Yuki','ユキ（人の名前）'),W('stud[ies]','勉強する','study → studies。子音字＋y で終わる語は、y を i にかえて es','v'),W('English','英語'),W('every day','毎日')],p:'.',ja:'彼の友だちのユキは、毎日英語を勉強します。'},
+ {w:[W('She','彼女は'),W('[has]','持っている','have → has。形が変わる特別な語','v'),W('a','1つの'),W('big','大きな'),W('English','英語の'),W('dictionary','辞書')],p:'.',ja:'彼女は大きな英語の辞書を持っています。'},
+ {w:[W('Our','私たちの（うちの）'),W('cat','ネコ'),W('Tama','タマ（ネコの名前）'),W('watch[es]','見る','watch に es。ch で終わる語は es をつける。ネコも1匹なので s','v'),W('TV','テレビ'),W('with','〜といっしょに'),W('my','私の'),W('father','父')],p:'.',ja:'うちのネコのタマは、父といっしょにテレビを見ます。'},
+ {w:[W('Does','〜しますか','疑問文は Does を文の頭に置く。あとの動詞は原形','a'),W('Tama','タマ（ネコの名前）'),W('understand','わかる','Does のあとは原形。s はつけない','b'),W('English','英語')],p:'?',ja:'タマは英語がわかりますか。'},
+ {w:[W('No,','いいえ'),W('she','彼女は（ここではタマのこと）'),W("doesn't",'〜しない',"Does で聞かれたら doesn't で答える",'a')],p:'.',ja:'いいえ、わかりません。'},
+ {w:[W('She','彼女は（タマ）'),W('just','ただ〜だけ'),W('sleep[s]','眠る','sleep に s','v'),W('on','〜の上で'),W('my','私の'),W('English','英語の'),W('book','本')],p:'.',ja:'タマは私の英語の本の上で、寝ているだけです。'}
+];
+const Q=[
+ {ja:'私の姉は、毎朝7時に起きます。',a:['My sister','gets up','at seven','every morning'],x:['get up'],p:'.',h:'主語の My sister は1人。動詞の形を確かめよう'},
+ {ja:'彼は夕食のあとに、皿を洗います。',a:['He','washes','the dishes','after dinner'],x:['wash'],p:'.',h:'wash は sh で終わる語。s だけでよいかな？'},
+ {ja:'ユキはネコが好きではありません。',a:['Yuki',"doesn't",'like','cats'],x:["don't",'likes'],p:'.',h:"否定文は doesn't＋動詞の原形"},
+ {ja:'あなたのお兄さんは、数学を勉強しますか。',a:['Does','your brother','study','math'],x:['Do','studies'],p:'?',h:'Does で始めたら、あとの動詞は原形'},
+ {ja:'タマは毎日10時間眠ります。',a:['Tama','sleeps','ten hours','every day'],x:['sleep'],p:'.',h:'タマは1匹。ネコにも s がつく'}
+];
+
+/* ── 読み上げ */
+const syn=window.speechSynthesis;let voice=null,rate=0.85,repeat=false,playing=null,timer=0;
+const pickVoice=()=>{try{const v=syn.getVoices().filter(x=>/^en/i.test(x.lang));voice=v.find(x=>/en-US/i.test(x.lang)&&/Samantha|Google US|Aria|Jenny|Zira/i.test(x.name))||v.find(x=>/en-US/i.test(x.lang))||v[0]||null;}catch(e){}};
+if(syn){pickVoice();syn.onvoiceschanged=pickVoice;}
+const plain=t=>t.replace(/[\[\]]/g,'');
+function say(text,onend){
+  if(!syn){document.getElementById('novoice').hidden=false;return;}
+  try{syn.cancel();}catch(e){}
+  const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(voice)u.voice=voice;u.rate=rate;
+  u.onend=()=>{onend&&onend();};
+  syn.speak(u);
+}
+const stopBtn=document.getElementById('stop');
+function stopAll(){clearTimeout(timer);playing=null;try{syn&&syn.cancel();}catch(e){}stopBtn.hidden=true;document.querySelectorAll('.sen.on').forEach(e=>e.classList.remove('on'));}
+stopBtn.addEventListener('click',stopAll);
+const sentText=i=>S[i].w.map(x=>plain(x.t)).join(' ')+S[i].p;
+function playSent(i,chain){
+  stopAll();playing={i,chain};stopBtn.hidden=false;
+  const el=document.querySelector(`.sen[data-i="${i}"]`);el.classList.add('on');
+  if(chain) el.scrollIntoView({block:'center',behavior:'smooth'});
+  say(sentText(i),()=>{
+    if(!playing||playing.i!==i) return;
+    el.classList.remove('on');
+    if(chain&&i<S.length-1){timer=setTimeout(()=>playSent(i+1,true),700);}
+    else if(repeat&&!chain){el.classList.add('on');timer=setTimeout(()=>{if(playing&&playing.i===i)playSent(i,false);},1300);}
+    else stopAll();
+  });
+}
+
+/* ── 本文を描く */
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const deco=t=>esc(t).replace(/\[([^\]]+)\]/g,'<span class="e">$1</span>');
+const text=document.getElementById('text');
+text.innerHTML=S.map((s,i)=>`<div class="sen" data-i="${i}"><div><button class="play" data-play="${i}" aria-label="${i+1}文目を聞く">▶</button><span class="num">${i+1}</span></div><p class="en">${s.w.map((w,j)=>`<button class="w k-${w.k||'n'}" data-s="${i}" data-w="${j}">${deco(w.t)}</button>`).join(' ')}${s.p}</p><div class="ja" data-ja="${i}"><p>${esc(s.ja)}</p><div class="note">タッチして和訳を見る</div></div></div>`).join('');
+
+/* ── 見返す単語（この端末だけに保存） */
+const KEY='step-tap-3tan-words';let book={};
+try{book=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){book={};}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(book));}catch(e){}};
+function remember(w){const k=plain(w.t).replace(/[,.]$/,'');const o=book[k]||{m:w.m,c:0};o.c++;o.m=w.m;book[k]=o;save();}
+const wl=document.getElementById('wl');
+function drawWords(){
+  const list=Object.entries(book).sort((a,b)=>b[1].c-a[1].c);
+  wl.innerHTML=list.length?list.map(([k,o])=>`<li><button class="play" data-say="${esc(k)}" aria-label="${esc(k)}を聞く">▶</button><div><b>${esc(k)}</b><small>${esc(o.m)}</small></div><span class="cnt">${o.c}回</span><button class="del" data-del="${esc(k)}" aria-label="${esc(k)}を消す">×</button></li>`).join(''):'<li class="empty" style="display:block">まだ単語はない。「読む・聞く」で単語をタッチすると、ここにたまる。</li>';
+}
+wl.addEventListener('click',e=>{const p=e.target.closest('[data-say]'),d=e.target.closest('[data-del]');if(p)say(p.dataset.say);if(d){delete book[d.dataset.del];save();drawWords();}});
+document.getElementById('wclear').addEventListener('click',()=>{book={};save();drawWords();});
+
+/* ── 単語の吹き出し */
+const sheet=document.getElementById('sheet'),shW=document.getElementById('shW'),shM=document.getElementById('shM'),shN=document.getElementById('shN');let cur='';
+function showWord(w,btn){
+  document.querySelectorAll('.w.hit').forEach(b=>b.classList.remove('hit'));btn.classList.add('hit');
+  cur=plain(w.t).replace(/[,.]$/,'');shW.innerHTML=deco(w.t.replace(/[,.]$/,''));shW.className='sh-w'+(w.k==='v'?' k-v':'');
+  shM.textContent=w.m;shN.textContent=w.n;shN.hidden=!w.n;sheet.classList.add('show');
+  stopAll();say(cur);remember(w);
+}
+const closeSheet=()=>{sheet.classList.remove('show');document.querySelectorAll('.w.hit').forEach(b=>b.classList.remove('hit'));};
+document.getElementById('shPlay').addEventListener('click',()=>say(cur));
+document.getElementById('shClose').addEventListener('click',closeSheet);
+
+text.addEventListener('click',e=>{
+  const w=e.target.closest('.w'),pl=e.target.closest('[data-play]'),ja=e.target.closest('.ja');
+  if(w){showWord(S[w.dataset.s].w[w.dataset.w],w);return;}
+  if(pl){closeSheet();const i=+pl.dataset.play;if(playing&&playing.i===i&&!playing.chain){stopAll();}else playSent(i,false);return;}
+  if(ja){ja.classList.toggle('open');}
+});
+
+/* ── 操作の帯 */
+document.getElementById('rate').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rate=+b.dataset.r;[...e.currentTarget.children].forEach(x=>x.setAttribute('aria-pressed',x===b));say(b.dataset.r==='0.6'?'slow':b.dataset.r==='1.05'?'fast':'normal');});
+const rep=document.getElementById('rep');
+rep.addEventListener('click',()=>{repeat=!repeat;rep.setAttribute('aria-pressed',repeat);rep.textContent=repeat?'くり返す（■で止める）':'1回だけ';});
+document.getElementById('all').addEventListener('click',()=>{closeSheet();playSent(0,true);});
+const col=document.getElementById('col');
+col.addEventListener('click',()=>{const on=col.getAttribute('aria-pressed')!=='true';col.setAttribute('aria-pressed',on);text.classList.toggle('colored',on);});
+const jaAll=document.getElementById('jaAll');
+jaAll.addEventListener('click',()=>{const on=jaAll.getAttribute('aria-pressed')!=='true';jaAll.setAttribute('aria-pressed',on);jaAll.textContent=on?'和訳を全部かくす':'和訳を全部めくる';document.querySelectorAll('.ja').forEach(j=>j.classList.toggle('open',on));});
+
+/* ── 並べ替え */
+const qs=document.getElementById('qs');
+const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+const st=Q.map(q=>({cards:shuffle([...q.a,...q.x]),pick:[],tries:0}));
+function drawQ(n){
+  const q=Q[n],s=st[n],el=document.getElementById('q'+n);
+  el.querySelector('.ans').innerHTML=s.pick.map(i=>`<button class="card" data-back="${i}">${esc(s.cards[i])}</button>`).join('');
+  el.querySelector('.pool').innerHTML=s.cards.map((c,i)=>`<button class="card${s.pick.includes(i)?' used':''}" data-pick="${i}">${esc(c)}</button>`).join('');
+}
+qs.innerHTML=Q.map((q,n)=>`<div class="q" id="q${n}" data-n="${n}"><h3><span>${n+1}</span>${esc(q.ja)}</h3><div class="ans"></div><div class="pool"></div><div class="qbtn"><button class="go" data-check>答え合わせ</button><button data-reset>やり直す</button><button data-show hidden>答えを見る</button></div><p class="msg"></p></div>`).join('');
+Q.forEach((q,n)=>drawQ(n));
+qs.addEventListener('click',e=>{
+  const box=e.target.closest('.q');if(!box)return;const n=+box.dataset.n,s=st[n],q=Q[n],ans=box.querySelector('.ans'),msg=box.querySelector('.msg');
+  const pk=e.target.closest('[data-pick]'),bk=e.target.closest('[data-back]');
+  if(pk&&!s.pick.includes(+pk.dataset.pick)){s.pick.push(+pk.dataset.pick);say(s.cards[+pk.dataset.pick]);}
+  else if(bk){s.pick=s.pick.filter(i=>i!==+bk.dataset.back);}
+  else if(e.target.closest('[data-reset]')){s.pick=[];s.cards=shuffle(s.cards);msg.textContent='';msg.className='msg';ans.className='ans';}
+  else if(e.target.closest('[data-show]')){s.pick=q.a.map(w=>s.cards.indexOf(w));drawQ(n);ans.className='ans ok';msg.className='msg ok';msg.textContent='答え：'+q.a.join(' ')+q.p;say(q.a.join(' ')+q.p);return;}
+  else if(e.target.closest('[data-check]')){
+    const made=s.pick.map(i=>s.cards[i]);
+    if(made.join(' ')===q.a.join(' ')){ans.className='ans ok';msg.className='msg ok';msg.textContent='正解！ '+q.a.join(' ')+q.p;say(q.a.join(' ')+q.p);}
+    else{s.tries++;ans.className='ans';void ans.offsetWidth;ans.className='ans ng';msg.className='msg ng';msg.textContent=made.length<q.a.length?'まだカードが足りない。':'おしい。ヒント：'+q.h;if(s.tries>=1)box.querySelector('[data-show]').hidden=false;}
+    return;
+  }else return;
+  ans.className='ans';msg.textContent='';msg.className='msg';drawQ(n);
+});
+
+/* ── タブ */
+const tabs=document.querySelectorAll('[data-tab]');
+tabs.forEach(t=>t.addEventListener('click',()=>{stopAll();closeSheet();tabs.forEach(x=>x.setAttribute('aria-selected',x===t));['read','order','words'].forEach(id=>document.getElementById(id).hidden=id!==t.dataset.tab);if(t.dataset.tab==='words')drawWords();scrollTo(0,0);}));
+drawWords();
+}
+</script>
+</body>
+</html>
