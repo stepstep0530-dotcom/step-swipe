@@ -44,22 +44,27 @@ footer{margin-top:28px;font-size:12px;color:var(--mute);text-align:center}
 <header>
 <div class="school">STEP教育学館</div>
 <h1>スワイプ教材</h1>
-<p class="how">見たい単元を押すと、教材が開く。<br>教材は、指でめくったり回したりして進もう。</p>
+<p class="how">見たい単元を押すと、教材が開く。<br>教材は、指でめくったり、回したり、タッチしたりして進もう。</p>
 </header>
 <main id="shelves"></main>
-<footer>© STEP教育学館</footer>
+<footer>英検®は、公益財団法人 日本英語検定協会の登録商標です。このコンテンツは、公益財団法人 日本英語検定協会の承認や推奨、その他の検討を受けたものではありません。<br>© STEP教育学館</footer>
 </div>
 <script>
 /* 台帳（Googleスプレッドシート）と同じ順の項目：科目／単元／教材名／できるようになること／ファイル名／コマ数／なぞる
    コマ数が0の教材は、コマ送りではなく「指で回して見る教材」と表示する
+   コマ数の欄に文字を入れた教材（英語のタップ教材など）は、その文字をそのまま表示する
    棚のURL：…/step-swipe/#棚の記号 で、その棚が開いた状態になる */
 const SHELF={
   '数学|関数':'kansu',
-  '数学|空間図形':'kukan'
+  '数学|空間図形':'kukan',
+  '英語|3単現（3人称単数現在）':'eigo-3tan',
+  '英語|英検®5級の単語':'eiken5'
 };
 const LIST=[
   ['数学','関数','動く点と面積','動く点がつくる面積を、図とグラフで表せる','ugokuten-menseki.html',14,1],
-  ['数学','空間図形','立体を回して見る','立体を回して、見取り図・投影図・展開図・回転体を見分けられる','kukan-rittai/rittai.html',0,0]
+  ['数学','空間図形','立体を回して見る','立体を回して、見取り図・投影図・展開図・回転体を見分けられる','kukan-rittai/rittai.html',0,0],
+  ['英語','3単現（3人称単数現在）','タップで読む・聞く・並べ替える','主語が1人・1つのとき、動詞に s・es をつけた英文を読み・聞き・作れる','eigo-3tan-tap.html','単語をタッチすると意味と発音　並べ替え5問',0],
+  ['英語','英検®5級の単語','曜日・時刻','曜日と時刻の英語を、聞いて・選んで・並べて使える','eigo-eiken5-youbi-tap.html','6つの型×10問　まちがえた問題だけもう一度',0]
 ];
 
 const box=document.getElementById('shelves');
@@ -71,7 +76,7 @@ order.forEach(k=>{
   if(subj!==lastSubj){html+=`<h2 class="subj">${subj}</h2>`;lastSubj=subj;}
   html+=`<details id="${id}"><summary><span class="nm">${unit}</span><span class="ct">${items.length}本</span><span class="ar" aria-hidden="true">▶</span></summary><ul>`;
   items.forEach(r=>{
-    const meta=r[5]?`${r[5]}コマ${r[6]?'　指でなぞるコマあり':''}`:'指で回して見る教材';
+    const meta=typeof r[5]==='string'?r[5]:r[5]?`${r[5]}コマ${r[6]?'　指でなぞるコマあり':''}`:'指で回して見る教材';
     html+=`<li><a href="${r[4]}"><span class="tt">${r[2]}</span><span class="can">${r[3]}</span><span class="meta">${meta}</span></a></li>`;
   });
   html+='</ul></details>';
