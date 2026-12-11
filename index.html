@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>STEP教育学館 スワイプ教材</title>
-<meta name="description" content="STEP教育学館のスワイプ教材の目次。スマートフォンで1コマずつめくって学ぶ教材や、指で立体を回して見る教材の一覧。">
+<title>STEP教育学館 指で動かす教材</title>
+<meta name="description" content="STEP教育学館の指で動かす教材の目次。スマートフォンで1コマずつめくって学ぶ教材や、指で立体を回して見る教材の一覧。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -46,7 +46,7 @@ footer{margin-top:28px;font-size:12px;color:var(--mute);text-align:center}
 <div class="wrap">
 <header>
 <div class="school">STEP教育学館</div>
-<h1>スワイプ教材</h1>
+<h1>指で動かす教材</h1>
 <p class="how">見たい単元を押すと、教材が開く。<br>教材は、指でめくったり、回したり、タッチしたりして進もう。</p>
 </header>
 <main id="shelves"></main>
@@ -71,7 +71,8 @@ const SHELF={
 };
 const LIST=[
   ['数学','関数','動く点と面積','動く点がつくる面積を、図とグラフで表せる','ugokuten-menseki.html',14,1],
-  ['数学','空間図形','立体を回して見る','立体を回して、見取り図・投影図・展開図・回転体を見分けられる','kukan-rittai/rittai.html',0,0],
+  ['数学','空間図形','（基礎）立体を回して見る','立体を回して、見取図・投影図・展開図・回転体を見分けられる','kukan-rittai/rittai.html',0,0],
+  ['数学','空間図形','（応用）回転体と表面積','平面図形を回してできる立体を考え、表面積と体積を求められる','kukan-rittai/rittai-ouyou.html',0,0],
   ['英語','3単現（3人称単数現在）','タップで読む・聞く・並べ替える','主語が1人・1つのとき、動詞に s・es をつけた英文を読み・聞き・作れる','eigo-3tan-tap.html','単語をタッチすると意味と発音　並べ替え5問',0],
   ['英語','英検®5級の単語','曜日・時刻','曜日と時刻の英語を、聞いて・選んで・並べて使える','eigo-eiken5-youbi-tap.html','6つの型×10問　まちがえた問題だけもう一度',0],
   ['英語','英検®5級の単語','家族・人','家族や人を表す英語を、聞いて・選んで・並べて使える','eigo-eiken5-kazoku-tap.html','6つの型×10問　まちがえた問題だけもう一度',0],
