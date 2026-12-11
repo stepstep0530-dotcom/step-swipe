@@ -92,6 +92,10 @@ section[hidden],[hidden]{display:none!important}
 .after .ja{font-size:14px;margin:0;color:var(--mute)}
 .after .line{display:flex;gap:6px;align-items:flex-start}
 .after .line .play{width:34px;height:34px;font-size:12px;flex:none;margin-top:2px}
+.rd{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 12px;background:var(--card)}
+.rd .rdt{font-weight:900;font-size:16px;margin:0 0 2px}
+.rd .en{font-size:18px;line-height:1.85;margin:0}
+.rdja{margin-top:8px}.rdja summary{cursor:pointer;color:var(--a);font-weight:700}.rdja p{margin:6px 0 0;font-size:15px;line-height:1.75}
 .tip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:12px;border:2px solid var(--a);border-radius:12px;padding:8px 12px;background:var(--card)}
 .tip b{font-size:18px;color:var(--a);font-family:"Atkinson Hyperlegible","Zen Kaku Gothic New",sans-serif}
 .tip span{font-size:15px;font-weight:700}
@@ -699,7 +703,92 @@ const M=Object.assign({},{
  less:'より少ない',until:'〜まで',already:'すでに',always:'いつも',
  'all right':'だいじょうぶ','as well as':'〜と同じく','as far as':'〜の範囲では','as soon as':'〜するとすぐに','so much':'とてもたくさん','so far':'今までのところ','so what':'それがどうしたの','what if':'もし〜だったらどうなる','if so':'もしそうなら',
  'no matter':'たとえ〜でも','not long':'長くない','no more':'もう〜ない','would be':'〜だろう','would like':'〜がほしい','would better':'まちがい（had better が正しい）',
- 'is able to':'〜できる','was likely to':'〜しそうだった','used to':'以前はよく〜した','was supposed to':'〜することになっていた','had better':'〜したほうがよい'
+ 'is able to':'〜できる','was likely to':'〜しそうだった','used to':'以前はよく〜した','was supposed to':'〜することになっていた','had better':'〜したほうがよい',
+ "companies":"会社（複数形）",
+ "allowed":"認めた",
+ "happier":"もっと幸せな",
+ "longer":"（no longer で）もはや〜ない",
+ "crowded":"混んでいる",
+ "families":"家族（複数形）",
+ "lonely":"さびしい",
+ "rarely":"めったに〜ない",
+ "solve":"解決する",
+ "salaries":"給料（複数形）",
+ "else":"ほかに",
+ "alone":"一人で",
+ "move":"引っ越す・動く",
+ "closer":"もっと近くに",
+ "kato":"加藤（人の名前）",
+ "liked":"好きだった",
+ "baking":"パン作り",
+ "hometown":"ふるさと",
+ "local":"地元の",
+ "began":"始めた（begin の過去形）",
+ "line":"（line up で）並ぶ",
+ "becoming":"〜になること",
+ "moved":"引っ越した",
+ "cheaper":"もっと安い",
+ "easiest":"いちばんかんたんな",
+ "elderly":"お年寄りの",
+ "according":"（according to で）〜によると",
+ "recent":"最近の",
+ "likely":"（be likely to で）〜しそうだ",
+ "workers":"働く人（複数形）",
+ "points":"ポイント（複数形）",
+ "employees":"従業員（複数形）",
+ "steps":"歩（step の複数形）",
+ "reducing":"減らすこと",
+ "controls":"動かす（control に s）",
+ "special":"特別な",
+ "robot's":"ロボットの",
+ "control":"動かす",
+ "replace":"取って代わる",
+ "gifu":"岐阜",
+ "past":"昔",
+ "men":"男の人たち（man の複数形）",
+ "carried":"運んだ",
+ "government":"政府",
+ "washi":"和紙",
+ "unesco":"ユネスコ",
+ "intangible":"形のない（無形の）",
+ "workshops":"体験教室（複数形）",
+ "kyushu":"九州",
+ "extra":"余った",
+ "stored":"ためられた",
+ "batteries":"電池（複数形）",
+ "nearby":"近くの",
+ "sightseeing":"観光",
+ "coral":"サンゴ",
+ "reefs":"礁（reef の複数形）",
+ "dying":"死にかけている",
+ "grow":"育てる",
+ "tanks":"水そう（tank の複数形）",
+ "divers":"ダイバー（複数形）",
+ "thing":"こと",
+ "catching":"とること",
+ "false":"うその",
+ "year's":"年の（New Year's Day で元日）",
+ "lion":"ライオン",
+ "escaped":"にげた",
+ "checking":"確かめること",
+ "whether":"〜かどうか",
+ "especially":"特に",
+ "add":"足す",
+ "showed":"示した（show の過去形）",
+ "noisy":"うるさい",
+ "bedrooms":"寝室（複数形）",
+ "sota":"ソウタ（人の名前）",
+ "band":"バンド",
+ "disappointed":"がっかりした",
+ "accident":"事故",
+ "whole":"全部の",
+ "bored":"たいくつした",
+ "instrument":"楽器",
+ "haruka":"ハルカ（人の名前）",
+ "violin":"バイオリン",
+ "clears":"すっきりさせる",
+ "vienna":"ウィーン",
+ "german":"ドイツ語"
 },EXTRA);
 const wd=(t,m,ex,exja,g)=>({t,m,ex,exja,g});
 const WORDS=[
@@ -792,14 +881,28 @@ const P=[
   {a:'How many employees does the company have?',aja:'その会社には何人の従業員がいますか。',c:[['About three hundred.','300人くらいです。'],['About three years.','3年くらいです。'],['At three.','3時にです。']]},
   {a:"Where is the company's main office?",aja:'その会社の本社はどこにありますか。',c:[['In Tokyo, but it has branches all over Japan.','東京ですが、日本中に支店があります。'],["It's very big.",'とても大きいです。'],["It's a company.",'それは会社です。']]},
   {a:'What will you do after you retire?',aja:'退職したら何をしますか。',c:[["I'd like to travel around the world.",'世界中を旅行したいです。'],['I retired.','退職しました。'],['At sixty.','60歳でです。']]},
-  {a:'Did you sign the contract?',aja:'契約に署名しましたか。',c:[['Not yet. I want to read it carefully first.','まだです。先に注意深く読みたいので。'],["Yes, I'll sign it.",'はい、署名するつもりです。'],["It's a contract.",'それは契約です。']]}]}
+  {a:'Did you sign the contract?',aja:'契約に署名しましたか。',c:[['Not yet. I want to read it carefully first.','まだです。先に注意深く読みたいので。'],["Yes, I'll sign it.",'はい、署名するつもりです。'],["It's a contract.",'それは契約です。']]}]},
+ {id:'p7',name:'長文を読む',desc:'短い英文を読んで、質問に合う答えを選ぶ',ask:'英文を読み、質問に合う答えを選ぶ。単語はタッチすると意味が出る',q:[
+  {a:"Since when have more companies allowed working from home?",aja:"いつから在宅勤務を認める会社がふえましたか。",c:[["Since 2020.", "2020年からです。"], ["Since 2002.", "2002年からです。"], ["Since last month.", "先月からです。"]],r:'A'},
+  {a:"Why are many workers happier?",aja:"多くの働く人はなぜ前より幸せなのですか。",c:[["They don't have to commute on crowded trains.", "混んだ電車で通勤しなくてよいから。"], ["Their salaries went up.", "給料が上がったから。"], ["They can work fewer hours.", "働く時間が減ったから。"]],r:'A'},
+  {a:"What else can workers do?",aja:"働く人はほかに何ができますか。",c:[["Spend more time with their families.", "家族と過ごす時間をふやせる。"], ["Travel abroad every month.", "毎月海外旅行に行ける。"], ["Change jobs easily.", "かんたんに仕事を変えられる。"]],r:'A'},
+  {a:"Why do some people feel lonely?",aja:"なぜさびしく感じる人がいるのですか。",c:[["They rarely see their colleagues.", "同僚とほとんど会わないから。"], ["They live alone in the city.", "都会で一人暮らしだから。"], ["They have no computer.", "コンピューターがないから。"]],r:'A'},
+  {a:"What do some companies ask employees to do?",aja:"従業員に何をするよう求める会社がありますか。",c:[["Come to the office two days a week.", "週に2日会社に来る。"], ["Work on weekends.", "週末に働く。"], ["Move closer to the office.", "会社の近くに引っ越す。"]],r:'A'},
+  {a:"How long did Ms. Kato work at a bank?",aja:"加藤さんは何年銀行で働きましたか。",c:[["For fifteen years.", "15年間です。"], ["For fifty years.", "50年間です。"], ["For two years.", "2年間です。"]],r:'B'},
+  {a:"What had Ms. Kato always dreamed of?",aja:"加藤さんはずっと何を夢見ていましたか。",c:[["Opening her own bakery.", "自分のパン屋を開くこと。"], ["Becoming a teacher.", "先生になること。"], ["Working abroad.", "海外で働くこと。"]],r:'B'},
+  {a:"What did she do when she was forty?",aja:"40歳のとき、彼女は何をしましたか。",c:[["She quit her job and went to a baking school.", "仕事を辞めてパン作りの学校に通った。"], ["She was promoted to manager.", "部長に昇進した。"], ["She moved to Tokyo.", "東京へ引っ越した。"]],r:'B'},
+  {a:"Where did she open her bakery?",aja:"彼女はどこにパン屋を開きましたか。",c:[["In her hometown.", "ふるさとの町に。"], ["Near the bank.", "銀行の近くに。"], ["In a big city.", "大きな都市に。"]],r:'B'},
+  {a:"Why did people begin to line up in front of the shop?",aja:"なぜ店の前に人が並ぶようになったのですか。",c:[["A local newspaper wrote about her bread.", "地元の新聞が彼女のパンについて書いたから。"], ["The bread became cheaper.", "パンが安くなったから。"], ["She started giving free bread.", "無料のパンを配り始めたから。"]],r:'B'}]}
 ];
+const R={"A": {"title": "Working from Home", "en": "Since 2020, more and more companies in Japan have allowed their employees to work from home. Many workers say they are happier because they no longer have to commute on crowded trains. They can also spend more time with their families. However, some people feel lonely because they rarely see their colleagues. To solve this problem, some companies ask employees to come to the office two days a week.", "ja": "2020年から、日本ではますます多くの会社が、従業員の在宅勤務を認めるようになりました。多くの働く人は、混んだ電車で通勤しなくてよくなったので、前より幸せだと言います。家族と過ごす時間もふえました。しかし、同僚とほとんど会わないので、さびしく感じる人もいます。この問題を解決するために、週に2日は会社に来るよう従業員に求める会社もあります。"}, "B": {"title": "A Bakery with a Dream", "en": "Ms. Kato worked at a bank for fifteen years. She liked her job, but she had always dreamed of opening her own bakery. When she was forty, she quit her job and went to a baking school. Two years later, she opened a small bakery in her hometown. At first, she had few customers. However, after a local newspaper wrote about her bread, people began to line up in front of the shop every morning.", "ja": "加藤さんは15年間銀行で働きました。仕事は好きでしたが、ずっと自分のパン屋を開くことを夢見ていました。40歳のとき、彼女は仕事を辞めてパン作りの学校に通いました。2年後、ふるさとの町に小さなパン屋を開きました。はじめは客が少なかったです。しかし、地元の新聞が彼女のパンについて書いてから、毎朝店の前に人が並ぶようになりました。"}};
 const TIPS={
+ p7:[["本文の1文目", "since 2020"], ["本文の2文目", "no longer have to commute"], ["本文の3文目", "spend more time with their families"], ["本文の4文目", "rarely see their colleagues"], ["本文の最後の文", "two days a week"], ["本文の1文目", "for fifteen years"], ["本文の2文目", "opening her own bakery"], ["本文の3文目", "quit her job"], ["本文の4文目", "in her hometown"], ["本文の最後の文", "after a local newspaper wrote about her bread"]],
  p3:[['be promoted to 〜','〜に昇進する'],['responsible for 〜','〜の責任がある'],['commute to work','通勤する'],['deadline ＝ 締め切り','the deadline for 〜'],['make a profit','利益を上げる'],['flexible ＝ 自由のきく','flexible working hours'],['quit ＝ 辞める（過去形も quit）','quit his job'],['work overtime','残業する'],['last week → 過去','attend → attended'],['長い語の比較級','more efficient']],
  p4:[['How do you commute ？','→ 乗り物で答える'],['When is the deadline ？','→ 日にちで答える'],['Congratulations!','→ Thank you.'],['by tomorrow ？',"→ I'll try, but 〜."],['Why did he quit ？','→ 理由を言う'],['work from home ？','→ Yes, 〜 days a week.'],["Who's in charge ？",'→ 〜 is.'],['How was 〜 ？','→ It was 〜.'],['schedule busy ？','→ Yes, I have 〜.'],['When will 〜 retire ？','→ Next 〜.']],
  p5:null,
  p6:[['How long ？','→ About 〜.'],['What does 〜 do ？','→ 仕事で答える'],['Why 〜 overtime ？','→ I have to 〜.'],['hiring ？',"→ Yes, they're looking for 〜."],['What do you like ？','→ 理由を言う'],['change the schedule ？','→ When is good for you?'],['How many ？','→ About 〜.'],['Where is 〜 ？','→ In 〜.'],['after you retire ？',"→ I'd like to 〜."],['sign the contract ？','→ Not yet.']]
 };
+P[6].q.forEach(q=>q.rd=R[q.r]);
 
 P.forEach(p=>{if(TIPS[p.id])p.q.forEach((q,i)=>q.t=TIPS[p.id][i]);if(p.id==='p5')p.q.forEach(q=>q.t=['ポイント',q.h]);});
 
@@ -888,6 +991,7 @@ function drawQ(){
   if(p.id==='p3'){body=`<p class="qen en">${tokens(q.s)}</p>`;}
   if(p.id==='p4'){body=`<p class="qen en"><span class="who">A:</span> ${tokens(q.a)}</p><p class="ask" style="margin-top:6px">B の返事は？</p>`;}
   if(p.id==='p6'){body=`<div class="listen"><button data-listen="${esc(q.a)}">▶ 質問を聞く</button><button class="slow" data-slow="${esc(q.a)}">ゆっくり聞く</button></div>`;}
+  if(p.id==='p7'){const r=q.rd;body=`<div class="rd"><p class="rdt">${esc(r.title)}</p><div class="listen"><button data-listen="${esc(r.en)}">▶ 本文を聞く</button><button class="slow" data-slow="${esc(r.en)}">ゆっくり聞く</button></div><p class="en">${tokens(r.en)}</p></div><p class="qen en"><span class="who">Q:</span> ${tokens(q.a)}</p>`;}
   if(p.id==='p5'){
     run.cards=shuffle([...q.a,...q.x]);run.pick=[];run.tries=0;
     qrun.innerHTML=head()+`<div class="qbox"><p class="ask">${p.ask}</p><p class="qja">${esc(q.ja)}</p><div class="ans"></div><div class="pool"></div><p class="cm"></p><div class="next"><button class="go" data-check>答え合わせ</button><button data-reset>やり直す</button><button data-show hidden>答えを見る</button></div><p class="msg"></p><div class="afterbox"></div></div>`;
@@ -907,6 +1011,7 @@ function afterBody(p,q){
   const line=(en,ja,lab)=>`<p class="lab">${lab}</p><div class="line"><button class="play" data-sayx="${esc(plainText(en))}" aria-label="聞く">▶</button><div><p class="en">${tokens(en)}</p><p class="ja">${esc(ja)}</p></div></div>`;
   if(p.id==='p3'){const ans=q.c[0];return `<div class="after">${'<p class="lab">文の単語をタッチすると意味が出る</p>'}<div class="line"><button class="play" data-sayx="${esc(q.s.replace('___',ans))}" aria-label="聞く">▶</button><div><p class="en">${tokens(q.s,ans)}</p><p class="ja">${esc(q.ja)}</p></div></div></div>`;}
   if(p.id==='p4'||p.id==='p6'){const c=q.c[0];return `<div class="after">${line('A: '+q.a,q.aja,p.id==='p6'?'聞こえた質問（単語をタッチすると意味が出る）':'会話（単語をタッチすると意味が出る）')}<div class="line" style="margin-top:4px"><button class="play" data-sayx="${esc(c[0])}" aria-label="聞く">▶</button><div><p class="en"><span class="who">B:</span> ${tokens(c[0])}</p><p class="ja">${esc(c[1])}</p></div></div></div>`;}
+  if(p.id==='p7'){const c=q.c[0];return `<div class="after">${line('Q: '+q.a,q.aja,'質問（単語をタッチすると意味が出る）')}<div class="line" style="margin-top:4px"><button class="play" data-sayx="${esc(c[0])}" aria-label="聞く">▶</button><div><p class="en">${tokens(c[0])}</p><p class="ja">${esc(c[1])}</p></div></div><details class="rdja"><summary>本文の日本語訳を見る</summary><p>${esc(q.rd.ja)}</p></details></div>`;}
   if(p.id==='p5'){const s=q.a.join(' ')+q.p;return `<div class="after">${line(s,q.ja,'できた英文（単語をタッチすると意味が出る）')}</div>`;}
   return '';
 }
@@ -983,7 +1088,7 @@ drawWords();
 
 /* 確かめ用：辞書にない語を書き出す */
 window.__check=()=>{const miss=new Set();const chk=s=>s.split(/\s+/).forEach(tok=>{if(tok.includes('|')||/^[AB]:$/.test(tok)||tok.includes('___'))return;const core=tok.replace(/^[^A-Za-z']+|[^A-Za-z']+$/g,'');if(core&&!meanOf(core))miss.add(core);});
- WORDS.forEach(w=>chk(w.ex));P.forEach(p=>p.q.forEach(q=>{if(q.s)chk(q.s);if(q.a&&typeof q.a==='string')chk(q.a);if(Array.isArray(q.a))chk(q.a.join(' '));if(q.c)q.c.forEach(c=>chk(Array.isArray(c)?c[0]:c));if(q.x)chk(q.x.join(' '));}));return [...miss];};
+ WORDS.forEach(w=>chk(w.ex));P.forEach(p=>p.q.forEach(q=>{if(q.s)chk(q.s);if(q.a&&typeof q.a==='string')chk(q.a);if(Array.isArray(q.a))chk(q.a.join(' '));if(q.c)q.c.forEach(c=>chk(Array.isArray(c)?c[0]:c));if(q.x)chk(q.x.join(' '));if(q.rd)chk(q.rd.en);}));return [...miss];};
 }
 </script>
 </body>

@@ -92,6 +92,10 @@ section[hidden],[hidden]{display:none!important}
 .after .ja{font-size:14px;margin:0;color:var(--mute)}
 .after .line{display:flex;gap:6px;align-items:flex-start}
 .after .line .play{width:34px;height:34px;font-size:12px;flex:none;margin-top:2px}
+.rd{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 12px;background:var(--card)}
+.rd .rdt{font-weight:900;font-size:16px;margin:0 0 2px}
+.rd .en{font-size:18px;line-height:1.85;margin:0}
+.rdja{margin-top:8px}.rdja summary{cursor:pointer;color:var(--a);font-weight:700}.rdja p{margin:6px 0 0;font-size:15px;line-height:1.75}
 .tip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:12px;border:2px solid var(--a);border-radius:12px;padding:8px 12px;background:var(--card)}
 .tip b{font-size:18px;color:var(--a);font-family:"Atkinson Hyperlegible","Zen Kaku Gothic New",sans-serif}
 .tip span{font-size:15px;font-weight:700}
@@ -301,14 +305,28 @@ const P=[
   {a:'How many employees does the company have?',aja:'その会社には何人の従業員がいますか。',c:[['About three hundred.','300人くらいです。'],['About three years.','3年くらいです。'],['At three.','3時にです。']]},
   {a:"Where is the company's main office?",aja:'その会社の本社はどこにありますか。',c:[['In Tokyo, but it has branches all over Japan.','東京ですが、日本中に支店があります。'],["It's very big.",'とても大きいです。'],["It's a company.",'それは会社です。']]},
   {a:'What will you do after you retire?',aja:'退職したら何をしますか。',c:[["I'd like to travel around the world.",'世界中を旅行したいです。'],['I retired.','退職しました。'],['At sixty.','60歳でです。']]},
-  {a:'Did you sign the contract?',aja:'契約に署名しましたか。',c:[['Not yet. I want to read it carefully first.','まだです。先に注意深く読みたいので。'],["Yes, I'll sign it.",'はい、署名するつもりです。'],["It's a contract.",'それは契約です。']]}]}
+  {a:'Did you sign the contract?',aja:'契約に署名しましたか。',c:[['Not yet. I want to read it carefully first.','まだです。先に注意深く読みたいので。'],["Yes, I'll sign it.",'はい、署名するつもりです。'],["It's a contract.",'それは契約です。']]}]},
+ {id:'p7',name:'長文を読む',desc:'短い英文を読んで、質問に合う答えを選ぶ',ask:'英文を読み、質問に合う答えを選ぶ。単語はタッチすると意味が出る',q:[
+  {a:"Since when have more companies allowed working from home?",aja:"いつから在宅勤務を認める会社がふえましたか。",c:[["Since 2020.", "2020年からです。"], ["Since 2002.", "2002年からです。"], ["Since last month.", "先月からです。"]],r:'A'},
+  {a:"Why are many workers happier?",aja:"多くの働く人はなぜ前より幸せなのですか。",c:[["They don't have to commute on crowded trains.", "混んだ電車で通勤しなくてよいから。"], ["Their salaries went up.", "給料が上がったから。"], ["They can work fewer hours.", "働く時間が減ったから。"]],r:'A'},
+  {a:"What else can workers do?",aja:"働く人はほかに何ができますか。",c:[["Spend more time with their families.", "家族と過ごす時間をふやせる。"], ["Travel abroad every month.", "毎月海外旅行に行ける。"], ["Change jobs easily.", "かんたんに仕事を変えられる。"]],r:'A'},
+  {a:"Why do some people feel lonely?",aja:"なぜさびしく感じる人がいるのですか。",c:[["They rarely see their colleagues.", "同僚とほとんど会わないから。"], ["They live alone in the city.", "都会で一人暮らしだから。"], ["They have no computer.", "コンピューターがないから。"]],r:'A'},
+  {a:"What do some companies ask employees to do?",aja:"従業員に何をするよう求める会社がありますか。",c:[["Come to the office two days a week.", "週に2日会社に来る。"], ["Work on weekends.", "週末に働く。"], ["Move closer to the office.", "会社の近くに引っ越す。"]],r:'A'},
+  {a:"How long did Ms. Kato work at a bank?",aja:"加藤さんは何年銀行で働きましたか。",c:[["For fifteen years.", "15年間です。"], ["For fifty years.", "50年間です。"], ["For two years.", "2年間です。"]],r:'B'},
+  {a:"What had Ms. Kato always dreamed of?",aja:"加藤さんはずっと何を夢見ていましたか。",c:[["Opening her own bakery.", "自分のパン屋を開くこと。"], ["Becoming a teacher.", "先生になること。"], ["Working abroad.", "海外で働くこと。"]],r:'B'},
+  {a:"What did she do when she was forty?",aja:"40歳のとき、彼女は何をしましたか。",c:[["She quit her job and went to a baking school.", "仕事を辞めてパン作りの学校に通った。"], ["She was promoted to manager.", "部長に昇進した。"], ["She moved to Tokyo.", "東京へ引っ越した。"]],r:'B'},
+  {a:"Where did she open her bakery?",aja:"彼女はどこにパン屋を開きましたか。",c:[["In her hometown.", "ふるさとの町に。"], ["Near the bank.", "銀行の近くに。"], ["In a big city.", "大きな都市に。"]],r:'B'},
+  {a:"Why did people begin to line up in front of the shop?",aja:"なぜ店の前に人が並ぶようになったのですか。",c:[["A local newspaper wrote about her bread.", "地元の新聞が彼女のパンについて書いたから。"], ["The bread became cheaper.", "パンが安くなったから。"], ["She started giving free bread.", "無料のパンを配り始めたから。"]],r:'B'}]}
 ];
+const R={"A": {"title": "Working from Home", "en": "Since 2020, more and more companies in Japan have allowed their employees to work from home. Many workers say they are happier because they no longer have to commute on crowded trains. They can also spend more time with their families. However, some people feel lonely because they rarely see their colleagues. To solve this problem, some companies ask employees to come to the office two days a week.", "ja": "2020年から、日本ではますます多くの会社が、従業員の在宅勤務を認めるようになりました。多くの働く人は、混んだ電車で通勤しなくてよくなったので、前より幸せだと言います。家族と過ごす時間もふえました。しかし、同僚とほとんど会わないので、さびしく感じる人もいます。この問題を解決するために、週に2日は会社に来るよう従業員に求める会社もあります。"}, "B": {"title": "A Bakery with a Dream", "en": "Ms. Kato worked at a bank for fifteen years. She liked her job, but she had always dreamed of opening her own bakery. When she was forty, she quit her job and went to a baking school. Two years later, she opened a small bakery in her hometown. At first, she had few customers. However, after a local newspaper wrote about her bread, people began to line up in front of the shop every morning.", "ja": "加藤さんは15年間銀行で働きました。仕事は好きでしたが、ずっと自分のパン屋を開くことを夢見ていました。40歳のとき、彼女は仕事を辞めてパン作りの学校に通いました。2年後、ふるさとの町に小さなパン屋を開きました。はじめは客が少なかったです。しかし、地元の新聞が彼女のパンについて書いてから、毎朝店の前に人が並ぶようになりました。"}};
 const TIPS={
+ p7:[["本文の1文目", "since 2020"], ["本文の2文目", "no longer have to commute"], ["本文の3文目", "spend more time with their families"], ["本文の4文目", "rarely see their colleagues"], ["本文の最後の文", "two days a week"], ["本文の1文目", "for fifteen years"], ["本文の2文目", "opening her own bakery"], ["本文の3文目", "quit her job"], ["本文の4文目", "in her hometown"], ["本文の最後の文", "after a local newspaper wrote about her bread"]],
  p3:[['be promoted to 〜','〜に昇進する'],['responsible for 〜','〜の責任がある'],['commute to work','通勤する'],['deadline ＝ 締め切り','the deadline for 〜'],['make a profit','利益を上げる'],['flexible ＝ 自由のきく','flexible working hours'],['quit ＝ 辞める（過去形も quit）','quit his job'],['work overtime','残業する'],['last week → 過去','attend → attended'],['長い語の比較級','more efficient']],
  p4:[['How do you commute ？','→ 乗り物で答える'],['When is the deadline ？','→ 日にちで答える'],['Congratulations!','→ Thank you.'],['by tomorrow ？',"→ I'll try, but 〜."],['Why did he quit ？','→ 理由を言う'],['work from home ？','→ Yes, 〜 days a week.'],["Who's in charge ？",'→ 〜 is.'],['How was 〜 ？','→ It was 〜.'],['schedule busy ？','→ Yes, I have 〜.'],['When will 〜 retire ？','→ Next 〜.']],
  p5:null,
  p6:[['How long ？','→ About 〜.'],['What does 〜 do ？','→ 仕事で答える'],['Why 〜 overtime ？','→ I have to 〜.'],['hiring ？',"→ Yes, they're looking for 〜."],['What do you like ？','→ 理由を言う'],['change the schedule ？','→ When is good for you?'],['How many ？','→ About 〜.'],['Where is 〜 ？','→ In 〜.'],['after you retire ？',"→ I'd like to 〜."],['sign the contract ？','→ Not yet.']]
 };
+P[6].q.forEach(q=>q.rd=R[q.r]);
 
 P.forEach(p=>{if(TIPS[p.id])p.q.forEach((q,i)=>q.t=TIPS[p.id][i]);if(p.id==='p5')p.q.forEach(q=>q.t=['ポイント',q.h]);});
 
@@ -426,14 +444,28 @@ const P=[
   {a:'What should you do in an emergency?',aja:'緊急のときは何をすべきですか。',c:[['Stay calm and call 119.','落ち着いて119番に電話します。'],['In the hospital.','病院でです。'],['Last night.','昨夜です。']]},
   {a:'Do you need surgery?',aja:'あなたは手術が必要ですか。',c:[["The doctor said I don't.",'医者は必要ないと言いました。'],["Yes, it's a hospital.",'はい、それは病院です。'],['I needed it yesterday.','昨日必要でした。']]},
   {a:'What kind of diet is healthy?',aja:'どんな食事が健康によいですか。',c:[['One with lots of vegetables and fish.','野菜と魚がたくさんの食事です。'],["I'm on a diet.",'私はダイエット中です。'],['Every day.','毎日です。']]},
-  {a:'When did you get the injury?',aja:'いつけがをしたのですか。',c:[['During the soccer game last week.','先週のサッカーの試合中です。'],['For a week.','1週間です。'],['In my leg.','脚にです。']]}]}
+  {a:'When did you get the injury?',aja:'いつけがをしたのですか。',c:[['During the soccer game last week.','先週のサッカーの試合中です。'],['For a week.','1週間です。'],['In my leg.','脚にです。']]}]},
+ {id:'p7',name:'長文を読む',desc:'短い英文を読んで、質問に合う答えを選ぶ',ask:'英文を読み、質問に合う答えを選ぶ。単語はタッチすると意味が出る',q:[
+  {a:"What do doctors say about walking?",aja:"医者は歩くことについて何と言っていますか。",c:[["It's one of the easiest ways to stay healthy.", "健康を保ついちばんかんたんな方法の一つだ。"], ["It's bad for your knees.", "ひざに悪い。"], ["It's only for elderly people.", "お年寄りだけのものだ。"]],r:'A'},
+  {a:"According to the study, who is less likely to get heart disease?",aja:"研究によると、だれが心臓病になりにくいですか。",c:[["People who walk for thirty minutes a day.", "1日に30分歩く人。"], ["People who sleep a lot.", "よくねむる人。"], ["People who eat meat.", "肉を食べる人。"]],r:'A'},
+  {a:"What else does walking help with?",aja:"歩くことはほかに何の助けになりますか。",c:[["Reducing stress.", "ストレスを減らすこと。"], ["Learning languages.", "言葉を学ぶこと。"], ["Saving money.", "お金をためること。"]],r:'A'},
+  {a:"Why don't many office workers walk enough?",aja:"多くの会社員はなぜ十分に歩かないのですか。",c:[["They sit at their desks all day.", "一日中机に座っているから。"], ["They live far from the office.", "会社から遠くに住んでいるから。"], ["They don't like walking.", "歩くのが好きではないから。"]],r:'A'},
+  {a:"What do some companies give employees who walk a lot?",aja:"よく歩く従業員に、何をあたえる会社がありますか。",c:[["Points.", "ポイントです。"], ["Free shoes.", "無料のくつです。"], ["A day off.", "休みの日です。"]],r:'A'},
+  {a:"What do doctors in some hospitals use during surgery?",aja:"いくつかの病院の医者は、手術のときに何を使いますか。",c:[["Robots.", "ロボットです。"], ["Smartphones.", "スマートフォンです。"], ["Old machines.", "古い機械です。"]],r:'B'},
+  {a:"How does the doctor control the robot?",aja:"医者はロボットをどのように動かしますか。",c:[["From a special seat while watching a screen.", "画面を見ながら、特別な座席から。"], ["By talking to it.", "話しかけて。"], ["From home.", "家から。"]],r:'B'},
+  {a:"Why do patients recover more quickly?",aja:"なぜ患者は回復が早いのですか。",c:[["The robot's arms move very carefully.", "ロボットの腕がとても注意深く動くから。"], ["They stay in bed longer.", "長くベッドにいるから。"], ["They take more medicine.", "薬を多く飲むから。"]],r:'B'},
+  {a:"Why can't every hospital buy a robot?",aja:"なぜすべての病院がロボットを買えるわけではないのですか。",c:[["They're very expensive.", "とても高価だから。"], ["They're too big.", "大きすぎるから。"], ["Doctors dislike them.", "医者がきらうから。"]],r:'B'},
+  {a:"What do experts hope?",aja:"専門家は何を願っていますか。",c:[["That the price will go down.", "値段が下がること。"], ["That robots will replace doctors.", "ロボットが医者に取って代わること。"], ["That surgery will end.", "手術がなくなること。"]],r:'B'}]}
 ];
+const R={"A": {"title": "Walking for Health", "en": "Doctors say that walking is one of the easiest ways to stay healthy. According to a recent study, people who walk for thirty minutes a day are less likely to get heart disease. Walking also helps reduce stress. However, many office workers do not walk enough because they sit at their desks all day. Some companies now give points to employees who walk more than 8,000 steps a day.", "ja": "医者は、歩くことは健康を保ついちばんかんたんな方法の一つだと言います。最近の研究によると、1日に30分歩く人は心臓病になりにくいそうです。歩くことはストレスを減らす助けにもなります。しかし、多くの会社員は一日中机に座っているので、十分に歩いていません。今では、1日に8,000歩以上歩いた従業員にポイントをあたえる会社もあります。"}, "B": {"title": "Robots in Surgery", "en": "In some hospitals, doctors now use robots during surgery. The doctor controls the robot from a special seat while watching a screen. Because the robot's arms can move very carefully, patients often feel less pain and recover more quickly. However, these robots are very expensive, so not every hospital can buy one. Experts hope that the price will go down in the future.", "ja": "いくつかの病院では、医者が手術のときにロボットを使っています。医者は画面を見ながら、特別な座席からロボットを動かします。ロボットの腕はとても注意深く動けるので、患者は痛みが少なく、回復も早いことが多いです。しかし、このロボットはとても高価なので、すべての病院が買えるわけではありません。専門家は、将来値段が下がることを願っています。"}};
 const TIPS={
+ p7:[["本文の1文目", "one of the easiest ways"], ["本文の2文目", "walk for thirty minutes a day"], ["本文の3文目", "helps reduce stress"], ["本文の4文目", "sit at their desks all day"], ["本文の最後の文", "give points"], ["本文の1文目", "use robots during surgery"], ["本文の2文目", "from a special seat"], ["本文の3文目", "move very carefully"], ["本文の4文目", "very expensive"], ["本文の最後の文", "the price will go down"]],
  p3:[['prevent ＝ 防ぐ','prevent colds'],['recover from 〜','〜から回復する'],['be injured','けがをする'],['symptom ＝ 症状','a symptom of 〜'],['call an ambulance','救急車を呼ぶ'],['an allergy to 〜','〜のアレルギー'],['too much stress','ストレスが多すぎる'],['a cure for 〜','〜の治療法'],['a balanced diet','バランスのよい食事'],['condition ＝ 容態・状態','getting better']],
  p4:[['What are your symptoms ？','→ 症状を言う'],['How is 〜 ？','→ 様子を言う'],['allergies ？',"→ Yes, I'm allergic to 〜."],['How did you get injured ？','→ 原因を言う'],['reduce stress ？','→ Try to 〜.'],['When is 〜 ？','→ 日にちで答える'],['prescription','→ 薬のもらい方を言う'],['emergency ？','→ send an ambulance'],['How can we prevent 〜 ？','→ 命令文で答える'],['any pain ？','→ Yes, my 〜 hurts.']],
  p5:null,
  p6:[['tell you to do ？','→ To 〜.'],['How long ？','→ About 〜.'],['Why ？','→ 原因を言う'],['a good way to 〜 ？','→ 〜ing.'],['allergic to ？','→ Yes, 〜.'],['How is the patient ？',"→ She's getting better."],['What should you do ？','→ 命令文で答える'],['need surgery ？',"→ The doctor said I don't."],['What kind of diet ？','→ One with 〜.'],['When ？','→ During 〜.']]
 };
+P[6].q.forEach(q=>q.rd=R[q.r]);
 
 P.forEach(p=>{if(TIPS[p.id])p.q.forEach((q,i)=>q.t=TIPS[p.id][i]);if(p.id==='p5')p.q.forEach(q=>q.t=['ポイント',q.h]);});
 
@@ -561,14 +593,28 @@ const P=[
   {a:'Did the exchange students enjoy the festival?',aja:'留学生たちは祭りを楽しみましたか。',c:[['Yes, they joined the dance.','はい、おどりに参加しました。'],['Yes, they will.','はい、そうするでしょう。'],["No, it isn't.",'いいえ、それはちがいます。']]},
   {a:'How was this custom started?',aja:'この習慣はどのように始まったのですか。',c:[['Nobody knows for sure.','確かなことはだれにも分かりません。'],['Last century.','前の世紀です。'],['Yes, it was.','はい、そうでした。']]},
   {a:'What can we learn from other cultures?',aja:'ほかの文化から何を学べますか。',c:[['Different ways of thinking.','いろいろな考え方です。'],['In other countries.','ほかの国でです。'],['Yes, we can.','はい、できます。']]},
-  {a:'Is the temple open to visitors?',aja:'その寺は訪問者に公開されていますか。',c:[["Yes, but you can't take pictures inside.",'はい、でも中で写真はとれません。'],["Yes, it's a temple.",'はい、それは寺です。'],['It was built long ago.','ずっと昔に建てられました。']]}]}
+  {a:'Is the temple open to visitors?',aja:'その寺は訪問者に公開されていますか。',c:[["Yes, but you can't take pictures inside.",'はい、でも中で写真はとれません。'],["Yes, it's a temple.",'はい、それは寺です。'],['It was built long ago.','ずっと昔に建てられました。']]}]},
+ {id:'p7',name:'長文を読む',desc:'短い英文を読んで、質問に合う答えを選ぶ',ask:'英文を読み、質問に合う答えを選ぶ。単語はタッチすると意味が出る',q:[
+  {a:"How long has the village held the festival?",aja:"村はどのくらい祭りを行ってきましたか。",c:[["For more than 300 years.", "300年以上です。"], ["For thirty years.", "30年です。"], ["For five years.", "5年です。"]],r:'A'},
+  {a:"What did young men do in the past?",aja:"昔、若い男の人たちは何をしていましたか。",c:[["Carried a wooden shrine through the village.", "木のみこしをかついで村をまわった。"], ["Built a new temple.", "新しい寺を建てた。"], ["Sold food at the festival.", "祭りで食べ物を売った。"]],r:'A'},
+  {a:"What is the problem in the village now?",aja:"今、村の問題は何ですか。",c:[["There are not enough young people.", "若い人が足りない。"], ["There is no money.", "お金がない。"], ["The shrine is broken.", "みこしがこわれている。"]],r:'A'},
+  {a:"Who did the village ask for help?",aja:"村はだれに手伝いを頼みましたか。",c:[["University students.", "大学生です。"], ["Foreign tourists.", "外国人観光客です。"], ["The government.", "政府です。"]],r:'A'},
+  {a:"What has happened since then?",aja:"それ以来、何が起きていますか。",c:[["Students from all over Japan have joined.", "日本中から学生が参加している。"], ["The festival has stopped.", "祭りが止まった。"], ["The village has become a city.", "村が市になった。"]],r:'A'},
+  {a:"What is washi made from?",aja:"和紙は何から作られますか。",c:[["Plants.", "植物です。"], ["Plastic.", "プラスチックです。"], ["Stone.", "石です。"]],r:'B'},
+  {a:"Why has washi been used for centuries?",aja:"なぜ和紙は何世紀も使われてきたのですか。",c:[["It's strong and lasts for a long time.", "じょうぶで長もちするから。"], ["It's cheap.", "安いから。"], ["It's colorful.", "色あざやかだから。"]],r:'B'},
+  {a:"What happened in 2014?",aja:"2014年に何が起きましたか。",c:[["The skills were registered by UNESCO.", "技術がユネスコに登録された。"], ["Washi was first made.", "和紙が初めて作られた。"], ["A washi museum was built.", "和紙の博物館が建てられた。"]],r:'B'},
+  {a:"How many craftsmen still make washi by hand?",aja:"手作業で和紙を作る職人は何人いますか。",c:[["Only a few.", "わずかです。"], ["Thousands.", "何千人もです。"], ["None.", "一人もいません。"]],r:'B'},
+  {a:"What do some towns do to preserve the craft?",aja:"この工芸を守るために、町は何をしていますか。",c:[["Hold workshops for visitors.", "訪れた人向けの教室を開く。"], ["Sell washi online only.", "ネットだけで和紙を売る。"], ["Close their factories.", "工場を閉める。"]],r:'B'}]}
 ];
+const R={"A": {"title": "Keeping a Festival Alive", "en": "A small village in Gifu has held a summer festival for more than 300 years. In the past, young men carried a large wooden shrine through the village. However, the population of the village has been decreasing, and there are not enough young people now. Five years ago, the village asked university students to help. Since then, students from all over Japan have joined the festival every year.", "ja": "岐阜の小さな村では、300年以上にわたって夏祭りが行われてきました。昔は、若い男の人たちが大きな木のみこしをかついで村をまわっていました。しかし、村の人口は減り続け、今では若い人が足りません。5年前、村は大学生に手伝いを頼みました。それ以来、日本中から学生が毎年祭りに参加しています。"}, "B": {"title": "Washi Paper", "en": "Washi is traditional Japanese paper made from plants. It is strong and lasts for a long time, so it has been used for books, windows, and art for centuries. In 2014, the skills used to make washi were registered as a UNESCO Intangible Cultural Heritage. Today, however, only a few craftsmen still make it by hand. To preserve this craft, some towns hold workshops where visitors can try making washi.", "ja": "和紙は植物から作られる日本の伝統的な紙です。じょうぶで長もちするので、何世紀にもわたって本や窓、芸術に使われてきました。2014年に、和紙を作る技術がユネスコ無形文化遺産に登録されました。しかし今日、手作業で和紙を作る職人はわずかしかいません。この工芸を守るために、訪れた人が和紙作りを体験できる教室を開いている町もあります。"}};
 const TIPS={
+ p7:[["本文の1文目", "for more than 300 years"], ["本文の2文目", "carried a large wooden shrine"], ["本文の3文目", "not enough young people"], ["本文の4文目", "asked university students"], ["本文の最後の文", "students from all over Japan"], ["本文の1文目", "made from plants"], ["本文の2文目", "strong and lasts for a long time"], ["本文の3文目", "registered as a UNESCO Intangible Cultural Heritage"], ["本文の4文目", "only a few craftsmen"], ["本文の最後の文", "hold workshops"]],
  p3:[['be held','行われる'],['preserve ＝ 守る・保存する','prevent は「防ぐ」'],['century ＝ 世紀','in the 8th century'],['from generation to generation','世代から世代へ'],['custom ＝ 習慣','costume ＝ 衣装'],['costume ＝ 衣装','wore costumes'],['be introduced to 〜','〜に伝えられる'],['be registered as 〜','〜として登録される'],['should ＋ 原形','should respect'],['unique ＝ 独特の','its own unique 〜']],
  p4:[['origin ？','→ It started as 〜.'],['Have you ever 〜 ？','→ Yes, I 〜（過去形）.'],['Why 〜 ？',"→ It's a custom to 〜."],['When was 〜 built ？','→ 〜 years ago.'],['What did you learn ？','→ I learned 〜.'],['traditional craft ？','→ 職人と年数で答える'],['How can we 〜 ？','→ By 〜ing.'],['What do people do ？','→ They 〜.'],['Which country 〜ed ？','→ 〜 did.'],['Why popular ？','→ Because 〜.']],
  p5:null,
  p6:[['Where ？','→ At 〜.'],['How old ？',"→ It's 〜 years old."],['What does 〜 mean ？','→ It shows 〜.'],['Who taught you ？','→ 〜 did.'],['Why ？','→ To 〜.'],['famous for ？','→ Its 〜.'],['enjoy ？','→ Yes, they 〜（過去形）.'],['How was 〜 started ？','→ Nobody knows.'],['What can we learn ？','→ 学べることを言う'],['open to visitors ？','→ Yes, but 〜.']]
 };
+P[6].q.forEach(q=>q.rd=R[q.r]);
 
 P.forEach(p=>{if(TIPS[p.id])p.q.forEach((q,i)=>q.t=TIPS[p.id][i]);if(p.id==='p5')p.q.forEach(q=>q.t=['ポイント',q.h]);});
 
@@ -696,14 +742,28 @@ const P=[
   {a:'Which animals have become extinct?',aja:'どの動物が絶滅しましたか。',c:[['Dinosaurs, for example.','たとえば恐竜です。'],['Pandas are cute.','パンダはかわいいです。'],['In the zoo.','動物園でです。']]},
   {a:'What happened after the drought?',aja:'干ばつのあと何が起きましたか。',c:[['Food prices went up.','食べ物の値段が上がりました。'],['It rained a lot.','雨がたくさんふりました。'],['Last summer.','去年の夏です。']]},
   {a:'Why do you use a water bottle?',aja:'なぜ水筒を使っているのですか。',c:[['To reduce plastic waste.','プラスチックごみを減らすためです。'],["It's a bottle.",'それは水筒です。'],['I bought it here.','ここで買いました。']]},
-  {a:'What is the government doing to help?',aja:'政府は助けるために何をしていますか。',c:[['Giving money to people who buy solar panels.','太陽光パネルを買う人にお金を出しています。'],["It's the government.",'それは政府です。'],['Since last year.','去年からです。']]}]}
+  {a:'What is the government doing to help?',aja:'政府は助けるために何をしていますか。',c:[['Giving money to people who buy solar panels.','太陽光パネルを買う人にお金を出しています。'],["It's the government.",'それは政府です。'],['Since last year.','去年からです。']]}]},
+ {id:'p7',name:'長文を読む',desc:'短い英文を読んで、質問に合う答えを選ぶ',ask:'英文を読み、質問に合う答えを選ぶ。単語はタッチすると意味が出る',q:[
+  {a:"Where did the town put solar panels?",aja:"町はどこに太陽光パネルを付けましたか。",c:[["On the roofs of schools, the city hall, and houses.", "学校・市役所・家の屋根に。"], ["In the sea.", "海の中に。"], ["On the mountains.", "山の上に。"]],r:'A'},
+  {a:"What happens to the extra power?",aja:"余った電気はどうなりますか。",c:[["It's stored in large batteries.", "大きな電池にためられる。"], ["It's sold to other countries.", "ほかの国に売られる。"], ["It's wasted.", "むだになる。"]],r:'A'},
+  {a:"What happened during a typhoon last year?",aja:"去年の台風のとき、何が起きましたか。",c:[["The town still had electricity.", "町には電気があった。"], ["The solar panels broke.", "太陽光パネルがこわれた。"], ["The town lost all its power.", "町は停電した。"]],r:'A'},
+  {a:"Where did the power go out?",aja:"どこで停電しましたか。",c:[["In nearby cities.", "近くの市で。"], ["In the town.", "その町で。"], ["In Tokyo.", "東京で。"]],r:'A'},
+  {a:"Why are other towns visiting it?",aja:"なぜほかの町が訪れているのですか。",c:[["To learn from its experience.", "その経験から学ぶため。"], ["To go sightseeing.", "観光のため。"], ["To buy batteries.", "電池を買うため。"]],r:'A'},
+  {a:"What are coral reefs home to?",aja:"サンゴ礁は何のすみかですか。",c:[["Many kinds of fish and sea animals.", "多くの種類の魚や海の生き物。"], ["Birds.", "鳥。"], ["Only plants.", "植物だけ。"]],r:'B'},
+  {a:"Why is coral dying?",aja:"なぜサンゴは死んでいるのですか。",c:[["The temperature of the ocean is rising.", "海の温度が上がっているから。"], ["There are too many fish.", "魚が多すぎるから。"], ["People eat it.", "人が食べるから。"]],r:'B'},
+  {a:"Where do scientists grow young coral?",aja:"科学者たちはどこで若いサンゴを育てますか。",c:[["In tanks.", "水そうで。"], ["In a forest.", "森で。"], ["On the beach.", "浜辺で。"]],r:'B'},
+  {a:"Who helps the scientists?",aja:"だれが科学者たちを手伝っていますか。",c:[["Local divers and students.", "地元のダイバーと学生。"], ["Tourists from abroad.", "海外からの観光客。"], ["The government.", "政府。"]],r:'B'},
+  {a:"What do the scientists say is the most important?",aja:"科学者たちは何がいちばん大切だと言っていますか。",c:[["Reducing carbon dioxide.", "二酸化炭素を減らすこと。"], ["Catching more fish.", "もっと魚をとること。"], ["Building hotels.", "ホテルを建てること。"]],r:'B'}]}
 ];
+const R={"A": {"title": "A Town Powered by the Sun", "en": "A town in Kyushu has put solar panels on the roofs of its schools, the city hall, and many houses. The electricity is used in the town, and the extra power is stored in large batteries. During a typhoon last year, the power went out in nearby cities, but this town still had electricity. Other towns are now visiting it to learn from its experience.", "ja": "九州のある町は、学校や市役所、多くの家の屋根に太陽光パネルを付けました。電気は町で使われ、余った電気は大きな電池にためられます。去年の台風のとき、近くの市では停電しましたが、この町には電気がありました。今、ほかの町がその経験から学ぶためにこの町を訪れています。"}, "B": {"title": "Saving the Coral", "en": "Coral reefs are home to many kinds of fish and sea animals. However, as the temperature of the ocean rises, coral is turning white and dying. Scientists in Okinawa are trying to solve this problem. They grow young coral in tanks and plant it in the sea. Local divers and students help them every summer. The scientists say that reducing carbon dioxide is still the most important thing.", "ja": "サンゴ礁は多くの種類の魚や海の生き物のすみかです。しかし、海の温度が上がるにつれて、サンゴは白くなり死んでいます。沖縄の科学者たちはこの問題を解決しようとしています。水そうで若いサンゴを育て、海に植えているのです。地元のダイバーや学生が毎年夏に手伝っています。科学者たちは、二酸化炭素を減らすことが今もいちばん大切だと言います。"}};
 const TIPS={
+ p7:[["本文の1文目", "on the roofs"], ["本文の2文目", "stored in large batteries"], ["本文の3文目", "still had electricity"], ["本文の3文目", "in nearby cities"], ["本文の最後の文", "to learn from its experience"], ["本文の1文目", "home to many kinds of fish"], ["本文の2文目", "the temperature of the ocean rises"], ["本文の4文目", "in tanks"], ["本文の5文目", "local divers and students"], ["本文の最後の文", "reducing carbon dioxide"]],
  p3:[['is caused by 〜','〜によって引き起こされる'],['renewable ＝ 再生可能な','solar, wind'],['endangered ＝ 絶滅の危機にある','今いる動物'],['extinct ＝ 絶滅した','もういない動物'],['turn off','消す'],['cut down','切りたおす'],['resource ＝ 資源','a limited resource'],['instead of 〜','〜の代わりに'],['is polluted','汚染されている'],['drought ＝ 干ばつ','雨がふらない']],
  p4:[['What can we do ？','→ We can 〜.'],['Why endangered ？','→ Because 〜.'],['Do you have 〜 ？','→ Yes, we 〜（過去形）.'],['need a bag ？','→ No, thanks.'],['How can we save 〜 ？','→ 命令文で答える'],['What caused 〜 ？','→ 原因を言う'],['Why should we 〜 ？','→ Because 〜.'],['clean ？','→ Not really.'],['What are you doing ？',"→ I'm 〜ing."],['How is 〜 affecting ？','→ 影響を言う']],
  p5:null,
  p6:[['biggest cause ？','→ 〜ing.'],['How 〜 save ？',"→ We don't 〜."],['Where ？','→ On 〜.'],['Why ？','→ Because 〜.'],['What does 〜 do ？','→ It 〜s.'],['Have 〜 become ？','→ Yes, more 〜.'],['Which animals ？','→ 〜, for example.'],['What happened ？','→ 起きたことを言う'],['Why do you use 〜 ？','→ To 〜.'],['What is 〜 doing ？','→ 〜ing.']]
 };
+P[6].q.forEach(q=>q.rd=R[q.r]);
 
 P.forEach(p=>{if(TIPS[p.id])p.q.forEach((q,i)=>q.t=TIPS[p.id][i]);if(p.id==='p5')p.q.forEach(q=>q.t=['ポイント',q.h]);});
 
@@ -835,14 +895,28 @@ const P=[
   {a:'Who wrote this article?',aja:'この記事はだれが書いたのですか。',c:[['A journalist from a newspaper.','新聞社の記者です。'],['About the internet.','ネットについてです。'],['Last week.','先週です。']]},
   {a:'Why is the internet slow today?',aja:'今日はなぜネットがおそいのですか。',c:[['Maybe too many people are using it.','たぶん使っている人が多すぎるのでしょう。'],["It's the internet.",'それはネットです。'],['Since this morning.','今朝からです。']]},
   {a:'What did you search for?',aja:'何を検索したのですか。',c:[['How to cook curry.','カレーの作り方です。'],['On my computer.','パソコンでです。'],['For an hour.','1時間です。']]},
-  {a:'Is it safe to use free Wi-Fi?',aja:'無料のWi-Fiを使うのは安全ですか。',c:[["Be careful. Don't enter your password.",'注意して。パスワードは入れないで。'],["Yes, it's free.",'はい、無料です。'],['At the station.','駅でです。']]}]}
+  {a:'Is it safe to use free Wi-Fi?',aja:'無料のWi-Fiを使うのは安全ですか。',c:[["Be careful. Don't enter your password.",'注意して。パスワードは入れないで。'],["Yes, it's free.",'はい、無料です。'],['At the station.','駅でです。']]}]},
+ {id:'p7',name:'長文を読む',desc:'短い英文を読んで、質問に合う答えを選ぶ',ask:'英文を読み、質問に合う答えを選ぶ。単語はタッチすると意味が出る',q:[
+  {a:"When did the false message spread?",aja:"うその情報はいつ広がりましたか。",c:[["After a big earthquake.", "大きな地震のあと。"], ["During a festival.", "祭りの間。"], ["On New Year's Day.", "元日に。"]],r:'A'},
+  {a:"What did the message say?",aja:"その情報は何と言っていましたか。",c:[["A lion had escaped from the zoo.", "ライオンが動物園からにげた。"], ["The zoo was closed.", "動物園が閉まった。"], ["A new animal was born.", "新しい動物が生まれた。"]],r:'A'},
+  {a:"What did many people do with the message?",aja:"多くの人はその情報をどうしましたか。",c:[["Shared it without checking the source.", "出どころを確かめずに共有した。"], ["Deleted it.", "消した。"], ["Called the police.", "警察に電話した。"]],r:'A'},
+  {a:"Who said the message was not true?",aja:"だれがその情報は本当ではないと言いましたか。",c:[["The zoo.", "動物園です。"], ["A newspaper.", "新聞です。"], ["A student.", "生徒です。"]],r:'A'},
+  {a:"What should we do before sharing information?",aja:"情報を共有する前に何をすべきですか。",c:[["Check whether it is reliable.", "信頼できるかどうか確かめる。"], ["Share it quickly.", "すぐに共有する。"], ["Add our own opinion.", "自分の意見を足す。"]],r:'A'},
+  {a:"How long do students use smartphones a day?",aja:"生徒は1日に何時間スマホを使いますか。",c:[["About three hours.", "約3時間です。"], ["About thirty minutes.", "約30分です。"], ["About ten hours.", "約10時間です。"]],r:'B'},
+  {a:"Why do some students sleep less?",aja:"なぜ睡眠が減っている生徒がいるのですか。",c:[["They use their phones late at night.", "夜おそくまでスマホを使うから。"], ["They study too much.", "勉強しすぎるから。"], ["Their rooms are noisy.", "部屋がうるさいから。"]],r:'B'},
+  {a:"What did one school ask families to do?",aja:"ある学校は家庭に何を頼みましたか。",c:[["Make their own smartphone rules.", "家庭ごとのスマホのきまりを作る。"], ["Buy new smartphones.", "新しいスマホを買う。"], ["Come to school at night.", "夜に学校に来る。"]],r:'B'},
+  {a:"Where does one family leave their phones after nine?",aja:"ある家庭は9時以降どこにスマホを置きますか。",c:[["In the living room.", "リビングに。"], ["In the car.", "車の中に。"], ["In their bedrooms.", "寝室に。"]],r:'B'},
+  {a:"What do the parents say?",aja:"親たちは何と言っていますか。",c:[["Their children sleep better and talk more.", "子どもがよくねむり、よく話すようになった。"], ["Their children study less.", "子どもが勉強しなくなった。"], ["Their children want new phones.", "子どもが新しいスマホをほしがる。"]],r:'B'}]}
 ];
+const R={"A": {"title": "Fake News", "en": "After a big earthquake, a false message spread quickly on social media. It said that a lion had escaped from the zoo. Many people shared it without checking the source. Later, the zoo said that the message was not true. Experts say that we should check whether information is reliable before sharing it, especially during disasters.", "ja": "大きな地震のあと、うその情報がSNSで急速に広がりました。それは、ライオンが動物園からにげたというものでした。多くの人が、出どころを確かめずにそれを共有しました。あとで、動物園はその情報は本当ではないと発表しました。専門家は、特に災害のときは、共有する前に情報が信頼できるかどうか確かめるべきだと言います。"}, "B": {"title": "Smartphone Rules", "en": "A survey showed that junior high school students in Japan use their smartphones for about three hours a day. Some students sleep less because they use their phones late at night. To solve this problem, one school asked families to make their own smartphone rules. In one family, everyone leaves their phones in the living room after nine o'clock. The parents say their children now sleep better and talk with them more.", "ja": "調査によると、日本の中学生は1日に約3時間スマートフォンを使っています。夜おそくまでスマホを使うので、睡眠が減っている生徒もいます。この問題を解決するために、ある学校は家庭ごとにスマホのきまりを作るよう頼みました。ある家庭では、9時以降は全員がスマホをリビングに置いておきます。親たちは、子どもがよくねむれるようになり、自分たちともよく話すようになったと言います。"}};
 const TIPS={
+ p7:[["本文の1文目", "after a big earthquake"], ["本文の2文目", "a lion had escaped"], ["本文の3文目", "shared it without checking"], ["本文の4文目", "the zoo said"], ["本文の最後の文", "check whether information is reliable"], ["本文の1文目", "about three hours a day"], ["本文の2文目", "late at night"], ["本文の3文目", "make their own smartphone rules"], ["本文の4文目", "in the living room"], ["本文の最後の文", "sleep better and talk with them more"]],
  p3:[['according to 〜','〜によると'],['personal information','個人情報'],['news は単数','spreads'],['reliable ＝ 信頼できる','a reliable source'],['attach ＝ 添付する','attack は「攻撃する」'],['be addicted to 〜','〜がやめられない'],['suspicious ＝ あやしい','suspicious links'],['source ＝ 情報源','check the source'],['post ＝ 投稿する','posted a photo'],['accurate ＝ 正確な','accurate information']],
  p4:[['Where did you hear ？','→ 情報の出どころを言う'],['reliable ？',"→ Let's check other sources."],['How long ？','→ About 〜.'],['forgot my password','→ 解決方法を言う'],['Did you get 〜 ？','→ Yes, but 〜.'],['Why did you delete ？','→ 理由を言う'],['What did 〜 show ？','→ 分かったことを言う'],['believe everything ？','→ No. 〜.'],['How can I 〜 ？',"→ Don't 〜."],['looks suspicious','→ リンクを押さない']],
  p5:null,
  p6:[['How do you get 〜 ？','→ I 〜.'],['What should you do ？','→ 命令文の形で答える'],['Why ？','→ 理由を言う'],['What app ？','→ One for 〜.'],['How many hours ？','→ About 〜.'],['Can I post 〜 ？',"→ I'd rather you didn't."],['Who wrote ？','→ 人で答える'],['Why slow ？','→ Maybe 〜.'],['What did you search ？','→ How to 〜.'],['safe ？','→ Be careful.']]
 };
+P[6].q.forEach(q=>q.rd=R[q.r]);
 
 P.forEach(p=>{if(TIPS[p.id])p.q.forEach((q,i)=>q.t=TIPS[p.id][i]);if(p.id==='p5')p.q.forEach(q=>q.t=['ポイント',q.h]);});
 
@@ -981,14 +1055,28 @@ const P=[
   {a:'Why do you look so tired?',aja:'なぜそんなにつかれて見えるのですか。',c:[['I was about to sleep when my brother called.','寝ようとしたときに兄から電話がありました。'],["I'm tired.",'つかれています。'],['Since yesterday.','昨日からです。']]},
   {a:'Is the new restaurant good?',aja:'新しいレストランはおいしいですか。',c:[["It's said that it's the best in town.",'町でいちばんだと言われています。'],["It's new.",'新しいです。'],['Near the station.','駅の近くです。']]},
   {a:'Why did you keep running?',aja:'なぜ走り続けたのですか。',c:[['Although my legs hurt, I wanted to finish.','足は痛かったけれど、ゴールしたかったからです。'],['I ran fast.','速く走りました。'],['For an hour.','1時間です。']]},
-  {a:'Do you still play the piano?',aja:'今もピアノをひいていますか。',c:[["No, I no longer have time for it.",'いいえ、もうその時間がありません。'],['Yes, I played it.','はい、ひきました。'],["It's a piano.",'それはピアノです。']]}]}
+  {a:'Do you still play the piano?',aja:'今もピアノをひいていますか。',c:[["No, I no longer have time for it.",'いいえ、もうその時間がありません。'],['Yes, I played it.','はい、ひきました。'],["It's a piano.",'それはピアノです。']]}]},
+ {id:'p7',name:'長文を読む',desc:'短い英文を読んで、質問に合う答えを選ぶ',ask:'英文を読み、質問に合う答えを選ぶ。単語はタッチすると意味が出る',q:[
+  {a:"Where did Sota go last Saturday?",aja:"先週の土曜日、ソウタはどこへ行きましたか。",c:[["To a concert.", "コンサートへ。"], ["To a soccer game.", "サッカーの試合へ。"], ["To a museum.", "博物館へ。"]],r:'A'},
+  {a:"What time was Sota supposed to meet his friend?",aja:"ソウタは何時に友達と会うことになっていましたか。",c:[["At five.", "5時です。"], ["At nine.", "9時です。"], ["At noon.", "正午です。"]],r:'A'},
+  {a:"Why was his train late?",aja:"なぜ電車が遅れたのですか。",c:[["Because of heavy rain.", "大雨のせいで。"], ["Because of an accident.", "事故のせいで。"], ["Because of snow.", "雪のせいで。"]],r:'A'},
+  {a:"What did Sota miss?",aja:"ソウタは何を聞きのがしましたか。",c:[["The first song.", "1曲目です。"], ["The last song.", "最後の曲です。"], ["The whole concert.", "コンサート全部です。"]],r:'A'},
+  {a:"How did Sota feel about the rest of the concert?",aja:"ソウタは残りのコンサートをどう感じましたか。",c:[["He enjoyed it very much.", "とても楽しんだ。"], ["He was bored.", "たいくつだった。"], ["He went home early.", "早く家に帰った。"]],r:'A'},
+  {a:"What instrument does Haruka play?",aja:"ハルカは何の楽器をひきますか。",c:[["The violin.", "バイオリンです。"], ["The guitar.", "ギターです。"], ["The drums.", "ドラムです。"]],r:'B'},
+  {a:"What does she practice every day?",aja:"彼女は毎日何を練習していますか。",c:[["Both the violin and the piano.", "バイオリンとピアノの両方。"], ["Only the piano.", "ピアノだけ。"], ["Singing.", "歌。"]],r:'B'},
+  {a:"How long is she said to practice a day?",aja:"彼女は1日にどのくらい練習すると言われていますか。",c:[["More than four hours.", "4時間以上です。"], ["About one hour.", "約1時間です。"], ["Ten minutes.", "10分です。"]],r:'B'},
+  {a:"When does she walk to her music school?",aja:"彼女はいつ音楽教室まで歩いて行きますか。",c:[["When it doesn't rain.", "雨がふらないとき。"], ["Only on weekends.", "週末だけ。"], ["Never.", "一度もない。"]],r:'B'},
+  {a:"Why is she learning German?",aja:"なぜ彼女はドイツ語を学んでいるのですか。",c:[["She hopes to study music in Vienna.", "ウィーンで音楽を学びたいから。"], ["Her teacher is German.", "先生がドイツ人だから。"], ["She likes German food.", "ドイツ料理が好きだから。"]],r:'B'}]}
 ];
+const R={"A": {"title": "If I Had Known", "en": "Last Saturday, Sota went to a concert by his favorite band. He was supposed to meet his friend at the station at five, but his train was late because of heavy rain. When he arrived, the concert had already started. He thought, \"If I had left home earlier, I would not have missed the first song.\" Although he was disappointed, he enjoyed the rest of the concert very much.", "ja": "先週の土曜日、ソウタは大好きなバンドのコンサートに行きました。5時に駅で友達と会うことになっていましたが、大雨のせいで電車が遅れました。着いたとき、コンサートはもう始まっていました。彼は「もっと早く家を出ていたら、1曲目を聞きのがさなかったのに」と思いました。がっかりしましたが、残りのコンサートはとても楽しみました。"}, "B": {"title": "Not Only Music", "en": "Haruka is a high school student who plays the violin. She practices not only the violin but also the piano every day. It is said that she practices for more than four hours a day. Unless it rains, she walks to her music school because she thinks walking clears her mind. She hopes to study music in Vienna, so she is also learning German.", "ja": "ハルカはバイオリンをひく高校生です。彼女は毎日、バイオリンだけでなくピアノも練習しています。1日に4時間以上練習すると言われています。雨でない限り、歩くと頭がすっきりすると考えているので、音楽教室まで歩いて行きます。ウィーンで音楽を学びたいと思っているので、ドイツ語も学んでいます。"}};
 const TIPS={
+ p7:[["本文の1文目", "went to a concert"], ["本文の2文目", "was supposed to meet his friend at five"], ["本文の2文目", "because of heavy rain"], ["本文の4文目", "missed the first song"], ["本文の最後の文", "enjoyed the rest"], ["本文の1文目", "plays the violin"], ["本文の2文目", "not only the violin but also the piano"], ["本文の3文目", "more than four hours"], ["本文の4文目", "unless it rains"], ["本文の最後の文", "study music in Vienna"]],
  p3:[['would have ＋過去分詞','〜したのに'],['If ＋ had ＋過去分詞','〜していたら'],['unless ＝ 〜しない限り','unless you hurry'],['whether 〜 or not','〜かどうか'],['as if ＝ まるで〜のように','as if he were'],['in spite of ＋名詞','〜にもかかわらず'],['not only A but also B','A だけでなく B も'],['neither A nor B','A も B も〜ない'],['The ＋比較級, the ＋比較級','〜するほど…'],['be about to ＋原形','まさに〜しようとしている']],
  p4:[['Why did you miss ？',"→ If I had 〜, I wouldn't have 〜."],['Can I borrow 〜 ？','→ Sure, as long as 〜.'],['be held ？','→ Yes, even if 〜.'],['want to 〜 ？',"→ I'd rather 〜."],['What time ？',"→ It's supposed to 〜."],['still 〜 ？','→ No, he no longer 〜.'],['going to rain ？',"→ It's likely to 〜."],['Why ？','→ In order to 〜.'],['A or B ？','→ Neither.'],['hear the news ？',"→ It's said that 〜."]],
  p5:null,
  p6:[['whether ？',"→ I'm not sure."],['What would you do if 〜 ？',"→ I'd 〜."],['Why ？','→ In order to 〜.'],['How long does it take ？','→ It takes 〜.'],['coming ？','→ Yes, unless 〜.'],['wish ？','→ I wish I could 〜.'],['Why tired ？','→ I was about to 〜.'],['good ？',"→ It's said that 〜."],['Why keep 〜 ？','→ Although 〜.'],['still 〜 ？','→ No, I no longer 〜.']]
 };
+P[6].q.forEach(q=>q.rd=R[q.r]);
 
 P.forEach(p=>{if(TIPS[p.id])p.q.forEach((q,i)=>q.t=TIPS[p.id][i]);if(p.id==='p5')p.q.forEach(q=>q.t=['ポイント',q.h]);});
 
@@ -1488,7 +1576,92 @@ const M=Object.assign({},{
  less:'より少ない',until:'〜まで',already:'すでに',always:'いつも',
  'all right':'だいじょうぶ','as well as':'〜と同じく','as far as':'〜の範囲では','as soon as':'〜するとすぐに','so much':'とてもたくさん','so far':'今までのところ','so what':'それがどうしたの','what if':'もし〜だったらどうなる','if so':'もしそうなら',
  'no matter':'たとえ〜でも','not long':'長くない','no more':'もう〜ない','would be':'〜だろう','would like':'〜がほしい','would better':'まちがい（had better が正しい）',
- 'is able to':'〜できる','was likely to':'〜しそうだった','used to':'以前はよく〜した','was supposed to':'〜することになっていた','had better':'〜したほうがよい'
+ 'is able to':'〜できる','was likely to':'〜しそうだった','used to':'以前はよく〜した','was supposed to':'〜することになっていた','had better':'〜したほうがよい',
+ "companies":"会社（複数形）",
+ "allowed":"認めた",
+ "happier":"もっと幸せな",
+ "longer":"（no longer で）もはや〜ない",
+ "crowded":"混んでいる",
+ "families":"家族（複数形）",
+ "lonely":"さびしい",
+ "rarely":"めったに〜ない",
+ "solve":"解決する",
+ "salaries":"給料（複数形）",
+ "else":"ほかに",
+ "alone":"一人で",
+ "move":"引っ越す・動く",
+ "closer":"もっと近くに",
+ "kato":"加藤（人の名前）",
+ "liked":"好きだった",
+ "baking":"パン作り",
+ "hometown":"ふるさと",
+ "local":"地元の",
+ "began":"始めた（begin の過去形）",
+ "line":"（line up で）並ぶ",
+ "becoming":"〜になること",
+ "moved":"引っ越した",
+ "cheaper":"もっと安い",
+ "easiest":"いちばんかんたんな",
+ "elderly":"お年寄りの",
+ "according":"（according to で）〜によると",
+ "recent":"最近の",
+ "likely":"（be likely to で）〜しそうだ",
+ "workers":"働く人（複数形）",
+ "points":"ポイント（複数形）",
+ "employees":"従業員（複数形）",
+ "steps":"歩（step の複数形）",
+ "reducing":"減らすこと",
+ "controls":"動かす（control に s）",
+ "special":"特別な",
+ "robot's":"ロボットの",
+ "control":"動かす",
+ "replace":"取って代わる",
+ "gifu":"岐阜",
+ "past":"昔",
+ "men":"男の人たち（man の複数形）",
+ "carried":"運んだ",
+ "government":"政府",
+ "washi":"和紙",
+ "unesco":"ユネスコ",
+ "intangible":"形のない（無形の）",
+ "workshops":"体験教室（複数形）",
+ "kyushu":"九州",
+ "extra":"余った",
+ "stored":"ためられた",
+ "batteries":"電池（複数形）",
+ "nearby":"近くの",
+ "sightseeing":"観光",
+ "coral":"サンゴ",
+ "reefs":"礁（reef の複数形）",
+ "dying":"死にかけている",
+ "grow":"育てる",
+ "tanks":"水そう（tank の複数形）",
+ "divers":"ダイバー（複数形）",
+ "thing":"こと",
+ "catching":"とること",
+ "false":"うその",
+ "year's":"年の（New Year's Day で元日）",
+ "lion":"ライオン",
+ "escaped":"にげた",
+ "checking":"確かめること",
+ "whether":"〜かどうか",
+ "especially":"特に",
+ "add":"足す",
+ "showed":"示した（show の過去形）",
+ "noisy":"うるさい",
+ "bedrooms":"寝室（複数形）",
+ "sota":"ソウタ（人の名前）",
+ "band":"バンド",
+ "disappointed":"がっかりした",
+ "accident":"事故",
+ "whole":"全部の",
+ "bored":"たいくつした",
+ "instrument":"楽器",
+ "haruka":"ハルカ（人の名前）",
+ "violin":"バイオリン",
+ "clears":"すっきりさせる",
+ "vienna":"ウィーン",
+ "german":"ドイツ語"
 },...T.map(t=>t.M));
 const WORDS=[].concat(...T.map(t=>t.WORDS.map(w=>Object.assign({},w,{g:t.name}))));
 const P=T[0].P.map((p,i)=>Object.assign({},p,{q:[].concat(...T.map(t=>t.P[i].q))}));
@@ -1579,6 +1752,7 @@ function drawQ(){
   if(p.id==='p3'){body=`<p class="qen en">${tokens(q.s)}</p>`;}
   if(p.id==='p4'){body=`<p class="qen en"><span class="who">A:</span> ${tokens(q.a)}</p><p class="ask" style="margin-top:6px">B の返事は？</p>`;}
   if(p.id==='p6'){body=`<div class="listen"><button data-listen="${esc(q.a)}">▶ 質問を聞く</button><button class="slow" data-slow="${esc(q.a)}">ゆっくり聞く</button></div>`;}
+  if(p.id==='p7'){const r=q.rd;body=`<div class="rd"><p class="rdt">${esc(r.title)}</p><div class="listen"><button data-listen="${esc(r.en)}">▶ 本文を聞く</button><button class="slow" data-slow="${esc(r.en)}">ゆっくり聞く</button></div><p class="en">${tokens(r.en)}</p></div><p class="qen en"><span class="who">Q:</span> ${tokens(q.a)}</p>`;}
   if(p.id==='p5'){
     run.cards=shuffle([...q.a,...q.x]);run.pick=[];run.tries=0;
     qrun.innerHTML=head()+`<div class="qbox"><p class="ask">${p.ask}</p><p class="qja">${esc(q.ja)}</p><div class="ans"></div><div class="pool"></div><p class="cm"></p><div class="next"><button class="go" data-check>答え合わせ</button><button data-reset>やり直す</button><button data-show hidden>答えを見る</button></div><p class="msg"></p><div class="afterbox"></div></div>`;
@@ -1598,6 +1772,7 @@ function afterBody(p,q){
   const line=(en,ja,lab)=>`<p class="lab">${lab}</p><div class="line"><button class="play" data-sayx="${esc(plainText(en))}" aria-label="聞く">▶</button><div><p class="en">${tokens(en)}</p><p class="ja">${esc(ja)}</p></div></div>`;
   if(p.id==='p3'){const ans=q.c[0];return `<div class="after">${'<p class="lab">文の単語をタッチすると意味が出る</p>'}<div class="line"><button class="play" data-sayx="${esc(q.s.replace('___',ans))}" aria-label="聞く">▶</button><div><p class="en">${tokens(q.s,ans)}</p><p class="ja">${esc(q.ja)}</p></div></div></div>`;}
   if(p.id==='p4'||p.id==='p6'){const c=q.c[0];return `<div class="after">${line('A: '+q.a,q.aja,p.id==='p6'?'聞こえた質問（単語をタッチすると意味が出る）':'会話（単語をタッチすると意味が出る）')}<div class="line" style="margin-top:4px"><button class="play" data-sayx="${esc(c[0])}" aria-label="聞く">▶</button><div><p class="en"><span class="who">B:</span> ${tokens(c[0])}</p><p class="ja">${esc(c[1])}</p></div></div></div>`;}
+  if(p.id==='p7'){const c=q.c[0];return `<div class="after">${line('Q: '+q.a,q.aja,'質問（単語をタッチすると意味が出る）')}<div class="line" style="margin-top:4px"><button class="play" data-sayx="${esc(c[0])}" aria-label="聞く">▶</button><div><p class="en">${tokens(c[0])}</p><p class="ja">${esc(c[1])}</p></div></div><details class="rdja"><summary>本文の日本語訳を見る</summary><p>${esc(q.rd.ja)}</p></details></div>`;}
   if(p.id==='p5'){const s=q.a.join(' ')+q.p;return `<div class="after">${line(s,q.ja,'できた英文（単語をタッチすると意味が出る）')}</div>`;}
   return '';
 }
@@ -1674,7 +1849,7 @@ drawWords();
 
 /* 確かめ用：辞書にない語を書き出す */
 window.__check=()=>{const miss=new Set();const chk=s=>s.split(/\s+/).forEach(tok=>{if(tok.includes('|')||/^[AB]:$/.test(tok)||tok.includes('___'))return;const core=tok.replace(/^[^A-Za-z']+|[^A-Za-z']+$/g,'');if(core&&!meanOf(core))miss.add(core);});
- WORDS.forEach(w=>chk(w.ex));P.forEach(p=>p.q.forEach(q=>{if(q.s)chk(q.s);if(q.a&&typeof q.a==='string')chk(q.a);if(Array.isArray(q.a))chk(q.a.join(' '));if(q.c)q.c.forEach(c=>chk(Array.isArray(c)?c[0]:c));if(q.x)chk(q.x.join(' '));}));return [...miss];};
+ WORDS.forEach(w=>chk(w.ex));P.forEach(p=>p.q.forEach(q=>{if(q.s)chk(q.s);if(q.a&&typeof q.a==='string')chk(q.a);if(Array.isArray(q.a))chk(q.a.join(' '));if(q.c)q.c.forEach(c=>chk(Array.isArray(c)?c[0]:c));if(q.x)chk(q.x.join(' '));if(q.rd)chk(q.rd.en);}));return [...miss];};
 }
 </script>
 </body>

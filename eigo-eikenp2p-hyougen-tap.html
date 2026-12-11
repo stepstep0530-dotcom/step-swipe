@@ -92,6 +92,10 @@ section[hidden],[hidden]{display:none!important}
 .after .ja{font-size:14px;margin:0;color:var(--mute)}
 .after .line{display:flex;gap:6px;align-items:flex-start}
 .after .line .play{width:34px;height:34px;font-size:12px;flex:none;margin-top:2px}
+.rd{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 12px;background:var(--card)}
+.rd .rdt{font-weight:900;font-size:16px;margin:0 0 2px}
+.rd .en{font-size:18px;line-height:1.85;margin:0}
+.rdja{margin-top:8px}.rdja summary{cursor:pointer;color:var(--a);font-weight:700}.rdja p{margin:6px 0 0;font-size:15px;line-height:1.75}
 .tip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:12px;border:2px solid var(--a);border-radius:12px;padding:8px 12px;background:var(--card)}
 .tip b{font-size:18px;color:var(--a);font-family:"Atkinson Hyperlegible","Zen Kaku Gothic New",sans-serif}
 .tip span{font-size:15px;font-weight:700}
@@ -715,7 +719,92 @@ const M=Object.assign({},{
  less:'より少ない',until:'〜まで',already:'すでに',always:'いつも',
  'all right':'だいじょうぶ','as well as':'〜と同じく','as far as':'〜の範囲では','as soon as':'〜するとすぐに','so much':'とてもたくさん','so far':'今までのところ','so what':'それがどうしたの','what if':'もし〜だったらどうなる','if so':'もしそうなら',
  'no matter':'たとえ〜でも','not long':'長くない','no more':'もう〜ない','would be':'〜だろう','would like':'〜がほしい','would better':'まちがい（had better が正しい）',
- 'is able to':'〜できる','was likely to':'〜しそうだった','used to':'以前はよく〜した','was supposed to':'〜することになっていた','had better':'〜したほうがよい'
+ 'is able to':'〜できる','was likely to':'〜しそうだった','used to':'以前はよく〜した','was supposed to':'〜することになっていた','had better':'〜したほうがよい',
+ "companies":"会社（複数形）",
+ "allowed":"認めた",
+ "happier":"もっと幸せな",
+ "longer":"（no longer で）もはや〜ない",
+ "crowded":"混んでいる",
+ "families":"家族（複数形）",
+ "lonely":"さびしい",
+ "rarely":"めったに〜ない",
+ "solve":"解決する",
+ "salaries":"給料（複数形）",
+ "else":"ほかに",
+ "alone":"一人で",
+ "move":"引っ越す・動く",
+ "closer":"もっと近くに",
+ "kato":"加藤（人の名前）",
+ "liked":"好きだった",
+ "baking":"パン作り",
+ "hometown":"ふるさと",
+ "local":"地元の",
+ "began":"始めた（begin の過去形）",
+ "line":"（line up で）並ぶ",
+ "becoming":"〜になること",
+ "moved":"引っ越した",
+ "cheaper":"もっと安い",
+ "easiest":"いちばんかんたんな",
+ "elderly":"お年寄りの",
+ "according":"（according to で）〜によると",
+ "recent":"最近の",
+ "likely":"（be likely to で）〜しそうだ",
+ "workers":"働く人（複数形）",
+ "points":"ポイント（複数形）",
+ "employees":"従業員（複数形）",
+ "steps":"歩（step の複数形）",
+ "reducing":"減らすこと",
+ "controls":"動かす（control に s）",
+ "special":"特別な",
+ "robot's":"ロボットの",
+ "control":"動かす",
+ "replace":"取って代わる",
+ "gifu":"岐阜",
+ "past":"昔",
+ "men":"男の人たち（man の複数形）",
+ "carried":"運んだ",
+ "government":"政府",
+ "washi":"和紙",
+ "unesco":"ユネスコ",
+ "intangible":"形のない（無形の）",
+ "workshops":"体験教室（複数形）",
+ "kyushu":"九州",
+ "extra":"余った",
+ "stored":"ためられた",
+ "batteries":"電池（複数形）",
+ "nearby":"近くの",
+ "sightseeing":"観光",
+ "coral":"サンゴ",
+ "reefs":"礁（reef の複数形）",
+ "dying":"死にかけている",
+ "grow":"育てる",
+ "tanks":"水そう（tank の複数形）",
+ "divers":"ダイバー（複数形）",
+ "thing":"こと",
+ "catching":"とること",
+ "false":"うその",
+ "year's":"年の（New Year's Day で元日）",
+ "lion":"ライオン",
+ "escaped":"にげた",
+ "checking":"確かめること",
+ "whether":"〜かどうか",
+ "especially":"特に",
+ "add":"足す",
+ "showed":"示した（show の過去形）",
+ "noisy":"うるさい",
+ "bedrooms":"寝室（複数形）",
+ "sota":"ソウタ（人の名前）",
+ "band":"バンド",
+ "disappointed":"がっかりした",
+ "accident":"事故",
+ "whole":"全部の",
+ "bored":"たいくつした",
+ "instrument":"楽器",
+ "haruka":"ハルカ（人の名前）",
+ "violin":"バイオリン",
+ "clears":"すっきりさせる",
+ "vienna":"ウィーン",
+ "german":"ドイツ語"
 },{
  employee:'従業員',employees:'従業員（employee の複数形）',employer:'雇い主',salary:'給料',commute:'通勤する',colleague:'同僚',colleagues:'同僚（colleague の複数形）',profit:'利益',efficient:'効率のよい',
  efficiency:'効率（名詞）',efficiently:'効率よく',effect:'効果',responsible:'責任がある',responsibility:'責任（名詞）',promote:'昇進させる',promoted:'昇進した（promote の過去分詞）',promotion:'昇進',
@@ -886,7 +975,42 @@ const M=Object.assign({},{
  'roller coaster':'ジェットコースター',rode:'乗った（ride の過去形）',carrying:'運んでいる',portuguese:'ポルトガル語',south:'南の',absent:'休んで',abeno:'あべの（地名）',harukas:'ハルカス（建物の名前）',
  'who is':'だれが〜か（ここではまちがい）','lives he':'まちがい（he lives にする）','he live':'まちがい（he lives にする）','he lives':'彼が住んでいる','does he live':'まちがい（文の中では he lives）',
  'to play':'ひくこと（ここではまちがい）','to repair':'修理すること（ここではまちがい）','to call':'呼ぶこと（ここではまちがい）',plays:'ひく（play に s）',
- society:'社会'
+ society:'社会',
+ "short":"短い",
+ "noisy":"うるさい",
+ "crowded":"混んでいる",
+ "librarian":"図書館の先生",
+ "principal":"校長先生",
+ "minami":"南（町の名前）",
+ "supermarket":"スーパー",
+ "including":"〜をふくめて",
+ "midori":"みどり（学校の名前）",
+ "showed":"示した（show の過去形）",
+ "cafeteria":"食堂",
+ "mika's":"ミカの",
+ "liked":"気に入った",
+ "poster":"ポスター",
+ "carries":"運ぶ（carry に es）",
+ "moves":"動く（move に s）",
+ "elevator":"エレベーター",
+ "planning":"計画している",
+ "sleeping":"ねむること",
+ "daichi":"ダイチ（人の名前）",
+ "clear":"晴れた",
+ "agency":"機関",
+ "hikari":"ひかり（学校の名前）",
+ "alarm":"警報",
+ "hid":"かくれた（hide の過去形）",
+ "knowing":"知っていること",
+ "hiding":"かくれること",
+ "charging":"お金をとること",
+ "decreased":"減った",
+ "boxes":"箱（box の複数形）",
+ "emma":"エマ（人の名前）",
+ "rina's":"リナの",
+ "rina":"リナ（人の名前）",
+ "taro's":"タロウの",
+ "germany":"ドイツ"
 },EXTRA);
 const wd=(t,m,ex,exja,g)=>({t,m,ex,exja,g});
 const WORDS=[
@@ -979,14 +1103,28 @@ const P=[
   {a:'What did your teacher tell you?',aja:'先生はあなたに何と言いましたか。',c:[['She told me what to study for the test.','テストのために何を勉強すればいいか教えてくれました。'],['She is kind.','親切です。'],['After class.','授業のあとです。']]},
   {a:'Have you seen the photos taken at the festival?',aja:'祭りでとられた写真を見ましたか。',c:[['Yes, they look great.','はい、すてきですね。'],['Yes, I took the festival.','はい、祭りをとりました。'],['At the festival.','祭りでです。']]},
   {a:'Why were you so happy yesterday?',aja:'昨日なぜそんなにうれしそうだったのですか。',c:[['I got a letter from a friend who lives in Canada.','カナダに住んでいる友達から手紙が来たんです。'],["I'm happy.",'うれしいです。'],['Yesterday.','昨日です。']]},
-  {a:'Can you tell me how to get to the museum?',aja:'博物館への行き方を教えてくれますか。',c:[['Go straight and turn left at the bank.','まっすぐ行って銀行で左に曲がってください。'],['Yes, I went to the museum.','はい、博物館へ行きました。'],["It's a big museum.",'大きな博物館です。']]}]}
+  {a:'Can you tell me how to get to the museum?',aja:'博物館への行き方を教えてくれますか。',c:[['Go straight and turn left at the bank.','まっすぐ行って銀行で左に曲がってください。'],['Yes, I went to the museum.','はい、博物館へ行きました。'],["It's a big museum.",'大きな博物館です。']]}]},
+ {id:'p7',name:'長文を読む',desc:'短い英文を読んで、質問に合う答えを選ぶ',ask:'英文を読み、質問に合う答えを選ぶ。単語はタッチすると意味が出る',q:[
+  {a:"Where does Emma live?",aja:"エマはどこに住んでいますか。",c:[["In London.", "ロンドンです。"], ["In Japan.", "日本です。"], ["In Canada.", "カナダです。"]],r:'A'},
+  {a:"Who did Emma stay with last year?",aja:"エマは去年だれのところに滞在しましたか。",c:[["Rina's family.", "リナの家族です。"], ["Her grandmother.", "おばあさんです。"], ["Her teacher.", "先生です。"]],r:'A'},
+  {a:"What did Rina get yesterday?",aja:"昨日リナは何を受けとりましたか。",c:[["A letter written by Emma.", "エマが書いた手紙。"], ["A present from London.", "ロンドンからのプレゼント。"], ["A photo of Emma.", "エマの写真。"]],r:'A'},
+  {a:"What does Emma still remember?",aja:"エマは今も何を覚えていますか。",c:[["The food Rina's mother made.", "リナのお母さんが作った料理。"], ["The name of the school.", "学校の名前。"], ["The trip to Kyoto.", "京都への旅行。"]],r:'A'},
+  {a:"What did Emma ask Rina?",aja:"エマはリナに何をたずねましたか。",c:[["If she could visit Japan again.", "また日本を訪れてもいいか。"], ["If Rina could come to London.", "リナがロンドンに来られるか。"], ["Where Rina lives now.", "リナが今どこに住んでいるか。"]],r:'A'},
+  {a:"Where is the old clock?",aja:"古い時計はどこにありますか。",c:[["In the hall of Taro's house.", "タロウの家の玄関ホールに。"], ["At a museum.", "博物館に。"], ["In Taro's school.", "タロウの学校に。"]],r:'B'},
+  {a:"Where was the clock made?",aja:"その時計はどこで作られましたか。",c:[["In Germany.", "ドイツです。"], ["In Japan.", "日本です。"], ["In France.", "フランスです。"]],r:'B'},
+  {a:"What happened to the clock last month?",aja:"先月、時計に何が起きましたか。",c:[["It stopped working.", "時計が動かなくなった。"], ["Taro bought a new clock.", "タロウが新しい時計を買った。"], ["The clock fell down.", "時計がたおれた。"]],r:'B'},
+  {a:"Who found the shop?",aja:"だれが店を見つけましたか。",c:[["Taro's father.", "タロウのお父さんです。"], ["Taro.", "タロウです。"], ["Taro's teacher.", "タロウの先生です。"]],r:'B'},
+  {a:"What does Taro do every morning now?",aja:"今、タロウは毎朝何をしていますか。",c:[["He checks the time.", "時刻を確かめる。"], ["He cleans the clock.", "時計をそうじする。"], ["He goes to the shop.", "店に行く。"]],r:'B'}]}
 ];
+const R={"A": {"title": "A Letter from Emma", "en": "Emma is a girl who lives in London. She is the exchange student who stayed with Rina's family last year. Yesterday, Rina got a letter written by Emma. In the letter, Emma said that she still remembers the food that Rina's mother made. She also said that she is old enough to travel alone now. She asked Rina if she could visit Japan again next summer.", "ja": "エマはロンドンに住んでいる女の子です。彼女は、去年リナの家族のところに滞在した交換留学生です。昨日、リナはエマが書いた手紙を受けとりました。手紙の中でエマは、リナのお母さんが作った料理を今も覚えていると書いていました。また、今では一人で旅行できる年齢になったとも書いていました。彼女はリナに、来年の夏にまた日本を訪れてもいいかとたずねました。"}, "B": {"title": "The Old Clock", "en": "There is an old clock standing in the hall of Taro's house. It was made in Germany about one hundred years ago. Last month, the clock stopped working. Taro did not know who could repair it. His father found a shop which repairs old clocks, and they had the clock repaired there. Now it works again, and Taro is so happy that he checks the time every morning.", "ja": "タロウの家の玄関ホールには、古い時計が立っています。それは約100年前にドイツで作られました。先月、その時計が動かなくなりました。タロウはだれが修理できるのか分かりませんでした。お父さんが古い時計を修理する店を見つけ、そこで時計を修理してもらいました。今では時計はまた動いていて、タロウはとてもうれしいので、毎朝時刻を確かめています。"}};
 const TIPS={
+ p7:[["本文の1文目", "a girl who lives in London"], ["本文の2文目", "stayed with Rina's family"], ["本文の3文目", "a letter written by Emma"], ["本文の4文目", "the food that Rina's mother made"], ["本文の最後の文", "if she could visit Japan again"], ["本文の1文目", "standing in the hall"], ["本文の2文目", "made in Germany"], ["本文の3文目", "stopped working"], ["本文の5文目", "his father found a shop"], ["本文の最後の文", "checks the time every morning"]],
  p3:[['whose ＋名詞','その人の〜'],['名詞 ＋ 過去分詞','〜された…'],['名詞 ＋ 〜ing','〜している…'],['what ＝ 〜するもの','what I wanted'],['形容詞 ＋ enough to','〜できるほど…'],['so 〜 that …','とても〜なので…'],['have ＋物＋過去分詞','〜してもらう'],['文の中の疑問','where ＋主語＋動詞'],['help 人 ＋原形','人が〜するのを手伝う'],['be called 〜','〜と呼ばれる']],
  p4:[['the boy standing 〜 ？',"→ That's 〜."],['Do you know what time 〜 ？','→ It starts at 〜.'],['What kind of ？','→ 名詞 ＋ that 〜.'],['looks different','→ I had it cut.'],['ride ？',"→ isn't tall enough"],['remember where 〜 ？',"→ No, I can't remember."],['How was 〜 ？','→ such a 〜'],['the bus that 〜 ？','→ No, you need to 〜.'],['Why did you call ？','→ to ask if 〜'],['Who helped you ？','→ 〜 helped me 原形.']],
  p5:null,
  p6:[['Who is the woman 〜ing ？',"→ She's 〜."],['the language spoken 〜 ？','→ 言語で答える'],['know why 〜 ？','→ I heard 〜.'],['What is 〜 called ？',"→ It's called 〜."],['Where did you have 〜 repaired ？','→ At 〜.'],['warm enough to 〜 ？','→ Not yet.'],['What did 〜 tell you ？','→ what to 〜'],['photos taken 〜 ？','→ Yes, they look 〜.'],['Why so happy ？','→ a friend who 〜'],['how to get to 〜 ？','→ 道順を言う']]
 };
+P[6].q.forEach(q=>q.rd=R[q.r]);
 
 P.forEach(p=>{if(TIPS[p.id])p.q.forEach((q,i)=>q.t=TIPS[p.id][i]);if(p.id==='p5')p.q.forEach(q=>q.t=['ポイント',q.h]);});
 
@@ -1075,6 +1213,7 @@ function drawQ(){
   if(p.id==='p3'){body=`<p class="qen en">${tokens(q.s)}</p>`;}
   if(p.id==='p4'){body=`<p class="qen en"><span class="who">A:</span> ${tokens(q.a)}</p><p class="ask" style="margin-top:6px">B の返事は？</p>`;}
   if(p.id==='p6'){body=`<div class="listen"><button data-listen="${esc(q.a)}">▶ 質問を聞く</button><button class="slow" data-slow="${esc(q.a)}">ゆっくり聞く</button></div>`;}
+  if(p.id==='p7'){const r=q.rd;body=`<div class="rd"><p class="rdt">${esc(r.title)}</p><div class="listen"><button data-listen="${esc(r.en)}">▶ 本文を聞く</button><button class="slow" data-slow="${esc(r.en)}">ゆっくり聞く</button></div><p class="en">${tokens(r.en)}</p></div><p class="qen en"><span class="who">Q:</span> ${tokens(q.a)}</p>`;}
   if(p.id==='p5'){
     run.cards=shuffle([...q.a,...q.x]);run.pick=[];run.tries=0;
     qrun.innerHTML=head()+`<div class="qbox"><p class="ask">${p.ask}</p><p class="qja">${esc(q.ja)}</p><div class="ans"></div><div class="pool"></div><p class="cm"></p><div class="next"><button class="go" data-check>答え合わせ</button><button data-reset>やり直す</button><button data-show hidden>答えを見る</button></div><p class="msg"></p><div class="afterbox"></div></div>`;
@@ -1094,6 +1233,7 @@ function afterBody(p,q){
   const line=(en,ja,lab)=>`<p class="lab">${lab}</p><div class="line"><button class="play" data-sayx="${esc(plainText(en))}" aria-label="聞く">▶</button><div><p class="en">${tokens(en)}</p><p class="ja">${esc(ja)}</p></div></div>`;
   if(p.id==='p3'){const ans=q.c[0];return `<div class="after">${'<p class="lab">文の単語をタッチすると意味が出る</p>'}<div class="line"><button class="play" data-sayx="${esc(q.s.replace('___',ans))}" aria-label="聞く">▶</button><div><p class="en">${tokens(q.s,ans)}</p><p class="ja">${esc(q.ja)}</p></div></div></div>`;}
   if(p.id==='p4'||p.id==='p6'){const c=q.c[0];return `<div class="after">${line('A: '+q.a,q.aja,p.id==='p6'?'聞こえた質問（単語をタッチすると意味が出る）':'会話（単語をタッチすると意味が出る）')}<div class="line" style="margin-top:4px"><button class="play" data-sayx="${esc(c[0])}" aria-label="聞く">▶</button><div><p class="en"><span class="who">B:</span> ${tokens(c[0])}</p><p class="ja">${esc(c[1])}</p></div></div></div>`;}
+  if(p.id==='p7'){const c=q.c[0];return `<div class="after">${line('Q: '+q.a,q.aja,'質問（単語をタッチすると意味が出る）')}<div class="line" style="margin-top:4px"><button class="play" data-sayx="${esc(c[0])}" aria-label="聞く">▶</button><div><p class="en">${tokens(c[0])}</p><p class="ja">${esc(c[1])}</p></div></div><details class="rdja"><summary>本文の日本語訳を見る</summary><p>${esc(q.rd.ja)}</p></details></div>`;}
   if(p.id==='p5'){const s=q.a.join(' ')+q.p;return `<div class="after">${line(s,q.ja,'できた英文（単語をタッチすると意味が出る）')}</div>`;}
   return '';
 }
@@ -1170,7 +1310,7 @@ drawWords();
 
 /* 確かめ用：辞書にない語を書き出す */
 window.__check=()=>{const miss=new Set();const chk=s=>s.split(/\s+/).forEach(tok=>{if(tok.includes('|')||/^[AB]:$/.test(tok)||tok.includes('___'))return;const core=tok.replace(/^[^A-Za-z']+|[^A-Za-z']+$/g,'');if(core&&!meanOf(core))miss.add(core);});
- WORDS.forEach(w=>chk(w.ex));P.forEach(p=>p.q.forEach(q=>{if(q.s)chk(q.s);if(q.a&&typeof q.a==='string')chk(q.a);if(Array.isArray(q.a))chk(q.a.join(' '));if(q.c)q.c.forEach(c=>chk(Array.isArray(c)?c[0]:c));if(q.x)chk(q.x.join(' '));}));return [...miss];};
+ WORDS.forEach(w=>chk(w.ex));P.forEach(p=>p.q.forEach(q=>{if(q.s)chk(q.s);if(q.a&&typeof q.a==='string')chk(q.a);if(Array.isArray(q.a))chk(q.a.join(' '));if(q.c)q.c.forEach(c=>chk(Array.isArray(c)?c[0]:c));if(q.x)chk(q.x.join(' '));if(q.rd)chk(q.rd.en);}));return [...miss];};
 }
 </script>
 </body>
