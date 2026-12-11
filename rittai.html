@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>空間図形（見取り図・投影図・展開図・回転体）</title>
-<meta name="claude:search" content="中学1年の空間図形で使う、立体を指で回して見る学習ページ。上の列で円柱・円錐・三角柱・三角錐・四角柱・四角錐・球を選び、下のボタンで見取り図・真上・真正面・投影図・展開図・回転体を切り替える。展開図では面が開いていく様子と表面積の計算を示し、底面を転がして側面の横の長さがまわりの長さになることを確かめる。">
+<title>空間図形（基礎）立体を回して見る</title>
+<meta name="claude:search" content="中学1年の空間図形で使う、立体を指で回して見る学習ページ。上の列で円柱・円錐・三角柱・三角錐・四角柱・四角錐・球を選び、下のボタンで見取図・真上・真正面・投影図・展開図・回転体を切り替える。展開図では面が開いていく様子と表面積の計算を示し、底面を転がして側面の横の長さがまわりの長さになることを確かめる。">
 <style>html{padding-top:env(safe-area-inset-top)}</style>
 <style>
   :root{
@@ -19,8 +19,11 @@
     padding-bottom:env(safe-area-inset-bottom);}
   header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
     padding:8px 12px;border-bottom:2px solid var(--navy);}
-  header h1{font-size:16px;color:var(--navy);font-weight:700;letter-spacing:.02em}
-  header small{font-size:10px;color:#6b7a8c}
+  header h1{font-size:15px;color:var(--navy);font-weight:700;letter-spacing:.02em}
+  header small{font-size:10px;color:#6b7a8c;white-space:nowrap}
+  header .hr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:6px;flex:0 0 auto}
+  header a.jump{font-size:12px;font-weight:700;color:#1b3a6b;text-decoration:none;border:1.5px solid #1b3a6b;border-radius:12px;padding:2px 9px;background:#e8f3fb;white-space:nowrap}
+
   #stage{position:relative;flex:1 1 auto;min-height:220px;touch-action:none;background:#fbfdff;}
   #stage canvas{display:block;width:100%;height:100%;touch-action:none}
   #hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--navy);
@@ -75,8 +78,8 @@
 <body>
 <div id="app">
   <header>
-    <h1 id="ttl">空間図形</h1>
-    <small>© STEP教育学館</small>
+    <h1 id="ttl">空間図形（基礎）立体を回して見る</h1>
+    <div class="hr"><a class="jump" href="rittai-ouyou.html">応用へ ▶</a><small>© STEP教育学館</small></div>
   </header>
 
   <div id="pick"></div>
@@ -89,7 +92,7 @@
   <div id="info"></div>
 
   <nav id="nav">
-    <button data-m="mitori" class="on"><span class="ic">◇</span>見取り図</button>
+    <button data-m="mitori" class="on"><span class="ic">◇</span>見取図</button>
     <button data-m="ue"><span class="ic">◎</span>上から</button>
     <button data-m="shomen"><span class="ic">▭</span>正面</button>
     <button data-m="toei"><span class="ic">⊟</span>投影図</button>
@@ -402,7 +405,7 @@ function makeEnchu(){
     const b=new THREE.Mesh(new THREE.CircleGeometry(R,segs,0,psi), M.swBase); b.rotation.x=-PI/2; b.renderOrder=3;
     sweep.add(s,a,b);
   }
-  // 見取り図の線
+  // 見取図の線
   const VL = makeVisLines(G);
   function updateOutline(){
     const v = viewVec(), N=96, fac = th => v.x*Math.cos(th)+v.z*Math.sin(th);   // 側面がこちらを向くか
@@ -497,7 +500,7 @@ function makeEnchu(){
     rolling: () => [L.baseT, L.side, L.tate, L.yoko], rolled: () => [L.baseT, L.side, L.tate, L.yoko2],
   };
   S.TXT = {
-    mitori: () => `<h2>円柱の見取り図</h2>
+    mitori: () => `<h2>円柱の見取図</h2>
       <div class="row"><span class="sw base"></span><div>底面：同じ大きさの円が<b>2つ</b>（上と下）</div></div>
       <div class="row"><span class="sw side"></span><div>側面：まわりをぐるっと囲む<b>曲面</b></div></div>
       <div class="sub">赤い一点鎖線が<b>回転の軸</b>。中にうすく見える長方形を、軸のまわりに回すと円柱になる（「回転体」ボタン）。<br>見えない線は点線。指でなぞって、いろいろな向きから見てみよう。</div>`,
@@ -508,7 +511,7 @@ function makeEnchu(){
     toei: () => `<h2>投影図（立面図と平面図）</h2>
       <div>上に <b>立面図</b>（正面から見た図）、下に <b>平面図</b>（真上から見た図）をならべる。</div>
       <div>上と下の図は、<b>点線の位置をそろえて</b>かく。立面図の横の長さ（直径${2*R}cm）＝ 平面図の円の直径。</div>
-      <div class="sub">立面図が長方形、平面図が円 → 円柱。<br>「見取り図」ボタンで立体にもどる。</div>`,
+      <div class="sub">立面図が長方形、平面図が円 → 円柱。<br>「見取図」ボタンで立体にもどる。</div>`,
     kaiten0: () => `<h2>回転体</h2><div>長方形を、<b>回転の軸</b>のまわりに1回転させると……</div>`,
     kaiten1: () => `<h2>回転体</h2><div>長方形を、回転の軸のまわりに1回転させると <b class="ans">円柱</b> ができる。</div>
       <div class="row"><span class="sw side"></span><div>軸から<b>はなれた辺</b>（${H}cm）が回って → <b>側面</b></div></div>
@@ -628,7 +631,7 @@ function makeEnsui(){
     const b=new THREE.Mesh(new THREE.CircleGeometry(R,segs,0,psi), M.swBase); b.rotation.x=-PI/2; b.renderOrder=3;
     sweep.add(s,b);
   }
-  // 見取り図の線
+  // 見取図の線
   const VL = makeVisLines(G);
   function updateOutline(){
     const v = viewVec(), N=96;
@@ -735,7 +738,7 @@ function makeEnsui(){
     none: () => { dimOn = false; return []; },
   };
   S.TXT = {
-    mitori: () => `<h2>円錐の見取り図</h2>
+    mitori: () => `<h2>円錐の見取図</h2>
       <div class="row"><span class="sw base"></span><div>底面：円が<b>1つ</b></div></div>
       <div class="row"><span class="sw side"></span><div>側面：<b>曲面</b>（広げると<b>おうぎ形</b>）</div></div>
       <div class="sub">とがった点が<b>頂点</b>。頂点と底面の円のまわりを結ぶ線を<b>母線</b>という。<br>赤い一点鎖線が<b>回転の軸</b>。中にうすく見える<b>直角三角形</b>を、軸のまわりに回すと円錐になる。</div>`,
@@ -746,7 +749,7 @@ function makeEnsui(){
     toei: () => `<h2>投影図（立面図と平面図）</h2>
       <div>上に <b>立面図</b>（正面から見た図）、下に <b>平面図</b>（真上から見た図）をならべる。</div>
       <div>上と下の図は、<b>点線の位置をそろえて</b>かく。立面図の底辺（直径${2*R}cm）＝ 平面図の円の直径。</div>
-      <div class="sub">立面図が三角形、平面図が円 → 円錐。（立面図が長方形なら円柱）<br>「見取り図」ボタンで立体にもどる。</div>`,
+      <div class="sub">立面図が三角形、平面図が円 → 円錐。（立面図が長方形なら円柱）<br>「見取図」ボタンで立体にもどる。</div>`,
     kaiten0: () => `<h2>回転体</h2><div>直角三角形を、<b>回転の軸</b>のまわりに1回転させると……</div>`,
     kaiten1: () => `<h2>回転体</h2><div>直角三角形を、直角をはさむ辺（${H}cm）を軸にして1回転させると <b class="ans">円錐</b> ができる。</div>
       <div class="row"><span class="sw side"></span><div><b>ななめの辺</b>（${LL}cm）が回って → <b>側面</b>（この辺が<b>母線</b>）</div></div>
@@ -885,7 +888,7 @@ function makePoly(cfg){
     if(mk.dash) l.computeLineDistances();
     l.renderOrder = 7; l.matrixAutoUpdate = false; l.frustumCulled = false; G.add(l); f.marks.push(l);
   });
-  // 見取り図の線（どちらかの面がこちらを向いていれば実線、両方うしろなら点線）
+  // 見取図の線（どちらかの面がこちらを向いていれば実線、両方うしろなら点線）
   const edges = new Map();
   F.forEach((f,fi)=>f.v.forEach((a,i)=>{ const b = f.v[(i+1)%f.v.length], k = a<b ? a+'-'+b : b+'-'+a; if(!edges.has(k)) edges.set(k, {a, b, faces:[]}); edges.get(k).faces.push(fi); }));
   const VL = makeVisLines(G);
@@ -1044,7 +1047,7 @@ function makeSankakuchu(){
       },
       netPadX: 6, netDX: -1.5,
       TXT: {
-        mitori: () => `<h2>三角柱の見取り図</h2>
+        mitori: () => `<h2>三角柱の見取図</h2>
           <div class="row"><span class="sw base"></span><div>底面：同じ形の<b>三角形</b>が<b>2つ</b>（上と下）</div></div>
           <div class="row"><span class="sw side"></span><div>側面：<b>長方形</b>が<b>3つ</b></div></div>
           <div class="sub">この三角柱の底面は、3cm・4cm・5cmの<b>直角三角形</b>。見えない辺は点線。<br>面5・辺9・頂点6。指でなぞって、いろいろな向きから見てみよう。</div>`,
@@ -1055,7 +1058,7 @@ function makeSankakuchu(){
         toei: () => `<h2>投影図（立面図と平面図）</h2>
           <div>上に <b>立面図</b>（正面から見た図）、下に <b>平面図</b>（真上から見た図）をならべる。</div>
           <div>立面図の横の長さ（4cm）＝ 平面図の手前の辺。点線で位置をそろえる。</div>
-          <div class="sub">立面図が長方形、平面図が三角形 → 三角柱。（平面図が円なら円柱）<br>「見取り図」ボタンで立体にもどる。</div>`,
+          <div class="sub">立面図が長方形、平面図が三角形 → 三角柱。（平面図が円なら円柱）<br>「見取図」ボタンで立体にもどる。</div>`,
         noKaiten: () => `<h2>三角柱は回転体ではない</h2>
           <div>回転体は、平面図形を<b>回転の軸</b>のまわりに1回転させてできる立体。まわりは<b>曲面</b>になる。</div>
           <div>三角柱の側面は平らな<b>長方形</b>なので、回してもできない。</div>
@@ -1122,7 +1125,7 @@ function makeShikakuchu(){
       },
       netPadX: 6, netDX: -1.5,
       TXT: {
-        mitori: () => `<h2>四角柱の見取り図</h2>
+        mitori: () => `<h2>四角柱の見取図</h2>
           <div class="row"><span class="sw base"></span><div>底面：同じ形の<b>四角形</b>（ここでは正方形）が<b>2つ</b></div></div>
           <div class="row"><span class="sw side"></span><div>側面：<b>長方形</b>が<b>4つ</b></div></div>
           <div class="sub">見えない辺は点線。面6・辺12・頂点8。<br>指でなぞって、いろいろな向きから見てみよう。</div>`,
@@ -1132,7 +1135,7 @@ function makeShikakuchu(){
           <div class="sub">横は底面の辺 ${A}cm、たては高さ ${H}cm。</div>`,
         toei: () => `<h2>投影図（立面図と平面図）</h2>
           <div>上に <b>立面図</b>、下に <b>平面図</b> をならべ、点線で位置をそろえる。</div>
-          <div class="sub">立面図が長方形、平面図が四角形 → 四角柱。<br>（平面図が三角形なら三角柱、円なら円柱）<br>「見取り図」ボタンで立体にもどる。</div>`,
+          <div class="sub">立面図が長方形、平面図が四角形 → 四角柱。<br>（平面図が三角形なら三角柱、円なら円柱）<br>「見取図」ボタンで立体にもどる。</div>`,
         noKaiten: () => `<h2>四角柱は回転体ではない</h2>
           <div>回転体は、平面図形を<b>回転の軸</b>のまわりに1回転させてできる立体。まわりは<b>曲面</b>になる。</div>
           <div>四角柱の側面は平らな<b>長方形</b>なので、回してもできない。</div>
@@ -1200,7 +1203,7 @@ function makeShikakusui(){
       },
       netPadX: 2, netPadZ: 2,
       TXT: {
-        mitori: () => `<h2>四角錐の見取り図</h2>
+        mitori: () => `<h2>四角錐の見取図</h2>
           <div class="row"><span class="sw base"></span><div>底面：<b>四角形</b>（ここでは正方形）が<b>1つ</b></div></div>
           <div class="row"><span class="sw side"></span><div>側面：<b>三角形</b>が<b>4つ</b></div></div>
           <div class="sub">とがった点が<b>頂点</b>。面5・辺8・頂点5。<br>立体の<b>高さ</b>（${H}cm）と、側面の<b>三角形の高さ</b>（${SL}cm）はちがう。</div>`,
@@ -1210,7 +1213,7 @@ function makeShikakusui(){
           <div class="sub">底辺は ${A}cm、高さは ${H}cm（立体の高さ）。</div>`,
         toei: () => `<h2>投影図（立面図と平面図）</h2>
           <div>上に <b>立面図</b>、下に <b>平面図</b> をならべ、点線で位置をそろえる。</div>
-          <div class="sub">立面図が三角形、平面図が四角形 → 四角錐。<br>（立面図が三角形で平面図が円なら円錐）<br>「見取り図」ボタンで立体にもどる。</div>`,
+          <div class="sub">立面図が三角形、平面図が四角形 → 四角錐。<br>（立面図が三角形で平面図が円なら円錐）<br>「見取図」ボタンで立体にもどる。</div>`,
         noKaiten: () => `<h2>四角錐は回転体ではない</h2>
           <div>回転体は、平面図形を<b>回転の軸</b>のまわりに1回転させてできる立体。まわりは<b>曲面</b>になる。</div>
           <div>四角錐の側面は平らな<b>三角形</b>なので、回してもできない。</div>
@@ -1285,7 +1288,7 @@ function makeSankakusui(){
       },
       netPadX: sq*0.95, netDX: -1.6, netPadZ: 2.5,
       TXT: {
-        mitori: () => `<h2>三角錐の見取り図</h2>
+        mitori: () => `<h2>三角錐の見取図</h2>
           <div class="row"><span class="sw base"></span><div>底面：<b>三角形</b>が<b>1つ</b></div></div>
           <div class="row"><span class="sw side"></span><div>側面：<b>三角形</b>が<b>3つ</b></div></div>
           <div class="sub">面4・辺6・頂点4。手前の角では、3つの辺が<b>直角</b>に交わっている。<br>この三角錐は、<b>1辺6cmの正方形の紙</b>を折るとできる（「展開図」ボタン）。</div>`,
@@ -1295,7 +1298,7 @@ function makeSankakusui(){
           <div class="sub">この三角錐では、底辺3cm・高さ6cmの直角三角形に見える。</div>`,
         toei: () => `<h2>投影図（立面図と平面図）</h2>
           <div>上に <b>立面図</b>、下に <b>平面図</b> をならべ、点線で位置をそろえる。</div>
-          <div class="sub">立面図が三角形、平面図が三角形 → 三角錐。<br>（立面図が長方形で平面図が三角形なら三角柱）<br>「見取り図」ボタンで立体にもどる。</div>`,
+          <div class="sub">立面図が三角形、平面図が三角形 → 三角錐。<br>（立面図が長方形で平面図が三角形なら三角柱）<br>「見取図」ボタンで立体にもどる。</div>`,
         noKaiten: () => `<h2>三角錐は回転体ではない</h2>
           <div>回転体は、平面図形を<b>回転の軸</b>のまわりに1回転させてできる立体。まわりは<b>曲面</b>になる。</div>
           <div>三角錐の側面は平らな<b>三角形</b>なので、回してもできない。</div>
@@ -1417,7 +1420,7 @@ function makeKyu(){
     rolling: () => [], rolled: () => [], none: () => { dimOn = false; return []; },
   };
   S.TXT = {
-    mitori: () => `<h2>球の見取り図</h2>
+    mitori: () => `<h2>球の見取図</h2>
       <div class="row"><span class="sw side"></span><div>球のまわりは、ぜんぶ<b>曲面</b>（球面）。平らな面はない。</div></div>
       <div class="sub">どこから見ても<b>円</b>に見える。真ん中の点が<b>中心</b>、中心から球面までが<b>半径</b>。<br>赤い一点鎖線が<b>回転の軸</b>。<b>半円</b>を軸のまわりに回すと球になる。</div>`,
     ue: () => `<h2>真上から見ると</h2><div>球を真上から見ると <b class="ans">円</b> に見える。</div><div>この図を <b>平面図</b> という。</div>
@@ -1426,7 +1429,7 @@ function makeKyu(){
       <div class="sub">どの向きから見ても、半径${R}cmの円。</div>`,
     toei: () => `<h2>投影図（立面図と平面図）</h2>
       <div>上に <b>立面図</b>、下に <b>平面図</b> をならべる。</div>
-      <div class="sub">立面図も平面図も円 → 球。<br>（立面図が長方形なら円柱、三角形なら円錐）<br>「見取り図」ボタンで立体にもどる。</div>`,
+      <div class="sub">立面図も平面図も円 → 球。<br>（立面図が長方形なら円柱、三角形なら円錐）<br>「見取図」ボタンで立体にもどる。</div>`,
     kaiten0: () => `<h2>回転体</h2><div>半円を、<b>回転の軸</b>のまわりに1回転させると……</div>`,
     kaiten1: () => `<h2>回転体</h2><div>半円を、直径を軸にして1回転させると <b class="ans">球</b> ができる。</div>
       <div class="row"><span class="sw side"></span><div>半円の<b>曲線（弧）</b>が回って → <b>球面</b></div></div>
@@ -1507,7 +1510,7 @@ function updateNavState(){
     b.classList.toggle('off', b.dataset.m==='kaiten' && !S.kaitenOK);
   });
   [...pick.children].forEach(b=>b.classList.toggle('on', b.dataset.s===S.key));
-  ttl.textContent = '空間図形';
+  ttl.textContent = '空間図形（基礎）立体を回して見る';
 }
 
 async function setMode(m){

@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>空間図形（応用）回転体と表面積</title>
+<meta name="claude:search" content="中学1年の空間図形（応用）。平面図形を軸のまわりに指で回して回転体をつくり、見取図・投影図・中の様子・面に分けた表面積・体積を見る学習ページ。円柱・円錐・球・半球・円錐台・そろばん玉・段つき円柱・えんぴつ形・カプセル形・筒・くぼみのある円柱と、見取図から回す前の図形を選ぶ問題。">
+<style>html{padding-top:env(safe-area-inset-top)}</style>
+<style>
+  :root{ --navy:#1b3a6b; --sky:#e8f3fb; --line:#c9d6e6; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#fff;color:#1d2b3a;
+    font-family:"BIZ UDPGothic","BIZ UDゴシック","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif;
+    -webkit-text-size-adjust:100%;}
+  #app{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-bottom:env(safe-area-inset-bottom);}
+  header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:4px 12px;border-bottom:2px solid var(--navy);}
+  header h1{font-size:15px;color:var(--navy);font-weight:700;letter-spacing:.02em}
+  header small{font-size:10px;color:#6b7a8c;white-space:nowrap}
+  header .hr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:6px;flex:0 0 auto}
+  header a.jump{font-size:12px;font-weight:700;color:#1b3a6b;text-decoration:none;border:1.5px solid #1b3a6b;border-radius:12px;padding:2px 9px;background:#e8f3fb;white-space:nowrap}
+
+  #grp,#pick{flex:0 0 auto;display:grid;gap:3px;padding:4px 5px;background:#f4f8fc}
+  #grp{grid-template-columns:repeat(4,1fr);padding-bottom:0}
+  #pick{grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line)}
+  #grp button{font:inherit;font-size:12px;font-weight:700;color:var(--navy);background:transparent;border:none;
+    border-bottom:3px solid transparent;min-height:28px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  #grp button.on{border-bottom-color:var(--navy);background:#fff}
+  #pick button{font:inherit;font-size:12px;font-weight:700;color:var(--navy);background:#fff;border:1.5px solid var(--line);
+    border-radius:16px;min-height:32px;padding:2px 0;white-space:nowrap;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  #pick button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  #stage{position:relative;flex:1 1 auto;min-height:150px;touch-action:none;background:#fbfdff;}
+  #stage canvas{display:block;width:100%;height:100%;touch-action:none}
+  #hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--navy);background:rgba(255,255,255,.9);
+    border:1px solid var(--line);border-radius:14px;padding:4px 10px;pointer-events:none;transition:opacity .6s}
+  #proj{position:absolute;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .5s}
+  #proj.show{opacity:1}
+  #proj svg{width:100%;height:100%;max-width:520px}
+  #info{flex:0 0 auto;height:30vh;min-height:140px;max-height:230px;overflow-y:auto;padding:9px 14px;
+    border-top:1px solid var(--line);background:#fff;font-size:14px;line-height:1.65;}
+  #app.big #info{height:44vh;max-height:360px;flex:0 1 auto;min-height:110px}
+  #app.big #stage{min-height:150px}
+  #info h2{font-size:15px;color:var(--navy);margin-bottom:4px}
+  #info .rule{display:inline-block;border:2px solid var(--navy);border-radius:6px;padding:1px 8px;margin:2px 0 6px;font-weight:700}
+  #info .row{display:flex;align-items:flex-start;gap:8px;margin:3px 0}
+  #info .sw{flex:0 0 22px;height:18px;border:1.5px solid #333;border-radius:3px;margin-top:3px}
+  .sw.base{background-color:#a9d8f2;background-image:repeating-linear-gradient(45deg,transparent 0 4px,#3f86bd 4px 5.5px)}
+  .sw.side{background-color:#f7c08a;background-image:radial-gradient(#c06a20 1.3px,transparent 1.6px);background-size:6px 6px}
+  .sw.cut{background-color:#e6e6e6;background-image:repeating-linear-gradient(45deg,transparent 0 4px,#777 4px 5px),repeating-linear-gradient(-45deg,transparent 0 4px,#777 4px 5px)}
+  .sw.total{background:#fff;border-style:double;border-width:4px}
+  #info b.ans{font-size:15px}
+  #info .sub{color:#4a5a6c;font-size:13px}
+  #info .warn{margin-top:6px;border:1.5px dashed #6b7a8c;border-radius:8px;padding:4px 8px;font-size:13px}
+  #info .dot-sep{border-top:1.5px dashed #9aa8b8;margin:6px 0}
+  #info button.inner{font:inherit;font-size:14px;font-weight:700;color:var(--navy);background:var(--sky);border:2px solid var(--navy);border-radius:8px;padding:5px 12px}
+  #info .swp{display:flex;align-items:center;gap:8px;margin:4px 0 6px;padding:4px 8px;border:1.5px solid var(--line);border-radius:8px;background:#f7fafd}
+  #info .swp input{flex:1;height:30px;accent-color:#1b3a6b}
+  #info .swp output{font-weight:700;color:var(--navy);min-width:44px;text-align:right;font-size:16px}
+  #info .choices{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0}
+  #info .choices button{background:#fff;border:2px solid var(--line);border-radius:8px;padding:2px;touch-action:manipulation;font:inherit;font-weight:700;color:var(--navy)}
+  #info .choices button svg{width:100%;height:auto;display:block}
+  #info .choices button.ok{border:3px solid var(--navy);background:var(--sky)}
+  #info .choices button.ng{border:2px dashed #9aa8b8;color:#9aa8b8}
+  nav{flex:0 0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px 6px 8px;border-top:2px solid var(--navy);background:#f4f8fc}
+  nav button{font:inherit;font-size:12px;font-weight:700;color:var(--navy);background:#fff;border:1.5px solid var(--line);border-radius:8px;
+    min-height:52px;padding:4px 1px;line-height:1.25;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  nav button .ic{display:block;font-size:17px;line-height:1.1;margin-bottom:2px}
+  nav button.on{border:2.5px solid var(--navy);background:var(--sky)}
+  .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.85em;margin:0 1px}
+  .fr span:first-child{border-bottom:1.2px solid currentColor;padding:0 2px}
+  @media (min-width:600px){ nav button{font-size:14px} #info{font-size:15px} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1 id="ttl">空間図形（応用）回転体と表面積</h1><div class="hr"><a class="jump" href="rittai.html">◀ 基礎へ</a><small>© STEP教育学館</small></div></header>
+  <div id="grp"></div>
+  <div id="pick"></div>
+  <div id="stage"><div id="proj"></div><div id="hint">指でなぞると、立体が回るよ</div></div>
+  <div id="info"></div>
+  <nav id="nav">
+    <button data-m="tsukuru" class="on"><span class="ic">↻</span>回して<br>つくる</button>
+    <button data-m="mitori"><span class="ic">◇</span>見取図</button>
+    <button data-m="toei"><span class="ic">⊟</span>投影図</button>
+    <button data-m="naka"><span class="ic">⊡</span>中を<br>見る</button>
+    <button data-m="bunkai"><span class="ic">✂</span>面に<br>分ける</button>
+    <button data-m="taiseki"><span class="ic">▣</span>体積</button>
+  </nav>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+'use strict';
+const PI = Math.PI, TAU = 2*Math.PI;
+const FONT = '"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif';
+const NAVY = 0x1b3a6b;
+const piStr = n => (n === 1 ? 'π' : n + 'π');
+const fr = (a,b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const $ = id => document.getElementById(id);
+const app=$('app'), stage=$('stage'), info=$('info'), hint=$('hint'), proj=$('proj'), nav=$('nav'), pick=$('pick'), grp=$('grp');
+
+// =====================================================================
+//  図形のデータ（r：軸からのきょり、y：高さ。単位cm）
+// =====================================================================
+const L = (a,b) => [a,b];
+function arc(cx, cy, R, d0, d1, n=28){ const p=[]; for(let i=0;i<=n;i++){ const a=(d0+(d1-d0)*i/n)*PI/180; p.push([cx+R*Math.cos(a), cy+R*Math.sin(a)]); } return p; }
+// 面：p 点の列、nm 面の名前、edge 回す前の辺、rule ことばの式、f 数の式、a 面積（πの係数）
+const seg = (p, nm, edge, rule, f, a) => ({p, nm, edge, rule, f, a});
+const AX = p => ({p, axis:true});
+function poly(pts){   // 体積の部品用：角で区切って面の列にする
+  const n=pts.length, turn=i=>{ const a=pts[(i-1+n)%n], q=pts[i], b=pts[(i+1)%n]; const t1=Math.atan2(q[1]-a[1],q[0]-a[0]), t2=Math.atan2(b[1]-q[1],b[0]-q[0]); return Math.abs(Math.atan2(Math.sin(t2-t1),Math.cos(t2-t1))) > 8*PI/180; };
+  let st0 = 0; for(let i=0;i<n;i++) if(turn(i)){ st0=i; break; }
+  const segs=[]; let cur=[pts[st0]];
+  for(let k=1;k<=n;k++){ const i=(st0+k)%n; cur.push(pts[i]); if(turn(i)){ segs.push({p:cur}); cur=[pts[i]]; } }
+  if(cur.length>1) segs.push({p:cur});
+  return segs;
+}
+
+const SHAPES = {
+enchu: { grp:'kihon', btn:'円柱', name:'円柱', from:'長方形',
+  segs:[ seg(L([0,0],[3,0]),'下の底面','下の辺（3cm）','半径×半径×π','3×3×π',9),
+         seg(L([3,0],[3,6]),'側面','右の辺（6cm）','直径×π×高さ','6×π×6',36),
+         seg(L([3,6],[0,6]),'上の底面','上の辺（3cm）','半径×半径×π','3×3×π',9),
+         AX(L([0,6],[0,0])) ],
+  dims:[ {a:[0,0],b:[3,0],t:'3cm',d:'b'}, {a:[3,0],b:[3,6],t:'6cm',d:'r'} ],
+  rule:'表面積 ＝ 底面積×2 ＋ 側面積',
+  vol:{rule:'体積 ＝ 底面積 × 高さ', lines:['3×3×π×6'], ans:54, parts:[{pts:[[0,0],[3,0],[3,6],[0,6]], s:1, nm:'円柱', v:54, dy:0}]},
+  toei:'立面図は<b>長方形</b>、平面図は<b>円</b>。',
+  naka:'中はつまっている。切り口は、回す前の長方形が軸をはさんで2つ並んだ形。',
+  warn:'側面の横の長さは、底面の<b>円周</b>（直径×π）になる。' },
+ensui: { grp:'kihon', btn:'円錐', name:'円錐', from:'直角三角形',
+  segs:[ seg(L([0,0],[3,0]),'底面','下の辺（3cm）','半径×半径×π','3×3×π',9),
+         seg(L([3,0],[0,4]),'側面','ななめの辺（5cm）','母線×半径×π','5×3×π',15),
+         AX(L([0,4],[0,0])) ],
+  dims:[ {a:[0,0],b:[3,0],t:'3cm',d:'b'}, {a:[3,0],b:[0,4],t:'5cm',d:'r'}, {a:[0,0],b:[0,4],t:'4cm',d:'l'} ],
+  rule:'表面積 ＝ 底面積 ＋ 側面積',
+  vol:{rule:'体積 ＝ 底面積 × 高さ × <span class="fr"><span>1</span><span>3</span></span>', lines:['3×3×π×4×'+fr(1,3)], ans:12, parts:[{pts:[[0,0],[3,0],[0,4]], s:1, nm:'円錐', v:12, dy:0}]},
+  toei:'立面図は<b>二等辺三角形</b>、平面図は<b>円</b>（まん中の点が頂点）。',
+  naka:'中はつまっている。切り口は、回す前の直角三角形が軸をはさんで2つ並んだ形（二等辺三角形）。',
+  warn:'ななめの辺（5cm）が<b>母線</b>。側面積は「母線×半径×π」で求められる。' },
+jiku: { grp:'kihon', btn:'軸を変える', name:'平たい円錐', from:'直角三角形（円錐と同じ形）',
+  segs:[ seg(L([0,0],[4,0]),'底面','下の辺（4cm）','半径×半径×π','4×4×π',16),
+         seg(L([4,0],[0,3]),'側面','ななめの辺（5cm）','母線×半径×π','5×4×π',20),
+         AX(L([0,3],[0,0])) ],
+  dims:[ {a:[0,0],b:[4,0],t:'4cm',d:'b'}, {a:[4,0],b:[0,3],t:'5cm',d:'r'}, {a:[0,0],b:[0,3],t:'3cm',d:'l'} ],
+  rule:'表面積 ＝ 底面積 ＋ 側面積',
+  vol:{rule:'体積 ＝ 底面積 × 高さ × <span class="fr"><span>1</span><span>3</span></span>', lines:['4×4×π×3×'+fr(1,3)], ans:16, parts:[{pts:[[0,0],[4,0],[0,3]], s:1, nm:'円錐', v:16, dy:0}]},
+  toei:'立面図は<b>平たい二等辺三角形</b>、平面図は<b>円</b>。',
+  naka:'中はつまっている。切り口は平たい二等辺三角形。',
+  warn:'「円錐」ボタンと<b>同じ直角三角形</b>（3cm・4cm・5cm）。円錐は4cmの辺を軸にして 表面積24π・体積12π。こちらは3cmの辺を軸にして 表面積36π・体積16π。<b>どの辺を軸にするか</b>で立体が変わる。' },
+kyu: { grp:'kihon', btn:'球', name:'球', from:'半円',
+  segs:[ seg(arc(0,3,3,-90,90,120),'球の面','半円の弧','4×半径×半径×π','4×3×3×π',36), AX(L([0,6],[0,0])) ],
+  dims:[ {a:[0,3],b:[3,3],t:'3cm',d:'in'} ],
+  rule:'球の表面積 ＝ 4 × 半径 × 半径 × π',
+  vol:{rule:'球の体積 ＝ '+fr(4,3)+' × π × 半径 × 半径 × 半径', lines:[fr(4,3)+'×π×3×3×3'], ans:36, parts:[{pts:arc(0,3,3,-90,90,120), s:1, nm:'球', v:36, dy:0}]},
+  toei:'立面図も平面図も<b>円</b>。',
+  naka:'中はつまっている。切り口は円（回す前の半円が2つ）。',
+  warn:'半円の<b>直径</b>が軸になる。' },
+hankyu: { grp:'kihon', btn:'半球', name:'半球', from:'四分円（円の4分の1）',
+  segs:[ seg(L([0,0],[3,0]),'平らな面（円）','下の半径（3cm）','半径×半径×π','3×3×π',9),
+         seg(arc(0,0,3,0,90,60),'丸い面','弧','球の表面積 × '+fr(1,2),'4×3×3×π×'+fr(1,2),18),
+         AX(L([0,3],[0,0])) ],
+  dims:[ {a:[0,0],b:[3,0],t:'3cm',d:'b'} ],
+  rule:'表面積 ＝ 丸い面（球の半分）＋ 平らな面（円）',
+  vol:{rule:'体積 ＝ 球の体積 × '+fr(1,2), lines:[fr(4,3)+'×π×3×3×3×'+fr(1,2)], ans:18, parts:[{pts:[[0,0],...arc(0,0,3,0,90,60)], s:1, nm:'半球', v:18, dy:0}]},
+  toei:'立面図は<b>半円</b>、平面図は<b>円</b>。',
+  naka:'中はつまっている。切り口は半円。',
+  warn:'<b>平らな円の面</b>（9π）を足し忘れやすい。丸い面だけなら18π。' },
+suidai: { grp:'kumi', btn:'円錐台', name:'円錐台', from:'直角台形',
+  segs:[ seg(L([0,0],[6,0]),'下の底面','下の辺（6cm）','半径×半径×π','6×6×π',36),
+         seg(L([6,0],[3,4]),'側面','ななめの辺（5cm）','大きい円錐の側面 − 小さい円錐の側面','10×6×π − 5×3×π',45),
+         seg(L([3,4],[0,4]),'上の底面','上の辺（3cm）','半径×半径×π','3×3×π',9),
+         AX(L([0,4],[0,0])) ],
+  dims:[ {a:[0,0],b:[6,0],t:'6cm',d:'b'}, {a:[0,4],b:[3,4],t:'3cm',d:'t'}, {a:[6,0],b:[3,4],t:'5cm',d:'r'}, {a:[0,0],b:[0,4],t:'4cm',d:'l'} ],
+  rule:'表面積 ＝ 下の底面 ＋ 上の底面 ＋ 側面積',
+  sideNote:'側面は、<b>大きい円錐</b>（半径6cm・母線10cm）の側面から、<b>小さい円錐</b>（半径3cm・母線5cm）の側面を取った形。小さい円錐を上にのせると、高さ・母線が2倍の大きい円錐になる。',
+  vol:{rule:'体積 ＝ 大きい円錐 − 小さい円錐', lines:['6×6×π×8×'+fr(1,3)+' − 3×3×π×4×'+fr(1,3),'＝ 96π − 12π'], ans:84,
+    parts:[{pts:[[0,0],[6,0],[0,8]], s:1, nm:'大きい円錐', v:96, dy:0}, {pts:[[0,4],[3,4],[0,8]], s:-1, nm:'小さい円錐', v:12, dy:4.5}]},
+  toei:'立面図は<b>台形</b>、平面図は<b>大きさのちがう円が2つ</b>（同じ中心）。',
+  naka:'中はつまっている。切り口は台形。',
+  warn:'円錐を、底面に平行な面で切ると、上が<b>小さい円錐</b>、下が<b>円錐台</b>になる。' },
+soroban: { grp:'kumi', btn:'そろばん玉', name:'そろばん玉の形', from:'三角形（直角三角形2つ）',
+  segs:[ seg(L([0,0],[3,4]),'下の側面','下のななめの辺（5cm）','母線×半径×π','5×3×π',15),
+         seg(L([3,4],[0,8]),'上の側面','上のななめの辺（5cm）','母線×半径×π','5×3×π',15),
+         AX(L([0,8],[0,0])) ],
+  dims:[ {a:[0,4],b:[3,4],t:'3cm',d:'in'}, {a:[3,4],b:[0,8],t:'5cm',d:'r'}, {a:[0,4],b:[0,8],t:'4cm',d:'l'} ],
+  rule:'表面積 ＝ 上の円錐の側面 ＋ 下の円錐の側面',
+  vol:{rule:'体積 ＝ 円錐 ＋ 円錐', lines:['3×3×π×4×'+fr(1,3)+' ＋ 3×3×π×4×'+fr(1,3),'＝ 12π ＋ 12π'], ans:24,
+    parts:[{pts:[[0,4],[3,4],[0,8]], s:1, nm:'上の円錐', v:12, dy:1.2}, {pts:[[0,0],[3,4],[0,4]], s:1, nm:'下の円錐', v:12, dy:-1.2}]},
+  toei:'立面図は<b>ひし形</b>、平面図は<b>円</b>。',
+  naka:'中はつまっている。切り口はひし形。まん中の円は外から見えない。',
+  warn:'まん中の円（半径3cm）は、2つの円錐が<b>くっついた面</b>。外に出ていないので、表面積に<b>入れない</b>。' },
+dantsuki: { grp:'kumi', btn:'段つき', name:'段のついた円柱', from:'段のある形（長方形2つ）',
+  segs:[ seg(L([0,0],[4,0]),'下の底面','下の辺（4cm）','半径×半径×π','4×4×π',16),
+         seg(L([4,0],[4,2]),'下の側面','右下の辺（2cm）','直径×π×高さ','8×π×2',16),
+         seg(L([4,2],[3,2]),'段の輪','段の辺（1cm）','大きい円 − 小さい円','4×4×π − 3×3×π',7),
+         seg(L([3,2],[3,6]),'上の側面','右上の辺（4cm）','直径×π×高さ','6×π×4',24),
+         seg(L([3,6],[0,6]),'上の底面','上の辺（3cm）','半径×半径×π','3×3×π',9),
+         AX(L([0,6],[0,0])) ],
+  dims:[ {a:[0,0],b:[4,0],t:'4cm',d:'b'}, {a:[0,6],b:[3,6],t:'3cm',d:'t'}, {a:[4,0],b:[4,2],t:'2cm',d:'r'}, {a:[3,2],b:[3,6],t:'4cm',d:'r'} ],
+  rule:'表面積 ＝ 底面2つ ＋ 段の輪 ＋ 側面2つ',
+  vol:{rule:'体積 ＝ 下の円柱 ＋ 上の円柱', lines:['4×4×π×2 ＋ 3×3×π×4','＝ 32π ＋ 36π'], ans:68,
+    parts:[{pts:[[0,2],[3,2],[3,6],[0,6]], s:1, nm:'上の円柱', v:36, dy:1.2}, {pts:[[0,0],[4,0],[4,2],[0,2]], s:1, nm:'下の円柱', v:32, dy:0}]},
+  toei:'立面図は<b>長方形を2つ重ねた形</b>、平面図は<b>大きさのちがう円が2つ</b>。',
+  naka:'中はつまっている。切り口は、段のある形が2つ並んだ形。',
+  warn:'上の底面（9π）＋段の輪（7π）＝16π＝<b>下の底面</b>。上から見える面を全部あわせると、下の底面と同じ広さになる。' },
+enpitsu: { grp:'kumi', btn:'えんぴつ', name:'えんぴつの形', from:'長方形＋直角三角形',
+  segs:[ seg(L([0,0],[3,0]),'底面','下の辺（3cm）','半径×半径×π','3×3×π',9),
+         seg(L([3,0],[3,4]),'円柱の側面','右の辺（4cm）','直径×π×高さ','6×π×4',24),
+         seg(L([3,4],[0,8]),'円錐の側面','ななめの辺（5cm）','母線×半径×π','5×3×π',15),
+         AX(L([0,8],[0,0])) ],
+  dims:[ {a:[0,0],b:[3,0],t:'3cm',d:'b'}, {a:[3,0],b:[3,4],t:'4cm',d:'r'}, {a:[3,4],b:[0,8],t:'5cm',d:'r'}, {a:[0,4],b:[0,8],t:'4cm',d:'l'} ],
+  rule:'表面積 ＝ 底面 ＋ 円柱の側面 ＋ 円錐の側面',
+  vol:{rule:'体積 ＝ 円柱 ＋ 円錐', lines:['3×3×π×4 ＋ 3×3×π×4×'+fr(1,3),'＝ 36π ＋ 12π'], ans:48,
+    parts:[{pts:[[0,4],[3,4],[0,8]], s:1, nm:'円錐', v:12, dy:1.2}, {pts:[[0,0],[3,0],[3,4],[0,4]], s:1, nm:'円柱', v:36, dy:0}]},
+  toei:'立面図は<b>長方形の上に三角形</b>、平面図は<b>円</b>（まん中の点がとがった先）。',
+  naka:'中はつまっている。切り口は、えんぴつの形。',
+  warn:'円柱と円錐の<b>つなぎ目の円</b>は、中にかくれた面。表面積に<b>入れない</b>。' },
+capsule: { grp:'kumi', btn:'カプセル', name:'カプセルの形', from:'長方形＋四分円2つ',
+  segs:[ seg(arc(0,3,3,-90,0,60),'下の丸い面','下の弧','球の表面積 × '+fr(1,2),'4×3×3×π×'+fr(1,2),18),
+         seg(L([3,3],[3,7]),'側面','右の辺（4cm）','直径×π×高さ','6×π×4',24),
+         seg(arc(0,7,3,0,90,60),'上の丸い面','上の弧','球の表面積 × '+fr(1,2),'4×3×3×π×'+fr(1,2),18),
+         AX(L([0,10],[0,0])) ],
+  dims:[ {a:[0,7],b:[3,7],t:'3cm',d:'in'}, {a:[3,3],b:[3,7],t:'4cm',d:'r'} ],
+  rule:'表面積 ＝ 丸い面2つ（＝球1つ）＋ 円柱の側面',
+  vol:{rule:'体積 ＝ 半球2つ（＝球1つ）＋ 円柱', lines:[fr(4,3)+'×π×3×3×3 ＋ 3×3×π×4','＝ 36π ＋ 36π'], ans:72,
+    parts:[{pts:[[0,7],...arc(0,7,3,0,90,60)], s:1, nm:'上の半球', v:18, dy:1.2}, {pts:[[0,3],[3,3],[3,7],[0,7]], s:1, nm:'円柱', v:36, dy:0}, {pts:[[0,0],...arc(0,3,3,-90,0,60),[0,3]], s:1, nm:'下の半球', v:18, dy:-1.2}]},
+  toei:'立面図は<b>長方形の上下に半円</b>、平面図は<b>円</b>。',
+  naka:'中はつまっている。切り口はカプセルの形。',
+  warn:'上と下の丸い面をあわせると<b>球1つ分</b>（36π）。つなぎ目の円は表面に入らない。' },
+tsutsu: { grp:'ana', btn:'筒', name:'筒（トイレットペーパーの形）', from:'軸から離れた長方形',
+  segs:[ seg(L([1,0],[3,0]),'下の輪','下の辺（2cm）','大きい円 − 小さい円','3×3×π − 1×1×π',8),
+         seg(L([3,0],[3,4]),'外側の側面','右の辺（4cm）','直径×π×高さ','6×π×4',24),
+         seg(L([3,4],[1,4]),'上の輪','上の辺（2cm）','大きい円 − 小さい円','3×3×π − 1×1×π',8),
+         seg(L([1,4],[1,0]),'内側の側面','左の辺（4cm）','直径×π×高さ','2×π×4',8) ],
+  dims:[ {a:[0,4],b:[1,4],t:'1cm',d:'t'}, {a:[1,0],b:[3,0],t:'2cm',d:'b'}, {a:[3,0],b:[3,4],t:'4cm',d:'r'} ],
+  rule:'表面積 ＝ 輪2つ ＋ 外側の側面 ＋ 内側の側面',
+  vol:{rule:'体積 ＝ 大きい円柱 − 穴の円柱', lines:['3×3×π×4 − 1×1×π×4','＝ 36π − 4π'], ans:32,
+    parts:[{pts:[[0,0],[3,0],[3,4],[0,4]], s:1, nm:'大きい円柱', v:36, dy:0}, {pts:[[0,0],[1,0],[1,4],[0,4]], s:-1, nm:'穴の円柱', v:4, dy:5}]},
+  toei:'立面図は<b>長方形</b>。中の穴は正面から見えないので<b>点線</b>。平面図は<b>円が2つ</b>（ドーナツの形）。',
+  naka:'4分の1を切り取ると、<b>内側の側面</b>が見える。外からは見えないが、表面積に入る。',
+  warn:'外側の半径は 1＋2＝<b>3cm</b>、穴の半径は<b>1cm</b>。<br>まちがえやすい点：①<b>内側の側面</b>を足し忘れる ②上と下の面を、穴を引かずに「円」で計算する。' },
+hosotsutsu: { grp:'ana', btn:'細い筒', name:'細い筒', from:'軸から離れた細い長方形',
+  segs:[ seg(L([1,0],[2,0]),'下の輪','下の辺（1cm）','大きい円 − 小さい円','2×2×π − 1×1×π',3),
+         seg(L([2,0],[2,7]),'外側の側面','右の辺（7cm）','直径×π×高さ','4×π×7',28),
+         seg(L([2,7],[1,7]),'上の輪','上の辺（1cm）','大きい円 − 小さい円','2×2×π − 1×1×π',3),
+         seg(L([1,7],[1,0]),'内側の側面','左の辺（7cm）','直径×π×高さ','2×π×7',14) ],
+  dims:[ {a:[0,0],b:[1,0],t:'1cm',d:'b'}, {a:[1,7],b:[2,7],t:'1cm',d:'t'}, {a:[2,0],b:[2,7],t:'7cm',d:'r'} ],
+  rule:'表面積 ＝ 輪2つ ＋ 外側の側面 ＋ 内側の側面',
+  vol:{rule:'体積 ＝ 大きい円柱 − 穴の円柱', lines:['2×2×π×7 − 1×1×π×7','＝ 28π − 7π'], ans:21,
+    parts:[{pts:[[0,0],[2,0],[2,7],[0,7]], s:1, nm:'大きい円柱', v:28, dy:0}, {pts:[[0,0],[1,0],[1,7],[0,7]], s:-1, nm:'穴の円柱', v:7, dy:8}]},
+  toei:'立面図は<b>細長い長方形</b>。穴は<b>点線</b>。平面図は<b>円が2つ</b>。',
+  naka:'4分の1を切り取ると、内側の側面が見える。',
+  warn:'外側の半径は 1＋1＝<b>2cm</b>。軸から離れたきょり（1cm）が<b>穴の半径</b>になる。' },
+anadai: { grp:'ana', btn:'穴あき円錐台', name:'穴のあいた円錐台', from:'軸から離れた直角三角形',
+  segs:[ seg(L([3,0],[6,0]),'下の輪','下の辺（3cm）','大きい円 − 小さい円','6×6×π − 3×3×π',27),
+         seg(L([6,0],[3,4]),'外側の面','ななめの辺（5cm）','大きい円錐の側面 − 小さい円錐の側面','10×6×π − 5×3×π',45),
+         seg(L([3,4],[3,0]),'内側の側面','左の辺（4cm）','直径×π×高さ','6×π×4',24) ],
+  dims:[ {a:[0,4],b:[3,4],t:'3cm',d:'t'}, {a:[3,0],b:[6,0],t:'3cm',d:'b'}, {a:[6,0],b:[3,4],t:'5cm',d:'r'}, {a:[3,0],b:[3,4],t:'4cm',d:'l'} ],
+  rule:'表面積 ＝ 下の輪 ＋ 外側の面 ＋ 内側の側面',
+  sideNote:'外側の面は「円錐台」ボタンの側面と同じ（大きい円錐の側面から、小さい円錐の側面を取った形）。',
+  vol:{rule:'体積 ＝ 円錐台 − 穴の円柱', lines:['（6×6×π×8×'+fr(1,3)+' − 3×3×π×4×'+fr(1,3)+'） − 3×3×π×4','＝ 84π − 36π'], ans:48,
+    parts:[{pts:[[0,0],[6,0],[3,4],[0,4]], s:1, nm:'円錐台', v:84, dy:0}, {pts:[[0,0],[3,0],[3,4],[0,4]], s:-1, nm:'穴の円柱', v:36, dy:5}]},
+  toei:'立面図は<b>台形</b>。中の穴は<b>点線</b>。平面図は<b>円が2つ</b>（ドーナツの形）。',
+  naka:'4分の1を切り取ると、<b>内側の側面</b>が見える。上は穴のふちが、とがった輪になっている。',
+  warn:'「円錐台」から、まん中を<b>半径3cmの円柱</b>でくりぬいた形。上の面はない（穴のふちと外側の面がちょうど重なる）。<br>まちがえやすい点：①<b>内側の側面</b>を足し忘れる ②下の面を、穴を引かずに「円」で計算する。' },
+kubomi: { grp:'ana', btn:'くぼみ', name:'円錐のくぼみがある円柱', from:'直角三角形（円錐と同じ形）',
+  segs:[ seg(L([0,0],[3,0]),'底面','下の辺（3cm）','半径×半径×π','3×3×π',9),
+         seg(L([3,0],[3,4]),'側面','右の辺（4cm）','直径×π×高さ','6×π×4',24),
+         seg(L([3,4],[0,0]),'くぼみの面','ななめの辺（5cm）','母線×半径×π','5×3×π',15) ],
+  dims:[ {a:[0,0],b:[3,0],t:'3cm',d:'b'}, {a:[3,0],b:[3,4],t:'4cm',d:'r'}, {a:[3,4],b:[0,0],t:'5cm',d:'l'} ],
+  rule:'表面積 ＝ 底面 ＋ 側面 ＋ くぼみの面',
+  vol:{rule:'体積 ＝ 円柱 − 円錐', lines:['3×3×π×4 − 3×3×π×4×'+fr(1,3),'＝ 36π − 12π'], ans:24,
+    parts:[{pts:[[0,0],[3,0],[3,4],[0,4]], s:1, nm:'円柱', v:36, dy:0}, {pts:[[0,0],[3,4],[0,4]], s:-1, nm:'円錐', v:12, dy:5}]},
+  toei:'立面図は<b>長方形</b>。中のくぼみは<b>点線</b>（V の字）。平面図は<b>円</b>（まん中の点がくぼみの底）。',
+  naka:'4分の1を切り取ると、<b>円錐の形のくぼみ</b>が見える。上はふたがなく、あいている。',
+  warn:'「円錐」と<b>同じ直角三角形</b>でも、直角の向きを反対にして回すと、くぼみになる。<br>上の面は円ではない（あいている）。<b>くぼみの面</b>（円錐の側面と同じ15π）を足す。' },
+};
+const GROUPS = [['kihon','基本'],['kumi','組み合わせ'],['ana','穴あき'],['quiz','逆から']];
+
+// ===== 逆から考える問題（見取図 → 回す前の図形と軸を選ぶ） =====
+const R_ = (w,h,x0=0,y0=0) => [[x0,y0],[x0+w,y0],[x0+w,y0+h],[x0,y0+h]];
+const QUIZ = [
+  {key:'tsutsu', ch:[
+    {pts:R_(2,4,1), ok:true, why:'軸から1cm離れた長方形を回すと、まん中に穴ができる。'},
+    {pts:R_(3,4), why:'軸にくっついた長方形だと、穴のない<b>円柱</b>になる。'},
+    {polys:[R_(2,4,-3), R_(2,4,1)], why:'これは<b>立面図</b>（正面から見た図）。回す前の図形は、軸の<b>片側だけ</b>。'},
+    {pts:[[0,0],[3,0],[3,2],[1,2],[1,4],[0,4]], why:'穴はなく、上が細い<b>段のついた円柱</b>になる。'} ]},
+  {key:'suidai', ch:[
+    {pts:[[-6,0],[6,0],[3,4],[-3,4]], why:'これは<b>立面図</b>（台形）。回す前の図形は、軸の片側だけ。'},
+    {pts:[[0,0],[6,0],[3,4],[0,4]], ok:true, why:'直角台形を、直角のある辺を軸にして回すと<b>円錐台</b>になる。'},
+    {pts:[[0,0],[6,0],[0,8]], why:'直角三角形を回すと、とがった<b>円錐</b>になる。'},
+    {pts:R_(6,4), why:'長方形を回すと<b>円柱</b>になる。'} ]},
+  {key:'soroban', ch:[
+    {pts:[[0,0],[3,0],[0,4]], why:'円錐が<b>1つ</b>だけになる。'},
+    {pts:[[-3,4],[0,0],[3,4],[0,8]], why:'これは<b>立面図</b>（ひし形）。回す前の図形は、軸の片側だけ。'},
+    {pts:[[0,0],[3,4],[0,8]], ok:true, why:'軸の上に2つの頂点がある三角形を回すと、円錐2つがくっついた形になる。'},
+    {pts:[[0,0],[3,0],[3,4],[0,8]], why:'下が円柱、上が円錐の<b>えんぴつの形</b>になる。'} ]},
+  {key:'kubomi', ch:[
+    {pts:[[0,0],[3,0],[0,4]], why:'直角が軸の側にあると、とがった<b>円錐</b>になる。'},
+    {pts:R_(3,4), why:'長方形を回すと、くぼみのない<b>円柱</b>になる。'},
+    {pts:[[0,4],[3,4],[3,0]], why:'直角が上にあると、くぼみが<b>下向き</b>（底にくぼみ）になる。'},
+    {pts:[[0,0],[3,0],[3,4]], ok:true, why:'直角が軸の反対側（下の右）にあると、上がひらいた<b>円錐のくぼみ</b>になる。'} ]},
+  {key:'hankyu', ch:[
+    {pts:[[0,0],...arc(0,0,3,0,90,20)], ok:true, why:'円の4分の1（四分円）を回すと<b>半球</b>になる。'},
+    {pts:arc(0,3,3,-90,90,24), why:'半円を、直径を軸にして回すと<b>球</b>になる。'},
+    {pts:[[-3,0],...arc(0,0,3,0,180,30)], why:'これは<b>立面図</b>（半円）。回す前の図形は、軸の片側だけ。'},
+    {pts:R_(3,3), why:'正方形を回すと<b>円柱</b>になる。'} ]},
+  {key:'enpitsu', ch:[
+    {pts:[[0,0],[3,0],[3,8],[0,4]], why:'上が<b>円錐の形にくぼんだ</b>円柱になる。'},
+    {pts:[[0,0],[3,0],[3,4],[0,8]], ok:true, why:'長方形の上に直角三角形をのせた形を回すと、<b>えんぴつの形</b>になる。'},
+    {pts:[[0,4],[3,4],[0,8]], why:'円錐の部分だけになる。下の円柱がない。'},
+    {pts:[[-3,0],[3,0],[3,4],[0,8],[-3,4]], why:'これは<b>立面図</b>。回す前の図形は、軸の片側だけ。'} ]},
+];
+
+// =====================================================================
+//  描画の準備
+// =====================================================================
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setClearColor(0xfbfdff);
+stage.insertBefore(renderer.domElement, proj);
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-1,1,1,-1,0.1,400);
+scene.add(camera);
+scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+const dl = new THREE.DirectionalLight(0xffffff, 0.4); dl.position.set(0.3,0.6,1); camera.add(dl);
+const cam = {az: 32*PI/180, el: 22*PI/180, fh: 12, tx:0, ty:3, tz:0};
+let camAnim = null;
+
+function patternCanvas(kind){
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  if(kind === 'base'){ g.fillStyle='#a9d8f2'; g.fillRect(0,0,64,64); g.strokeStyle='#3f86bd'; g.lineWidth=4;
+    for(let i=-64;i<128;i+=16){ g.beginPath(); g.moveTo(i,64); g.lineTo(i+64,0); g.stroke(); } }
+  else if(kind === 'side'){ g.fillStyle='#f7c08a'; g.fillRect(0,0,64,64); g.fillStyle='#c06a20';
+    for(let y=8;y<64;y+=16) for(let x=8;x<64;x+=16){ g.beginPath(); g.arc(x,y,2.6,0,TAU); g.fill(); } }
+  else { g.fillStyle='#e6e6e6'; g.fillRect(0,0,64,64); g.strokeStyle='#777'; g.lineWidth=2.4;
+    for(let i=-64;i<128;i+=16){ g.beginPath(); g.moveTo(i,64); g.lineTo(i+64,0); g.stroke(); g.beginPath(); g.moveTo(i,0); g.lineTo(i+64,64); g.stroke(); } }
+  return c;
+}
+const PAT = {base:patternCanvas('base'), side:patternCanvas('side'), cut:patternCanvas('cut')};
+function makeTex(kind){
+  const t = new THREE.CanvasTexture(PAT[kind]); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
+}
+function faceMat(kind, op){
+  return new THREE.MeshLambertMaterial({map:makeTex(kind), side:THREE.DoubleSide, transparent:true, opacity:op, depthWrite:false, depthTest:false});
+}
+// 見えない線を点線にするための「かくし面」（色は塗らず、奥行きだけ書く）
+const occMat = new THREE.MeshBasicMaterial({colorWrite:false, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:1.5, polygonOffsetUnits:3});
+
+// =====================================================================
+//  回転体のしくみ
+//  点 (r, y) を角 θ だけ回した位置：(r cosθ, y, −r sinθ)
+// =====================================================================
+const world = new THREE.Group(); scene.add(world);
+function segPts(s){ return s.p; }
+function isAxis(s){ return s.axis || s.p.every(q=>Math.abs(q[0])<1e-6); }
+function isFlat(s){ return s.p.every(q=>Math.abs(q[1]-s.p[0][1])<1e-6); }
+function loopPts(segs){ const a=[]; segs.forEach(s=>{ s.p.forEach((q,i)=>{ if(i<s.p.length-1 || false) a.push(q); }); }); return a; }
+function bboxOf(segs){ let r=0,y0=1e9,y1=-1e9; segs.forEach(s=>s.p.forEach(q=>{ r=Math.max(r,q[0]); y0=Math.min(y0,q[1]); y1=Math.max(y1,q[1]); })); return {r,y0,y1}; }
+function segLen(p){ let d=0; for(let i=0;i<p.length-1;i++) d+=Math.hypot(p[i+1][0]-p[i][0], p[i+1][1]-p[i][1]); return d; }
+// 曲がり角（ここに円の線を引く）
+function cornersOf(segs, closed=true){
+  const out=[]; const n=segs.length;
+  for(let i=0;i<n;i++){
+    const a=segs[i], b=segs[(i+1)%n]; if(!closed && i===n-1) break;
+    const q=a.p[a.p.length-1]; if(q[0]<1e-6) continue;
+    const pa=a.p[a.p.length-2], pb=b.p[1];
+    const t1=Math.atan2(q[1]-pa[1], q[0]-pa[0]), t2=Math.atan2(pb[1]-q[1], pb[0]-q[0]);
+    let d=Math.abs(Math.atan2(Math.sin(t2-t1), Math.cos(t2-t1)));
+    if(d>8*PI/180) out.push(q);
+  }
+  return out;
+}
+
+// 立体（body）：segs（面の列）、off（ずらし）、t0〜t1（回した角）、kind（模様）、faces（切り口を見せる角）
+function makeBody(o){
+  const b = Object.assign({off:[0,0], t0:0, t1:TAU, kind:null, faces:[], op:0.32, closed:true, lines:true}, o);
+  b.g = new THREE.Group(); world.add(b.g);
+  b.bands = b.segs.filter(s=>!isAxis(s)).map(s=>{
+    const kind = b.kind || (isFlat(s) ? 'base' : 'side');
+    const m = new THREE.Mesh(new THREE.BufferGeometry(), faceMat(kind, b.op)); m.renderOrder = 2;
+    const oc = new THREE.Mesh(m.geometry, occMat); oc.renderOrder = 0;
+    b.g.add(m); b.g.add(oc);
+    return {s, m, oc, len:segLen(s.p), rAvg:s.p.reduce((u,q)=>u+q[0],0)/s.p.length};
+  });
+  b.faceMeshes = [];
+  b.last = null;
+  return b;
+}
+function disposeBody(b){ b.bands.forEach(x=>{ x.m.geometry.dispose(); x.m.material.map.dispose(); x.m.material.dispose(); }); b.faceMeshes.forEach(f=>{ f.geometry.dispose(); }); world.remove(b.g); }
+function shapeGeo(segs){
+  const sh = new THREE.Shape(); const pts = loopPts(segs);
+  pts.forEach((q,i)=> i ? sh.lineTo(q[0],q[1]) : sh.moveTo(q[0],q[1]));
+  return new THREE.ShapeGeometry(sh);
+}
+const cutMatShared = () => faceMat('cut', 0.6);
+function updateBody(b){
+  b.g.position.set(b.off[0], b.off[1], 0);
+  const key = b.t0.toFixed(4)+'_'+b.t1.toFixed(4)+'_'+b.faces.join(',');
+  if(key === b.last) return; b.last = key;
+  const len = Math.max(1e-4, b.t1-b.t0);
+  const nSeg = Math.max(2, Math.ceil(72*len/TAU));
+  b.bands.forEach(x=>{
+    const g = new THREE.LatheGeometry(x.s.p.map(q=>new THREE.Vector2(Math.max(q[0],1e-5), q[1])), nSeg, b.t0+PI/2, len);
+    x.m.geometry.dispose(); x.m.geometry = g; x.oc.geometry = g;
+    x.m.material.map.repeat.set(Math.max(1, x.rAvg*len/1.1), Math.max(1, x.len/1.1));
+    x.m.visible = x.oc.visible = len > 1e-3;
+  });
+  b.faceMeshes.forEach(f=>{ b.g.remove(f); f.geometry.dispose(); }); b.faceMeshes = [];
+  b.faces.forEach(th=>{
+    const geo = shapeGeo(b.segs);
+    const m = new THREE.Mesh(geo, b.cutMat || (b.cutMat = cutMatShared())); m.rotation.y = th; m.renderOrder = 3;
+    const oc = new THREE.Mesh(geo, occMat); oc.rotation.y = th; oc.renderOrder = 0;
+    b.g.add(m); b.g.add(oc); b.faceMeshes.push(m, oc);
+  });
+}
+
+// ===== 線（見える線は実線、見えない線は点線。奥行きで自動に分ける） =====
+const MAXV = 24000;
+const lineGeo = new THREE.BufferGeometry();
+lineGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXV*3),3));
+lineGeo.setAttribute('lineDistance', new THREE.BufferAttribute(new Float32Array(MAXV),1));
+const solidLine = new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({color:NAVY, transparent:true, depthFunc:THREE.LessEqualDepth}));
+const dashLine  = new THREE.LineSegments(lineGeo, new THREE.LineDashedMaterial({color:NAVY, dashSize:0.2, gapSize:0.15, transparent:true, opacity:0.85, depthFunc:THREE.GreaterDepth}));
+solidLine.renderOrder = dashLine.renderOrder = 10; solidLine.frustumCulled = dashLine.frustumCulled = false;
+scene.add(solidLine); scene.add(dashLine);
+let nv = 0;
+const LP = lineGeo.attributes.position.array, LD = lineGeo.attributes.lineDistance.array;
+function addPolyline(pts){   // pts: [[x,y,z]...]
+  let d = 0;
+  for(let i=0;i<pts.length-1;i++){
+    if(nv+2 > MAXV) return;
+    const a=pts[i], b=pts[i+1], len=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);
+    LP.set(a, nv*3); LP.set(b, nv*3+3); LD[nv]=d; LD[nv+1]=d+len; nv+=2; d+=len;
+  }
+}
+const P3 = (r,y,th,off) => [r*Math.cos(th)+off[0], y+off[1], -r*Math.sin(th)];
+function inRange(th, t0, t1){ let d = ((th - t0) % TAU + TAU) % TAU; return d <= (t1-t0)+1e-6; }
+function viewVec(){ return [Math.cos(cam.el)*Math.sin(cam.az), Math.sin(cam.el), Math.cos(cam.el)*Math.cos(cam.az)]; }
+function bodyLines(b){
+  if(!b.lines) return;
+  const off=b.off, t0=b.t0, t1=b.t1, len=t1-t0;
+  if(len < 1e-3 && !b.faces.length) return;
+  // 1) 曲がり角の円
+  const cs = b.closed ? cornersOf(b.segs) : [b.segs[0].p[0], b.segs[b.segs.length-1].p[b.segs[b.segs.length-1].p.length-1]].filter(q=>q[0]>1e-6);
+  if(len > 1e-3) cs.forEach(q=>{ const n=Math.max(2,Math.ceil(96*len/TAU)), pts=[]; for(let i=0;i<=n;i++) pts.push(P3(q[0],q[1],t0+len*i/n,off)); addPolyline(pts); });
+  // 2) 曲面のりんかく線（見る向きで変わる）
+  if(len > 1e-3){
+    const v = viewVec(), h = Math.hypot(v[0], v[2]), al = Math.atan2(v[2], v[0]);
+    b.segs.forEach(s=>{
+      if(isAxis(s) || isFlat(s)) return;
+      const sm=[]; const P=s.p;
+      for(let i=0;i<P.length-1;i++){ const k = P.length===2 ? 24 : 1; for(let j=0;j<k;j++){ const t=j/k; sm.push([P[i][0]+(P[i+1][0]-P[i][0])*t, P[i][1]+(P[i+1][1]-P[i][1])*t, i]); } }
+      sm.push([P[P.length-1][0], P[P.length-1][1], P.length-2]);
+      const got = {};
+      [1,-1].forEach(sg=>{
+        let cur=[]; const arr = got[sg] = [];
+        sm.forEach((q,idx)=>{
+          const i=q[2], dr=P[i+1][0]-P[i][0], dy=P[i+1][1]-P[i][1], nn=Math.hypot(dr,dy);
+          const a=dy/nn, bb=-dr/nn; let ok=false, th=0;
+          if(Math.abs(a*h)>1e-6){ const c=-bb*v[1]/(a*h); if(Math.abs(c)<=1){ th = sg*Math.acos(c) - al; ok = inRange(th, t0, t1); } }
+          arr[idx] = ok ? P3(q[0],q[1],th,off) : null;
+          if(ok) cur.push(arr[idx]); else { if(cur.length>1) addPolyline(cur); cur=[]; }
+        });
+        if(cur.length>1) addPolyline(cur);
+      });
+      // 2本のりんかく線が折り返すところをつなぐ
+      for(let k=1;k<sm.length-1;k++){ const A=got[1][k], B=got[-1][k];
+        if(A && B && ((!got[1][k-1] && !got[-1][k-1]) || (!got[1][k+1] && !got[-1][k+1]))) addPolyline([A,B]); }
+    });
+  }
+  // 3) 回しかけ・切り取りのときは、はしの図形のふち
+  if(len < TAU-1e-3) [t0, t1].forEach(th=>b.segs.forEach(s=>{ if(isAxis(s)) return; addPolyline(s.p.map(q=>P3(q[0],q[1],th,off))); }));
+}
+let bodies = [];
+function setBodies(list){ bodies.forEach(disposeBody); bodies = list; }
+function rebuildLines(){
+  nv = 0; bodies.forEach(bodyLines);
+  lineGeo.setDrawRange(0, nv);
+  lineGeo.attributes.position.needsUpdate = true; lineGeo.attributes.lineDistance.needsUpdate = true;
+}
+
+// ===== 回転の軸（赤の一点鎖線）と寸法線 =====
+const axisMat = new THREE.LineBasicMaterial({color:0xb0302a, depthTest:false, transparent:true});
+const axisLine = new THREE.LineSegments(new THREE.BufferGeometry(), axisMat); axisLine.renderOrder = 12; scene.add(axisLine);
+function setAxis(y0, y1, x=0){
+  const pts=[]; let y=y0; const pat=[0.55,0.14,0.1,0.14]; let k=0;
+  while(y<y1){ const y2=Math.min(y+pat[k%4],y1); if(k%2===0) pts.push(new THREE.Vector3(x,y,0), new THREE.Vector3(x,y2,0)); y=y2; k++; }
+  axisLine.geometry.dispose(); axisLine.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+}
+const dimGroup = new THREE.Group(); scene.add(dimGroup);
+const dimMat = new THREE.LineBasicMaterial({color:0x4a5a6c, depthTest:false, transparent:true});
+
+// ===== 文字ラベル（画面上の大きさを一定、白い下地つき） =====
+const labels = [];
+function drawLabel(sp, text){
+  const lines = String(text).split('\n'), fs = 28, o = sp.userData.opt;
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  g.font = `700 ${fs}px ${FONT}`;
+  const w = 2*Math.ceil((Math.max(...lines.map(l=>g.measureText(l).width)) + 20)/2), h = 2*Math.ceil((fs*1.3*lines.length + 10)/2);
+  c.width = w; c.height = h; g.font = `700 ${fs}px ${FONT}`;
+  g.fillStyle = 'rgba(255,255,255,0.93)';
+  const r=10; g.beginPath(); g.moveTo(r,0); g.arcTo(w,0,w,h,r); g.arcTo(w,h,0,h,r); g.arcTo(0,h,0,0,r); g.arcTo(0,0,w,0,r); g.fill();
+  if(o.border){ g.strokeStyle = o.border; g.lineWidth=3; if(o.dash) g.setLineDash([8,6]); g.stroke(); }
+  g.fillStyle = o.color || '#1b3a6b'; g.textBaseline='middle'; g.textAlign='center';
+  lines.forEach((l,i)=> g.fillText(l, w/2, 5 + fs*1.3*(i+0.5)));
+  const tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearFilter;
+  if(sp.material.map) sp.material.map.dispose(); sp.material.map = tex; sp.material.needsUpdate = true;
+  sp.userData.lineCount = lines.length; sp.userData.aspect = w/h;
+}
+function makeLabel(text, px, opt, pos){
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false, transparent:true}));
+  sp.renderOrder = 20; sp.userData = {px, opt:opt||{}, pos}; drawLabel(sp, text);
+  scene.add(sp); labels.push(sp); return sp;
+}
+function clearLabels(){ while(labels.length){ const sp=labels.pop(); scene.remove(sp); sp.material.map.dispose(); sp.material.dispose(); } }
+function placeLabels(){
+  const hpx = stage.clientHeight || 400;
+  labels.forEach(sp=>{
+    const hh = sp.userData.px*(sp.userData.lineCount*1.3+0.4) * cam.fh / hpx, ww = hh*sp.userData.aspect;
+    sp.scale.set(ww, hh, 1);
+    const p = sp.userData.pos(ww, hh); sp.position.set(p[0], p[1], p[2]||0);
+  });
+}
+// 寸法：a〜b の線を d の向き（b下 t上 r右 l左 in中）に少し離してかく。θ=0 の面（正面の右側）に置く。
+function setDims(dims, off=[0,0]){
+  while(dimGroup.children.length){ const c=dimGroup.children.pop(); c.geometry.dispose(); }
+  if(!dims) return;
+  dims.forEach(dm=>{
+    const [ax,ay]=dm.a, [bx,by]=dm.b; const dx=bx-ax, dy=by-ay, n=Math.hypot(dx,dy);
+    let ox=0, oy=0, gap=0.55;
+    if(dm.d==='b') oy=-gap; else if(dm.d==='t') oy=gap; else if(dm.d==='l') ox=-gap; else if(dm.d==='r'){ ox=dy/n*gap; oy=-dx/n*gap; if(ox<0){ox=-ox;oy=-oy;} } else gap=0;
+    const A=[ax+ox+off[0], ay+oy+off[1]], B=[bx+ox+off[0], by+oy+off[1]];
+    const tx=-dy/n*0.18, ty=dx/n*0.18;
+    const pts = gap ? [A,B,[A[0]-tx,A[1]-ty],[A[0]+tx,A[1]+ty],[B[0]-tx,B[1]-ty],[B[0]+tx,B[1]+ty]] : [A,B,[A[0],A[1]-0.15],[A[0],A[1]+0.15],[B[0],B[1]-0.15],[B[0],B[1]+0.15]];
+    const g = new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(p[0],p[1],0.001)));
+    const l = new THREE.LineSegments(g, dimMat); l.renderOrder = 11; dimGroup.add(l);
+    const mx=(A[0]+B[0])/2, my=(A[1]+B[1])/2, k = dm.d==='in' ? 0 : 1;
+    makeLabel(dm.t, 15, {}, (ww,hh)=>[mx+Math.sign(ox)*(ww/2+0.08)*k, my+(dm.d==='in'? hh/2+0.08 : Math.sign(oy)*(hh/2+0.08)*k), 0]);
+  });
+}
+
+// ===== カメラ =====
+function updateCamera(){
+  const w = stage.clientWidth||1, h = stage.clientHeight||1, asp = w/h;
+  camera.left = -cam.fh*asp/2; camera.right = cam.fh*asp/2; camera.top = cam.fh/2; camera.bottom = -cam.fh/2;
+  camera.updateProjectionMatrix();
+  const el = Math.max(-1.5703, Math.min(1.5703, cam.el)), D = 120;
+  camera.position.set(cam.tx + D*Math.cos(el)*Math.sin(cam.az), cam.ty + D*Math.sin(el), cam.tz + D*Math.cos(el)*Math.cos(cam.az));
+  camera.up.set(0,1,0); camera.lookAt(cam.tx, cam.ty, cam.tz);
+}
+function fitH(wNeed, hNeed){ const asp = (stage.clientWidth||1)/(stage.clientHeight||1); return Math.max(hNeed, wNeed/asp); }
+const ease = x => x<0.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2;
+function camTo(target, dur=900){
+  const from = {...cam};
+  if(target.az !== undefined){ let d = target.az - from.az; d = Math.atan2(Math.sin(d), Math.cos(d)); target = {...target, az: from.az + d}; }
+  return new Promise(res=>{ camAnim = {from, to:target, t0:performance.now(), dur, res}; });
+}
+function stopCam(){ if(camAnim){ const r=camAnim.res; camAnim=null; r(false); } }
+function stepCam(now){
+  if(!camAnim) return;
+  const k = Math.min(1,(now-camAnim.t0)/camAnim.dur), e = ease(k);
+  for(const key in camAnim.to) cam[key] = camAnim.from[key] + (camAnim.to[key]-camAnim.from[key])*e;
+  if(k>=1){ const r = camAnim.res; camAnim=null; r(true); }
+}
+let runId = 0;
+function tween(id, dur, fn){
+  return new Promise(res=>{
+    const t0 = performance.now();
+    function f(now){ if(id !== runId){ res(false); return; } const k = Math.min(1,(now-t0)/dur); fn(ease(k), k); if(k<1) requestAnimationFrame(f); else res(true); }
+    requestAnimationFrame(f);
+  });
+}
+const wait = (id,ms) => tween(id, ms, ()=>{});
+
+// ===== 指で回す（2本指で拡大・縮小） =====
+const ptr = new Map(); let hinted = false;
+const cv = renderer.domElement;
+function hideHint(){ if(!hinted){ hinted = true; hint.style.opacity = 0; } }
+cv.addEventListener('pointerdown', e=>{ cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, {x:e.clientX, y:e.clientY}); stopCam(); hideHint(); });
+cv.addEventListener('pointermove', e=>{
+  if(!ptr.has(e.pointerId)) return;
+  const prev = ptr.get(e.pointerId), cur = {x:e.clientX, y:e.clientY};
+  if(ptr.size === 2){
+    const [a,b] = [...ptr.values()]; const d0 = Math.hypot(a.x-b.x, a.y-b.y);
+    ptr.set(e.pointerId, cur); const [c,d] = [...ptr.values()]; const d1 = Math.hypot(c.x-d.x, c.y-d.y);
+    if(d0>0 && d1>0) cam.fh = Math.max(4, Math.min(80, cam.fh * d0/d1)); return;
+  }
+  ptr.set(e.pointerId, cur);
+  cam.az -= (cur.x-prev.x)*0.0105;
+  cam.el = Math.max(-1.5703, Math.min(1.5703, cam.el + (cur.y-prev.y)*0.0105));
+});
+['pointerup','pointercancel','pointerleave'].forEach(n=>cv.addEventListener(n, e=>ptr.delete(e.pointerId)));
+
+// =====================================================================
+//  投影図（SVG）
+// =====================================================================
+const SVG_DEFS = `<defs>
+  <pattern id="pb" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#a9d8f2"/><line x1="0" y1="0" x2="0" y2="8" stroke="#3f86bd" stroke-width="2.4"/></pattern>
+  <pattern id="ps" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#f7c08a"/><circle cx="4" cy="4" r="1.4" fill="#c06a20"/></pattern></defs>`;
+function inside(pts, x, y){ let c=false; for(let i=0,j=pts.length-1;i<pts.length;j=i++){ const [xi,yi]=pts[i],[xj,yj]=pts[j]; if(((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/(yj-yi)+xi)) c=!c; } return c; }
+function projSVG(S){
+  const pts = loopPts(S.segs), bb = bboxOf(S.segs), R = bb.r, H = bb.y1-bb.y0;
+  const U = Math.min(22, 120/(2*R), 140/H), CX = 190, top = 26, rh = H*U, sepY = top + rh + 22, cy = sepY + 22 + R*U, VH = cy + R*U + 16;
+  const X = r => CX + r*U, Y = y => top + (bb.y1 - y)*U;
+  const beyond = (r, y) => { for(let q=r+0.07; q<=R+0.1; q+=0.05) if(inside(pts,q,y)) return true; return false; };
+  let el = '';
+  // 外形（ぬり）
+  const ys=[]; for(let i=0;i<=160;i++) ys.push(bb.y0 + H*i/160);
+  const rAt = y => { let m=-1; for(let q=R+0.05;q>=0;q-=0.02){ if(inside(pts,q,y)){ m=q; break; } } return m; };
+  const outR = ys.map(y=>[rAt(Math.min(bb.y1-1e-3, Math.max(bb.y0+1e-3,y))), y]).filter(p=>p[0]>=0);
+  if(outR.length) el += `<polygon points="${outR.map(p=>X(p[0])+','+Y(p[1])).concat(outR.slice().reverse().map(p=>X(-p[0])+','+Y(p[1]))).join(' ')}" fill="url(#ps)" fill-opacity="0.55" stroke="none"/>`;
+  const seg2 = (x1,y1,x2,y2,hid) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1b3a6b" stroke-width="${hid?1.5:2.2}" ${hid?'stroke-dasharray="5 4"':''} stroke-linecap="round"/>`;
+  // 曲面・側面のふち（左右）
+  S.segs.forEach(s=>{
+    if(isAxis(s) || isFlat(s)) return;
+    const sm=[]; s.p.forEach((q,i)=>{ if(i===0){ sm.push(q); return; } const a=s.p[i-1]; const k = s.p.length===2 ? 20 : 1; for(let j=1;j<=k;j++) sm.push([a[0]+(q[0]-a[0])*j/k, a[1]+(q[1]-a[1])*j/k]); });
+    let run=[sm[0]], rh=null;
+    const flush = () => { if(run.length>1) [1,-1].forEach(sg=>{ el += `<polyline points="${run.map(q=>X(sg*q[0])+','+Y(q[1])).join(' ')}" fill="none" stroke="#1b3a6b" stroke-width="${rh?1.5:2.2}" ${rh?'stroke-dasharray="5 4"':''} stroke-linejoin="round" stroke-linecap="round"/>`; }); };
+    for(let i=1;i<sm.length;i++){ const m=[(sm[i-1][0]+sm[i][0])/2,(sm[i-1][1]+sm[i][1])/2], hid=beyond(m[0],m[1]);
+      if(rh!==null && hid!==rh){ flush(); run=[sm[i-1]]; } rh=hid; run.push(sm[i]); }
+    flush();
+  });
+  // 曲がり角の円 → 横の線
+  cornersOf(S.segs).forEach(q=>{ const hid = beyond(q[0], q[1]+0.04) && beyond(q[0], q[1]-0.04); el += seg2(X(-q[0]),Y(q[1]),X(q[0]),Y(q[1]),hid); });
+  el += `<line x1="${CX}" y1="${top-10}" x2="${CX}" y2="${top+rh+10}" stroke="#b0302a" stroke-width="1.4" stroke-dasharray="12 3 2 3"/>`;
+  // 平面図：円
+  const radii=[]; const addR=r=>{ if(r>1e-3 && !radii.some(x=>Math.abs(x-r)<0.01)) radii.push(r); };
+  cornersOf(S.segs).forEach(q=>addR(q[0])); S.segs.forEach(s=>{ if(isAxis(s)) return; addR(Math.max(...s.p.map(q=>q[0]))); });
+  radii.sort((a,b)=>b-a);
+  const hole = !S.segs.some(s=>isAxis(s)) && Math.min(...pts.map(q=>q[0])) > 1e-3 ? Math.min(...pts.map(q=>q[0])) : 0;
+  let pl = `<circle cx="${CX}" cy="${cy}" r="${R*U}" fill="url(#pb)" fill-opacity="0.55"/>`;
+  if(hole) pl += `<circle cx="${CX}" cy="${cy}" r="${hole*U}" fill="#fff"/>`;
+  radii.forEach(r=>{
+    let vis=false; S.segs.forEach(s=>s.p.forEach(q=>{ if(Math.abs(q[0]-r)<0.01){ let cov=true; [r-0.04,r+0.04].forEach(rr=>{ let any=false; for(let y=q[1]+0.06;y<=bb.y1;y+=0.05) if(inside(pts,rr,y)){ any=true; break; } if(!any) cov=false; }); if(!cov) vis=true; } }));
+    pl += `<circle cx="${CX}" cy="${cy}" r="${r*U}" fill="none" stroke="#1b3a6b" stroke-width="${vis?2.2:1.5}" ${vis?'':'stroke-dasharray="5 4"'}/>`;
+  });
+  if(S.segs.some(s=>!isFlat(s) && !isAxis(s) && (s.p[0][0]<1e-6 || s.p[s.p.length-1][0]<1e-6) && s.p.length===2)) pl += `<circle cx="${CX}" cy="${cy}" r="3.2" fill="#1b3a6b"/>`;
+  return `<svg viewBox="0 0 340 ${VH}" xmlns="http://www.w3.org/2000/svg" font-family='${FONT}'>${SVG_DEFS}
+  <text x="10" y="${top+rh/2-8}" font-size="15" font-weight="700" fill="#1b3a6b">立面図</text>
+  <text x="10" y="${top+rh/2+10}" font-size="11" fill="#4a5a6c">正面から見た図</text>
+  ${el}
+  <line x1="8" y1="${sepY}" x2="332" y2="${sepY}" stroke="#1b3a6b" stroke-width="1"/>
+  <text x="10" y="${cy-8}" font-size="15" font-weight="700" fill="#1b3a6b">平面図</text>
+  <text x="10" y="${cy+10}" font-size="11" fill="#4a5a6c">真上から見た図</text>
+  <line x1="${X(-R)}" y1="${top+rh}" x2="${X(-R)}" y2="${cy}" stroke="#6b7a8c" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="${X(R)}" y1="${top+rh}" x2="${X(R)}" y2="${cy}" stroke="#6b7a8c" stroke-width="1" stroke-dasharray="4 4"/>
+  ${pl}</svg>`;
+}
+
+// ===== 小さな図（逆から考える問題の選択肢） =====
+function miniSVG(c){
+  const PS = c.polys || [c.pts]; const all = [].concat(...PS); const xs=all.map(p=>p[0]), ys=all.map(p=>p[1]);
+  const x0=Math.min(0,...xs), x1=Math.max(0,...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+  const W=x1-x0, H=y1-y0, U=Math.min(70/Math.max(W,1), 78/Math.max(H,1)), ox=50-((x0+x1)/2)*U, oy=50+((y0+y1)/2)*U;
+  const pt=p=>`${(ox+p[0]*U).toFixed(1)},${(oy-p[1]*U).toFixed(1)}`;
+  const body = PS.map(P=>`<polygon points="${P.map(pt).join(' ')}" fill="url(#mpb)" stroke="#1b3a6b" stroke-width="2"/>`).join('');
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="mpb" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#e6e6e6"/><line x1="0" y1="0" x2="0" y2="7" stroke="#777" stroke-width="1.6"/></pattern></defs>
+    ${body}<line x1="${ox.toFixed(1)}" y1="3" x2="${ox.toFixed(1)}" y2="97" stroke="#b0302a" stroke-width="1.6" stroke-dasharray="9 3 2 3"/></svg>`;
+}
+
+// =====================================================================
+//  画面の切り替え
+// =====================================================================
+let S = SHAPES.enchu, curKey = 'enchu', curGrp = 'kihon', mode = 'tsukuru', quizIdx = 0;
+const st = {psi:0};
+let sweepBody = null;
+
+function bodyFull(){ return makeBody({segs:S.segs}); }
+function bbView(extraW=6, extraH=6){
+  const bb = bboxOf(S.segs);
+  return {az:32*PI/180, el:22*PI/180, fh:fitH(2*bb.r+extraW, (bb.y1-bb.y0)+extraH), tx:0, ty:(bb.y0+bb.y1)/2, tz:0};
+}
+function setAxisFor(){ const bb=bboxOf(S.segs); setAxis(bb.y0-1.4, bb.y1+1.4); axisLine.visible = true; }
+
+function swatch(s){ return isFlat(s) ? 'base' : 'side'; }
+function pieces(){ return S.segs.filter(s=>!isAxis(s)); }
+function txtTsukuru(){
+  return `<h2>${S.from} を回すと</h2>
+    <div class="swp"><button class="inner" id="play">▶ 回す</button><input id="psi" type="range" min="0" max="360" step="1" value="${Math.round(st.psi*180/PI)}"><output id="psio">${Math.round(st.psi*180/PI)}°</output></div>
+    <div id="tsk">${st.psi >= TAU-1e-3 ? txtDone() : `<div class="sub">指でつまみを動かしても回せる。赤い一点鎖線が<b>回転の軸</b>。</div>`}</div>`;
+}
+function txtDone(){
+  return `<div>${S.from}を、軸のまわりに1回転させると <b class="ans">${S.name}</b> ができる。</div>
+    ${pieces().map(s=>`<div class="row"><span class="sw ${swatch(s)}"></span><div>${s.edge} が回って → <b>${s.nm}</b></div></div>`).join('')}
+    <div class="sub">回した跡が面になる。90°・180°・270°で止まって、途中の形を見せる。</div>`;
+}
+function txtMitori(){
+  return `<h2>${S.name}の見取図</h2>
+    ${pieces().map(s=>`<div class="row"><span class="sw ${swatch(s)}"></span><div>${s.nm}</div></div>`).join('')}
+    <div class="sub">見えない線は<b>点線</b>。指でなぞると回る。2本指で大きくできる。</div>`;
+}
+function txtToei(){
+  return `<h2>投影図（立面図と平面図）</h2><div>${S.toei}</div>
+    <div class="sub">回転体の立面図は、<b>回す前の図形を軸で折り返した形</b>になる。真上から見ると、どの回転体も<b>円</b>が見える。</div>`;
+}
+function txtNaka(){
+  return `<h2>4分の1を切り取って、中を見る</h2><div>${S.naka}</div>
+    <div class="row"><span class="sw cut"></span><div>切り口（回す前の図形と同じ形）</div></div>`;
+}
+function txtBunkai(){
+  const ps = pieces(), tot = ps.reduce((u,s)=>u+s.a,0);
+  return `<h2>面に分けて、表面積を求める</h2>
+    <div><span class="rule">${S.rule}</span></div>
+    ${ps.map(s=>`<div class="row"><span class="sw ${swatch(s)}"></span><div><b>${s.nm}</b>：${s.rule}<br>${s.f} ＝ <b>${piStr(s.a)}</b></div></div>`).join('')}
+    ${S.sideNote ? `<div class="sub">${S.sideNote}</div>` : ''}
+    <div class="dot-sep"></div>
+    <div class="row"><span class="sw total"></span><div><b>表面積</b> ＝ ${ps.map(s=>piStr(s.a)).join(' ＋ ')} ＝ <b class="ans">${piStr(tot)}</b>（cm²）</div></div>
+    <div class="warn">${S.warn}</div>`;
+}
+function txtTaiseki(){
+  const V = S.vol;
+  return `<h2>体積</h2><div><span class="rule">${V.rule}</span></div>
+    ${V.parts.length>1 ? V.parts.map(p=>`<div class="row"><span class="sw ${p.s>0?'side':'cut'}"></span><div>${p.s>0?'たす':'ひく'}：${p.nm}（${piStr(p.v)}）</div></div>`).join('') : ''}
+    <div>${V.lines.map((l,i)=>(i? '' : '') + l).join('<br>')} ＝ <b class="ans">${piStr(V.ans)}</b>（cm³）</div>
+    ${V.parts.some(p=>p.s<0) ? '<div class="sub">ひく部分は灰色の模様。上に取り出して見せている。</div>' : ''}`;
+}
+
+function resetScene(){
+  proj.classList.remove('show');
+  clearLabels(); setDims(null); setBodies([]); sweepBody = null; axisLine.visible = false;
+}
+
+async function runSweep(id){
+  for(const stop of [90,180,270,360]){
+    const from = st.psi, to = stop*PI/180; if(from >= to-1e-4) continue;
+    if(!await tween(id, 1100*(to-from)/(PI/2), e=>{ st.psi = from + (to-from)*e; syncSweepUI(); })) return false;
+    if(stop < 360 && !await wait(id, 450)) return false;
+  }
+  return true;
+}
+function syncSweepUI(){
+  const inp = $('psi'), o = $('psio'); const d = Math.round(st.psi*180/PI);
+  if(inp) inp.value = d; if(o) o.textContent = d + '°';
+  if(sweepBody){ sweepBody.t1 = Math.max(1e-4, st.psi); sweepBody.faces = st.psi < TAU-1e-3 ? [0, st.psi] : []; }
+  const t = $('tsk'); if(t){ const done = st.psi >= TAU-1e-3; if(done !== t._done){ t._done = done; t.innerHTML = done ? txtDone() : `<div class="sub">指でつまみを動かしても回せる。赤い一点鎖線が<b>回転の軸</b>。</div>`; } }
+}
+function bindSweep(){
+  const inp = $('psi'), pl = $('play');
+  if(inp) inp.oninput = () => { runId++; st.psi = (+inp.value)*PI/180; syncSweepUI(); };
+  if(pl) pl.onclick = async () => { const id = ++runId; if(st.psi >= TAU-1e-3){ st.psi = 0; syncSweepUI(); } await runSweep(id); };
+}
+
+function updateNav(){
+  [...nav.children].forEach(b=>b.classList.toggle('on', b.dataset.m===mode && curGrp!=='quiz'));
+  [...grp.children].forEach(b=>b.classList.toggle('on', b.dataset.g===curGrp));
+  [...pick.children].forEach(b=>b.classList.toggle('on', curGrp==='quiz' ? +b.dataset.q===quizIdx : b.dataset.s===curKey));
+}
+function renderPick(){
+  if(curGrp === 'quiz') pick.innerHTML = QUIZ.map((q,i)=>`<button data-q="${i}">問${i+1}</button>`).join('');
+  else pick.innerHTML = Object.entries(SHAPES).filter(([k,s])=>s.grp===curGrp).map(([k,s])=>`<button data-s="${k}">${s.btn}</button>`).join('');
+  pick.style.gridTemplateColumns = `repeat(${pick.children.length===4 ? 4 : Math.max(5, pick.children.length)},minmax(0,1fr))`;
+}
+
+async function setMode(m){
+  const id = ++runId; mode = m; if(curGrp==='quiz'){ curGrp = S.grp; renderPick(); }
+  app.classList.toggle('big', m==='bunkai' || m==='taiseki');
+  if(m !== 'tsukuru' && m !== 'mitori') hideHint();
+  updateNav(); stopCam(); resetScene();
+  const bb = bboxOf(S.segs);
+  if(m === 'tsukuru'){
+    st.psi = 0;
+    sweepBody = makeBody({segs:S.segs, t1:1e-4, faces:[0]}); setBodies([sweepBody]);
+    setAxisFor(); setDims(S.dims);
+    info.innerHTML = txtTsukuru(); bindSweep(); syncSweepUI();
+    await camTo({...bbView(7,6), az:18*PI/180, el:16*PI/180}, 700); if(id!==runId) return;
+    if(!await wait(id, 500)) return;
+    await runSweep(id);
+  }
+  else if(m === 'mitori'){
+    setBodies([bodyFull()]); setAxisFor(); setDims(S.dims);
+    info.innerHTML = txtMitori();
+    await camTo(bbView(7,6), 800);
+  }
+  else if(m === 'toei'){
+    setBodies([bodyFull()]); setAxisFor();
+    info.innerHTML = txtToei();
+    proj.innerHTML = projSVG(S);
+    await camTo({...bbView(5,5), az:0, el:0}, 900); if(id!==runId) return;
+    if(!await wait(id, 500)) return;
+    await camTo({...bbView(5,5), az:0, el:1.5703, fh:fitH(2*bb.r+4, 2*bb.r+4)}, 900); if(id!==runId) return;
+    if(!await wait(id, 400)) return;
+    proj.classList.add('show');
+  }
+  else if(m === 'naka'){
+    const b = makeBody({segs:S.segs, t0:0, t1:1.5*PI, faces:[0, 1.5*PI]}); setBodies([b]); setAxisFor();
+    info.innerHTML = txtNaka();
+    await camTo({...bbView(7,6), az:45*PI/180, el:24*PI/180}, 800);
+  }
+  else if(m === 'bunkai'){
+    const ps = pieces(), n = ps.length;
+    const cw = Math.max(...ps.map(s=>2*bboxOf([s]).r)) + 2.2, chs = ps.map(s=>{ const b=bboxOf([s]); return b.y1-b.y0; }), ch = Math.max(...chs) + 4.2;
+    let cols = 1, best = 1e9; for(let c=1;c<=n;c++){ const f = fitH(c*cw+1, Math.ceil(n/c)*ch+1); if(f < best-1e-6){ best=f; cols=c; } }
+    const rows = Math.ceil(n/cols);
+    const tg = ps.map((s,i)=>{ const c=i%cols, r=Math.floor(i/cols); const b=bboxOf([s]);
+      return [(c-(cols-1)/2)*cw, -r*ch - (b.y0+b.y1)/2 + (bb.y0+bb.y1)/2 + ((rows-1)/2)*ch]; });
+    const list = ps.map(s=>makeBody({segs:[s], closed:false}));
+    setBodies(list);
+    info.innerHTML = txtBunkai();
+    const W = cols*cw, H = rows*ch;
+    await camTo({az:28*PI/180, el:26*PI/180, fh:fitH(W+1, H+2.2), tx:0, ty:(bb.y0+bb.y1)/2-1.0, tz:0}, 800); if(id!==runId) return;
+    if(!await wait(id, 300)) return;
+    if(!await tween(id, 1300, e=>{ list.forEach((b,i)=>{ b.off=[tg[i][0]*e, tg[i][1]*e]; }); })) return;
+    ps.forEach((s,i)=>{ const b=bboxOf([s]); makeLabel(`${s.nm}\n${piStr(s.a)}`, 13, {}, (ww,hh)=>[tg[i][0], tg[i][1]+b.y0-0.3-hh/2-b.r*Math.sin(cam.el)*0.9, b.r*0.0]); });
+  }
+  else if(m === 'taiseki'){
+    const V = S.vol;
+    const list = V.parts.map(p=>{ const segs = poly(p.pts); return Object.assign(makeBody({segs, kind: p.s<0 ? 'cut' : null, op: p.s<0 ? 0.5 : 0.32}), {p}); });
+    setBodies(list); setAxisFor();
+    info.innerHTML = txtTaiseki();
+    const top = Math.max(...V.parts.map(p=>Math.max(...p.pts.map(q=>q[1]))+p.dy)), bot = Math.min(...V.parts.map(p=>Math.min(...p.pts.map(q=>q[1]))+p.dy));
+    const bR = Math.max(...V.parts.map(p=>Math.max(...p.pts.map(q=>q[0]))));
+    await camTo({az:30*PI/180, el:20*PI/180, fh:fitH(2*bR+9, top-bot+5), tx:0, ty:(top+bot)/2, tz:0}, 800); if(id!==runId) return;
+    if(!await wait(id, 300)) return;
+    if(!await tween(id, 1200, e=>{ list.forEach(b=>{ b.off=[0, b.p.dy*e]; }); })) return;
+    list.forEach(b=>{ const p=b.p, yT=Math.max(...p.pts.map(q=>q[1]))+p.dy, yB=Math.min(...p.pts.map(q=>q[1]))+p.dy, r=Math.max(...p.pts.map(q=>q[0]));
+      makeLabel(`${p.s>0?'＋':'−'} ${p.nm}\n${piStr(p.v)}`, 13, p.s<0?{border:'#555', dash:true}:{border:'#1b3a6b'}, (ww,hh)=>[r+0.5+ww/2, (yT+yB)/2, 0]); });
+  }
+}
+
+function setShape(key, m){
+  curKey = key; S = SHAPES[key]; curGrp = S.grp; renderPick();
+  setMode(m || 'tsukuru');
+}
+
+// ===== 逆から考える =====
+async function setQuiz(i){
+  const id = ++runId; quizIdx = i; curGrp = 'quiz'; renderPick();
+  const Q = QUIZ[i]; S = SHAPES[Q.key]; curKey = Q.key;
+  app.classList.add('big'); updateNav(); stopCam(); resetScene();
+  setBodies([bodyFull()]); setAxisFor();
+  info.innerHTML = `<h2>問${i+1}　この立体は、どの図形を、赤い軸のまわりに回してできた？</h2>
+    <div class="choices">${Q.ch.map((c,j)=>`<button data-j="${j}">${miniSVG(c)}${'アイウエ'[j]}</button>`).join('')}</div><div id="qres" class="sub">指で立体を回して、よく見てから選ぼう。</div>`;
+  info.querySelectorAll('.choices button').forEach(b=> b.onclick = () => answer(+b.dataset.j));
+  await camTo(bbView(6,5), 800);
+}
+async function answer(j){
+  const Q = QUIZ[quizIdx], c = Q.ch[j], okj = Q.ch.findIndex(x=>x.ok);
+  info.querySelectorAll('.choices button').forEach((b,k)=>{ b.classList.toggle('ok', k===okj); b.classList.toggle('ng', k===j && k!==okj); });
+  $('qres').innerHTML = (c.ok ? `<b class="ans">正解！</b> ${c.why}` : `<b>ちがう。</b> ${'アイウエ'[j]}は、${c.why}<br>正解は <b>${'アイウエ'[okj]}</b>。${Q.ch[okj].why}`)
+    + `<div style="margin-top:6px"><button class="inner" id="qnext">${quizIdx < QUIZ.length-1 ? '次の問題 ▶' : '問1にもどる'}</button></div>`;
+  $('qnext').onclick = () => setQuiz((quizIdx+1) % QUIZ.length);
+  // 正しい図形を回して確かめる
+  const id = ++runId; resetScene();
+  st.psi = 0; sweepBody = makeBody({segs:S.segs, t1:1e-4, faces:[0]}); setBodies([sweepBody]); setAxisFor();
+  await camTo({...bbView(7,6), az:18*PI/180, el:16*PI/180}, 600); if(id!==runId) return;
+  await runSweep(id);
+}
+
+grp.innerHTML = GROUPS.map(([k,n])=>`<button data-g="${k}">${n}</button>`).join('');
+grp.addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.g==='quiz'){ setQuiz(0); return; }
+  const first = Object.entries(SHAPES).find(([k,s])=>s.grp===b.dataset.g)[0]; setShape(first, mode==='quiz'?'tsukuru':mode); });
+pick.addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.q!==undefined) setQuiz(+b.dataset.q); else setShape(b.dataset.s, mode); });
+nav.addEventListener('click', e=>{ const b=e.target.closest('button'); if(b) setMode(b.dataset.m); });
+
+// ===== ループ =====
+function resize(){ renderer.setSize(stage.clientWidth, stage.clientHeight, false); }
+window.addEventListener('resize', resize);
+new ResizeObserver(resize).observe(stage);
+function loop(now){
+  stepCam(now);
+  bodies.forEach(updateBody);
+  updateCamera(); rebuildLines(); placeLabels();
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+resize();
+Object.assign(cam, bbView(7,6));
+renderPick();
+setMode('tsukuru');
+requestAnimationFrame(loop);
+window.__setSolid = k => k==='quiz' ? setQuiz(0) : setShape(k, mode);
+window.__setMode = setMode; window.__quiz = setQuiz; window.__answer = answer; window.__st = st; window.__cam = cam;
+})();
+</script>
+</body>
+</html>
