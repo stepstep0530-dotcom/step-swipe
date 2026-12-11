@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>空間図形（見取り図・投影図・展開図・回転体）</title>
+<meta name="claude:search" content="中学1年の空間図形で使う、立体を指で回して見る学習ページ。上の列で円柱・円錐・三角柱・三角錐・四角柱・四角錐・球を選び、下のボタンで見取り図・真上・真正面・投影図・展開図・回転体を切り替える。展開図では面が開いていく様子と表面積の計算を示し、底面を転がして側面の横の長さがまわりの長さになることを確かめる。">
+<style>html{padding-top:env(safe-area-inset-top)}</style>
+<style>
+  :root{
+    --navy:#1b3a6b; --navy2:#2d5a9e; --sky:#e8f3fb; --line:#c9d6e6;
+    --base:#a9d8f2; --baseDark:#3f86bd; --side:#f7c08a; --sideDark:#c06a20;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#fff;color:#1d2b3a;
+    font-family:"BIZ UDPGothic","BIZ UDゴシック","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif;
+    -webkit-text-size-adjust:100%;}
+  #app{display:flex;flex-direction:column;height:100vh;height:100dvh;
+    padding-bottom:env(safe-area-inset-bottom);}
+  header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+    padding:8px 12px;border-bottom:2px solid var(--navy);}
+  header h1{font-size:16px;color:var(--navy);font-weight:700;letter-spacing:.02em}
+  header small{font-size:10px;color:#6b7a8c}
+  #stage{position:relative;flex:1 1 auto;min-height:220px;touch-action:none;background:#fbfdff;}
+  #stage canvas{display:block;width:100%;height:100%;touch-action:none}
+  #hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--navy);
+    background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:14px;padding:4px 10px;
+    pointer-events:none;transition:opacity .6s}
+  #proj{position:absolute;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;transition:opacity .5s}
+  #proj.show{opacity:1}
+  #proj svg{width:100%;height:100%;max-width:520px}
+  #info{flex:0 0 auto;height:30vh;min-height:150px;max-height:230px;overflow-y:auto;
+    padding:10px 14px;border-top:1px solid var(--line);background:#fff;font-size:14px;line-height:1.65;}
+  #info h2{font-size:15px;color:var(--navy);margin-bottom:4px}
+  #info .rule{display:inline-block;border:2px solid var(--navy);border-radius:6px;padding:1px 8px;margin:2px 0 6px;font-weight:700}
+  #info .row{display:flex;align-items:flex-start;gap:8px;margin:3px 0}
+  #info .sw{flex:0 0 22px;height:18px;border:1.5px solid #333;border-radius:3px;margin-top:3px}
+  .sw.base{background-color:var(--base);
+    background-image:repeating-linear-gradient(45deg,transparent 0 4px,var(--baseDark) 4px 5.5px)}
+  .sw.side{background-color:var(--side);
+    background-image:radial-gradient(var(--sideDark) 1.3px,transparent 1.6px);background-size:6px 6px}
+  .sw.total{background:#fff;border-style:double;border-width:4px}
+  #info b.ans{font-size:15px}
+  #info .sub{color:#4a5a6c;font-size:13px}
+  #info button.inner{margin-top:6px;font:inherit;font-size:14px;font-weight:700;color:var(--navy);
+    background:var(--sky);border:2px solid var(--navy);border-radius:8px;padding:6px 12px}
+  #info .dot-sep{border-top:1.5px dashed #9aa8b8;margin:6px 0}
+  nav{flex:0 0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px 6px 8px;
+    border-top:2px solid var(--navy);background:#f4f8fc}
+  nav button{font:inherit;font-size:12.5px;font-weight:700;color:var(--navy);background:#fff;
+    border:1.5px solid var(--line);border-radius:8px;min-height:52px;padding:4px 2px;line-height:1.25;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  nav button .ic{display:block;font-size:17px;line-height:1.1;margin-bottom:2px}
+  nav button.on{border:2.5px solid var(--navy);background:var(--sky)}
+  #app.net #info{height:46vh;max-height:380px;flex:0 1 auto;min-height:110px}
+  #app.net #stage{min-height:160px}
+  #info .sliders{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin:0 0 4px;padding:4px 8px;
+    border:1.5px solid var(--line);border-radius:8px;background:#f7fafd}
+  #info .sliders label{display:flex;flex-direction:column;font-weight:700;color:var(--navy);font-size:13px}
+  #info .sliders output{font-size:16px;margin-left:4px}
+  #info .sliders input{width:100%;height:28px;accent-color:#1b3a6b}
+  #info .rollmsg{margin-top:4px}
+  #pick{flex:0 0 auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:5px 5px;background:#f4f8fc;border-bottom:1px solid var(--line)}
+  #pick button{font:inherit;font-size:12px;font-weight:700;color:var(--navy);background:#fff;border:1.5px solid var(--line);
+    border-radius:16px;min-height:34px;padding:2px 0;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  #pick button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  #pick button.soon{color:#9aa8b8;border-style:dashed}
+  nav button.off{color:#9aa8b8;border-style:dashed}
+  .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.85em;margin:0 1px}
+  .fr span:first-child{border-bottom:1.2px solid currentColor;padding:0 2px}
+  @media (min-width:600px){ nav button{font-size:14px} #info{font-size:15px} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 id="ttl">空間図形</h1>
+    <small>© STEP教育学館</small>
+  </header>
+
+  <div id="pick"></div>
+
+  <div id="stage">
+    <div id="proj"></div>
+    <div id="hint">指でなぞると、立体が回るよ</div>
+  </div>
+
+  <div id="info"></div>
+
+  <nav id="nav">
+    <button data-m="mitori" class="on"><span class="ic">◇</span>見取り図</button>
+    <button data-m="ue"><span class="ic">◎</span>上から</button>
+    <button data-m="shomen"><span class="ic">▭</span>正面</button>
+    <button data-m="toei"><span class="ic">⊟</span>投影図</button>
+    <button data-m="tenkai"><span class="ic">✂</span>展開図</button>
+    <button data-m="kaiten"><span class="ic">↻</span>回転体</button>
+  </nav>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+'use strict';
+const PI = Math.PI;
+const FONT = '"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif';
+const NAVY = 0x1b3a6b;
+const piStr = n => (n === 1 ? 'π' : n + 'π');
+const fr = (a,b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+
+const app   = document.getElementById('app');
+const stage = document.getElementById('stage');
+const info  = document.getElementById('info');
+const hint  = document.getElementById('hint');
+const proj  = document.getElementById('proj');
+const nav   = document.getElementById('nav');
+const pick  = document.getElementById('pick');
+const ttl   = document.getElementById('ttl');
+
+// ===== 描画の準備 =====
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setClearColor(0xfbfdff);
+stage.insertBefore(renderer.domElement, proj);
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-1,1,1,-1,0.1,300);
+scene.add(camera);
+scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+const dl = new THREE.DirectionalLight(0xffffff, 0.45); dl.position.set(0.3,0.6,1); camera.add(dl);
+const cam = {az: 35*PI/180, el: 24*PI/180, fh: 11, tx:0, ty:2.5, tz:0};
+let camAnim = null;
+
+// ===== 模様（色が見分けにくくても区別できるように） =====
+function patternTex(kind){
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  if(kind === 'base'){
+    g.fillStyle = '#a9d8f2'; g.fillRect(0,0,64,64);
+    g.strokeStyle = '#3f86bd'; g.lineWidth = 4;
+    for(let i=-64;i<128;i+=16){ g.beginPath(); g.moveTo(i,64); g.lineTo(i+64,0); g.stroke(); }
+  } else {
+    g.fillStyle = '#f7c08a'; g.fillRect(0,0,64,64);
+    g.fillStyle = '#c06a20';
+    for(let y=8;y<64;y+=16) for(let x=8;x<64;x+=16){ g.beginPath(); g.arc(x,y,2.6,0,2*PI); g.fill(); }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+function mats(){
+  const texBase = patternTex('base'), texSide = patternTex('side');
+  return {
+    texBase, texSide,
+    side: new THREE.MeshLambertMaterial({map:texSide, side:THREE.DoubleSide, transparent:true, opacity:0.25, depthWrite:false}),
+    base: new THREE.MeshLambertMaterial({map:texBase, side:THREE.DoubleSide, transparent:true, opacity:0.25, depthWrite:false}),
+    swSide: new THREE.MeshLambertMaterial({map:texSide, side:THREE.DoubleSide, transparent:true, opacity:0.45, depthWrite:false}),
+    swBase: new THREE.MeshLambertMaterial({map:texBase, side:THREE.DoubleSide, transparent:true, opacity:0.45, depthWrite:false}),
+    roll: new THREE.MeshLambertMaterial({map:texBase, side:THREE.DoubleSide}),
+  };
+}
+const lineMat = new THREE.LineBasicMaterial({color:NAVY});
+const dashMat = () => new THREE.LineDashedMaterial({color:NAVY, dashSize:0.22, gapSize:0.16});
+const navyFlat = new THREE.MeshBasicMaterial({color:NAVY, side:THREE.DoubleSide});
+const redFlat  = new THREE.MeshBasicMaterial({color:0xb0302a, side:THREE.DoubleSide});
+function clearGroup(g){ while(g.children.length){ const c=g.children.pop(); if(c.geometry) c.geometry.dispose(); } }
+
+// 一点鎖線の軸
+function buildAxisGeo(y0, y1){
+  const pts=[]; let y=y0; const pat=[0.55,0.14,0.1,0.14]; let k=0;
+  while(y<y1){ const y2=Math.min(y+pat[k%4],y1); if(k%2===0) pts.push(new THREE.Vector3(0,y,0), new THREE.Vector3(0,y2,0)); y=y2; k++; }
+  return new THREE.BufferGeometry().setFromPoints(pts);
+}
+// 見える線（実線）と見えない線（点線）を、点の列と「見えるか」の判定から作る
+function makeVisLines(parent, maxSeg=256){
+  const mk = (mat) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(maxSeg*6),3));
+    g.setAttribute('lineDistance', new THREE.BufferAttribute(new Float32Array(maxSeg*2),1));
+    const l = new THREE.LineSegments(g, mat); l.frustumCulled = false; l.renderOrder = 8; parent.add(l); return l;
+  };
+  const solid = mk(lineMat), dashed = mk(dashMat());
+  return {
+    solid, dashed,
+    set(lines){   // lines: [{pts:[Vector3...], vis:(i)=>bool}]
+      let ns=0, nd=0; const ps=solid.geometry.attributes.position.array, pd=dashed.geometry.attributes.position.array, ld=dashed.geometry.attributes.lineDistance.array;
+      for(const L of lines){
+        let dist = 0;
+        for(let i=0;i<L.pts.length-1;i++){
+          const a=L.pts[i], b=L.pts[i+1], len=a.distanceTo(b);
+          if(L.vis(i)){ if(ns<maxSeg){ ps.set([a.x,a.y,a.z,b.x,b.y,b.z], ns*6); ns++; } }
+          else if(nd<maxSeg){ pd.set([a.x,a.y,a.z,b.x,b.y,b.z], nd*6); ld[nd*2]=dist; ld[nd*2+1]=dist+len; nd++; }
+          dist += len;
+        }
+      }
+      solid.geometry.setDrawRange(0, ns*2); dashed.geometry.setDrawRange(0, nd*2);
+      solid.geometry.attributes.position.needsUpdate = true;
+      dashed.geometry.attributes.position.needsUpdate = true; dashed.geometry.attributes.lineDistance.needsUpdate = true;
+    },
+    show(v){ solid.visible = dashed.visible = v; }
+  };
+}
+// カメラの方向（カメラへ向かう向き）
+function viewVec(){ return new THREE.Vector3(Math.cos(cam.el)*Math.sin(cam.az), Math.sin(cam.el), Math.cos(cam.el)*Math.cos(cam.az)); }
+// 寸法線（たての線と両はしの短い線）
+function dimLineV(x, y0, y1){
+  const t=0.25, pts=[new THREE.Vector3(x,y0,0),new THREE.Vector3(x,y1,0),
+    new THREE.Vector3(x-t,y0,0),new THREE.Vector3(x+t,y0,0),new THREE.Vector3(x-t,y1,0),new THREE.Vector3(x+t,y1,0)];
+  const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color:0x4a5a6c}));
+  l.renderOrder = 7; return l;
+}
+
+// ===== 文字ラベル（画面上の大きさを一定にし、図と重ならない位置に置く） =====
+const labels = [];
+function drawLabel(sp, text){
+  const lines = String(text).split('\n'), fs = 28, o = sp.userData.opt;
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  g.font = `700 ${fs}px ${FONT}`;
+  const w = 2*Math.ceil((Math.max(...lines.map(l=>g.measureText(l).width)) + 22)/2), h = 2*Math.ceil((fs*1.3*lines.length + 12)/2);
+  c.width = Math.ceil(w); c.height = Math.ceil(h);
+  g.font = `700 ${fs}px ${FONT}`;
+  g.fillStyle = 'rgba(255,255,255,0.92)';
+  const r=10; g.beginPath(); g.moveTo(r,0); g.arcTo(w,0,w,h,r); g.arcTo(w,h,0,h,r); g.arcTo(0,h,0,0,r); g.arcTo(0,0,w,0,r); g.fill();
+  if(o.border){ g.strokeStyle = o.border; g.lineWidth=3; g.stroke(); }
+  g.fillStyle = o.color || '#1b3a6b'; g.textBaseline = 'middle'; g.textAlign = 'center';
+  lines.forEach((l,i)=> g.fillText(l, w/2, 6 + fs*1.3*(i+0.5)));
+  const old = sp.material.map; const tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearFilter;
+  sp.material.map = tex; sp.material.needsUpdate = true; if(old) old.dispose();
+  sp.userData.lineCount = lines.length; sp.userData.aspect = w/h;
+}
+function makeLabel(text, px, opt, pos){
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false, transparent:true}));
+  sp.renderOrder = 20; sp.visible = false;
+  sp.userData = {px, opt:opt||{}, pos, want:false, text};
+  drawLabel(sp, typeof text === 'function' ? text() : text);
+  scene.add(sp); labels.push(sp); return sp;
+}
+function refreshLabelTexts(){ labels.forEach(sp=>{ if(typeof sp.userData.text === 'function') drawLabel(sp, sp.userData.text()); }); }
+function halfW(){ return cam.fh*((stage.clientWidth||1)/(stage.clientHeight||1))/2; }
+function placeLabels(){
+  const hpx = stage.clientHeight || 400;
+  labels.forEach(sp=>{
+    const hh = sp.userData.px*(sp.userData.lineCount*1.3+0.45) * cam.fh / hpx, ww = hh*sp.userData.aspect;
+    sp.scale.set(ww, hh, 1);
+    if(sp.userData.want) sp.position.set(...sp.userData.pos(ww, hh));
+    let ok = sp.userData.want;
+    if(ok && sp.userData.hideIf && sp.userData.hideIf(ww,hh)) ok = false;
+    sp.visible = ok;
+  });
+}
+function showLabels(list){ labels.forEach(l=>l.userData.want=false); list.forEach(l=>l.userData.want=true); }
+
+// ===== カメラ =====
+function updateCamera(){
+  const w = stage.clientWidth||1, h = stage.clientHeight||1, asp = w/h;
+  camera.left = -cam.fh*asp/2; camera.right = cam.fh*asp/2; camera.top = cam.fh/2; camera.bottom = -cam.fh/2;
+  camera.updateProjectionMatrix();
+  const el = Math.max(-1.5703, Math.min(1.5703, cam.el)), D = 80;
+  camera.position.set(cam.tx + D*Math.cos(el)*Math.sin(cam.az), cam.ty + D*Math.sin(el), cam.tz + D*Math.cos(el)*Math.cos(cam.az));
+  camera.up.set(0,1,0);
+  camera.lookAt(cam.tx, cam.ty, cam.tz);
+}
+function fitH(wNeed, hNeed){ const asp = (stage.clientWidth||1)/(stage.clientHeight||1); return Math.max(hNeed, wNeed/asp); }
+const ease = x => x<0.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2;
+function camTo(target, dur=900){
+  const from = {...cam};
+  if(target.az !== undefined){ let d = target.az - from.az; d = Math.atan2(Math.sin(d), Math.cos(d)); target = {...target, az: from.az + d}; }
+  return new Promise(res=>{ camAnim = {from, to:target, t0:performance.now(), dur, res}; });
+}
+function stopCam(){ if(camAnim){ const r=camAnim.res; camAnim=null; r(false); } }
+function stepCam(now){
+  if(!camAnim) return;
+  const k = Math.min(1,(now-camAnim.t0)/camAnim.dur), e = ease(k);
+  for(const key in camAnim.to) cam[key] = camAnim.from[key] + (camAnim.to[key]-camAnim.from[key])*e;
+  if(k>=1){ const r = camAnim.res; camAnim=null; r(true); }
+}
+
+// ===== アニメーションの道具 =====
+let runId = 0;
+function tween(id, dur, fn){
+  return new Promise(res=>{
+    const t0 = performance.now();
+    function f(now){
+      if(id !== runId){ res(false); return; }
+      const k = Math.min(1,(now-t0)/dur); fn(ease(k), k);
+      if(k<1) requestAnimationFrame(f); else res(true);
+    }
+    requestAnimationFrame(f);
+  });
+}
+const wait = (id,ms) => tween(id, ms, ()=>{});
+const st = {t:0, open:0, cylA:0.25, rectA:1, axisA:1, psi:0};
+function lerpState(id, to, dur){
+  const from = {...st};
+  return tween(id, dur, e=>{ for(const k in to) st[k] = from[k] + (to[k]-from[k])*e; });
+}
+
+// ===== 指で回す（2本指で拡大・縮小） =====
+const pts = new Map(); let hinted = false;
+const cv = renderer.domElement;
+function hideHint(){ if(!hinted){ hinted = true; hint.style.opacity = 0; } }
+cv.addEventListener('pointerdown', e=>{ cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); stopCam(); hideHint(); });
+cv.addEventListener('pointermove', e=>{
+  if(!pts.has(e.pointerId)) return;
+  const prev = pts.get(e.pointerId), cur = {x:e.clientX, y:e.clientY};
+  if(pts.size === 2){
+    const [a,b] = [...pts.values()]; const d0 = Math.hypot(a.x-b.x, a.y-b.y);
+    pts.set(e.pointerId, cur);
+    const [c,d] = [...pts.values()]; const d1 = Math.hypot(c.x-d.x, c.y-d.y);
+    if(d0>0 && d1>0) cam.fh = Math.max(4, Math.min(60, cam.fh * d0/d1));
+    return;
+  }
+  pts.set(e.pointerId, cur);
+  cam.az -= (cur.x-prev.x)*0.0105;
+  cam.el = Math.max(-1.5703, Math.min(1.5703, cam.el + (cur.y-prev.y)*0.0105));
+});
+['pointerup','pointercancel','pointerleave'].forEach(n=>cv.addEventListener(n, e=>pts.delete(e.pointerId)));
+
+// ===== 投影図（SVGの共通部分） =====
+const SVG_DEFS = `<defs>
+  <pattern id="pb" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="8" height="8" fill="#a9d8f2"/><line x1="0" y1="0" x2="0" y2="8" stroke="#3f86bd" stroke-width="2.4"/></pattern>
+  <pattern id="ps" width="8" height="8" patternUnits="userSpaceOnUse">
+    <rect width="8" height="8" fill="#f7c08a"/><circle cx="4" cy="4" r="1.4" fill="#c06a20"/></pattern></defs>`;
+// elevShape(CX,top,U)：立面図の形、W：横幅の半分、Hh：高さ、planShape(CX,cy,U)：平面図の形
+function projSVG({W, Hh, wLabel, hLabel, elev, plan, planLabel, axis=true}){
+  const U = Math.min(24, 66/W, 120/Hh), CX = 180, top = 44, rh = Hh*U, rw = W*U, sepY = top + rh + 26, cy = sepY + 26 + rw, VH = cy + rw + 18;
+  return `<svg viewBox="0 0 340 ${VH}" xmlns="http://www.w3.org/2000/svg" font-family='${FONT}'>${SVG_DEFS}
+  <text x="12" y="${top+rh/2-8}" font-size="15" font-weight="700" fill="#1b3a6b">立面図</text>
+  <text x="12" y="${top+rh/2+10}" font-size="11" fill="#4a5a6c">正面から</text>
+  <text x="12" y="${top+rh/2+24}" font-size="11" fill="#4a5a6c">見た図</text>
+  ${elev(CX, top, U)}
+  ${axis ? `<line x1="${CX}" y1="${top-10}" x2="${CX}" y2="${top+rh+10}" stroke="#b0302a" stroke-width="1.4" stroke-dasharray="12 3 2 3"/>` : ''}
+  <text x="${CX+rw+8}" y="${top+rh/2+5}" font-size="13" fill="#1b3a6b">${hLabel}</text>
+  <line x1="${CX-rw}" y1="22" x2="${CX+rw}" y2="22" stroke="#1b3a6b" stroke-width="1"/>
+  <line x1="${CX-rw}" y1="16" x2="${CX-rw}" y2="28" stroke="#1b3a6b"/><line x1="${CX+rw}" y1="16" x2="${CX+rw}" y2="28" stroke="#1b3a6b"/>
+  <rect x="${CX-22}" y="12" width="44" height="18" fill="#fff"/>
+  <text x="${CX}" y="26" font-size="13" fill="#1b3a6b" text-anchor="middle">${wLabel}</text>
+  <line x1="8" y1="${sepY}" x2="332" y2="${sepY}" stroke="#1b3a6b" stroke-width="1"/>
+  <text x="12" y="${cy-8}" font-size="15" font-weight="700" fill="#1b3a6b">平面図</text>
+  <text x="12" y="${cy+10}" font-size="11" fill="#4a5a6c">真上から</text>
+  <text x="12" y="${cy+24}" font-size="11" fill="#4a5a6c">見た図</text>
+  <line x1="${CX-rw}" y1="${top+rh}" x2="${CX-rw}" y2="${cy}" stroke="#6b7a8c" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="${CX+rw}" y1="${top+rh}" x2="${CX+rw}" y2="${cy}" stroke="#6b7a8c" stroke-width="1" stroke-dasharray="4 4"/>
+  ${plan(CX, cy, U)}
+  ${planLabel ? `<rect x="${CX+rw/2-20}" y="${cy-25}" width="40" height="18" rx="4" fill="#fff"/>
+  <text x="${CX+rw/2}" y="${cy-11}" font-size="13" fill="#1b3a6b" text-anchor="middle">${planLabel}</text>` : ''}
+</svg>`;
+}
+
+// =====================================================================
+//  円柱
+// =====================================================================
+function makeEnchu(){
+  let R = 3, H = 5;
+  const S = {key:'enchu', name:'円柱', kaitenOK:true, group:new THREE.Group()};
+  const G = S.group; scene.add(G);
+  const M = mats();
+  const NS = 128;
+  // 側面
+  const sideGeo = new THREE.BufferGeometry();
+  const sidePos = new Float32Array((NS+1)*2*3), sideUV = new Float32Array((NS+1)*2*2), idx = [];
+  for(let i=0;i<=NS;i++){ sideUV.set([i/NS,0],(i*2)*2); sideUV.set([i/NS,1],(i*2+1)*2); if(i<NS){ const a=i*2,b=i*2+1,c=i*2+2,d=i*2+3; idx.push(a,c,b,b,c,d); } }
+  sideGeo.setAttribute('position', new THREE.BufferAttribute(sidePos,3));
+  sideGeo.setAttribute('uv', new THREE.BufferAttribute(sideUV,2)); sideGeo.setIndex(idx);
+  const sideMesh = new THREE.Mesh(sideGeo, M.side); sideMesh.renderOrder = 2; sideMesh.frustumCulled = false; G.add(sideMesh);
+  function sidePoint(s, y, t){ const k=(1-t)/R; if(k<1e-5) return [s,y,R]; const f=s*k; return [Math.sin(f)/k, y, R-(1-Math.cos(f))/k]; }
+  const edgeGeo = new THREE.BufferGeometry(); const edgePos = new Float32Array((NS+1)*2*3);
+  edgeGeo.setAttribute('position', new THREE.BufferAttribute(edgePos,3));
+  const sideEdge = new THREE.LineLoop(edgeGeo, lineMat); sideEdge.renderOrder=6; sideEdge.frustumCulled=false; G.add(sideEdge);
+  function updateSide(t){
+    for(let i=0;i<=NS;i++){
+      const s=-PI*R+2*PI*R*i/NS, p0=sidePoint(s,0,t), p1=sidePoint(s,H,t);
+      sidePos.set(p0,(i*2)*3); sidePos.set(p1,(i*2+1)*3); edgePos.set(p0,i*3); edgePos.set(p1,((NS+1)*2-1-i)*3);
+    }
+    sideGeo.attributes.position.needsUpdate = true; sideGeo.computeVertexNormals(); edgeGeo.attributes.position.needsUpdate = true;
+  }
+  // 底面
+  const topDisk = new THREE.Group(), botDisk = new THREE.Group(); G.add(topDisk, botDisk);
+  function buildDisk(g){
+    clearGroup(g);
+    const m = new THREE.Mesh(new THREE.CircleGeometry(R,72), M.base); m.rotation.x=-PI/2; m.position.set(0,0,-R); m.renderOrder=3;
+    const p=[]; for(let i=0;i<=96;i++){ const a=2*PI*i/96; p.push(new THREE.Vector3(R*Math.cos(a),0,-R+R*Math.sin(a))); }
+    const ol = new THREE.Line(new THREE.BufferGeometry().setFromPoints(p), lineMat); ol.renderOrder=6;
+    g.add(m, ol); g.userData.outline = ol;
+  }
+  // 軸と長方形
+  const axis = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color:0xb0302a, transparent:true})); axis.renderOrder=7; G.add(axis);
+  const rectGroup = new THREE.Group(); G.add(rectGroup);
+  const rectFill = new THREE.Mesh(new THREE.PlaneGeometry(1,1), new THREE.MeshBasicMaterial({color:0x8a97a8, transparent:true, opacity:0.18, side:THREE.DoubleSide, depthWrite:false})); rectFill.renderOrder=1;
+  const rectLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(1,0,0),new THREE.Vector3(1,1,0),new THREE.Vector3(0,1,0)]), new THREE.LineBasicMaterial({color:0x5b6b80, transparent:true, opacity:0.6})); rectLine.renderOrder=5;
+  const ribSide = new THREE.Mesh(new THREE.BoxGeometry(0.16,1,0.16), new THREE.MeshBasicMaterial({color:0xc06a20}));
+  const ribTop = new THREE.Mesh(new THREE.BoxGeometry(1,0.16,0.16), new THREE.MeshBasicMaterial({color:0x3f86bd})); const ribBot = ribTop.clone();
+  const ribs = new THREE.Group(); ribs.add(ribSide, ribTop, ribBot); ribs.visible=false; rectGroup.add(rectFill, rectLine, ribs);
+  // 回転体
+  const sweep = new THREE.Group(); G.add(sweep);
+  function updateSweep(psi){
+    clearGroup(sweep); if(psi<=0.001) return;
+    const segs=Math.max(2,Math.ceil(72*psi/(2*PI)));
+    const s=new THREE.Mesh(new THREE.CylinderGeometry(R,R,H,segs,1,true,PI/2,psi), M.swSide); s.position.y=H/2; s.renderOrder=2;
+    const a=new THREE.Mesh(new THREE.CircleGeometry(R,segs,0,psi), M.swBase); a.rotation.x=-PI/2; a.position.y=H; a.renderOrder=3;
+    const b=new THREE.Mesh(new THREE.CircleGeometry(R,segs,0,psi), M.swBase); b.rotation.x=-PI/2; b.renderOrder=3;
+    sweep.add(s,a,b);
+  }
+  // 見取り図の線
+  const VL = makeVisLines(G);
+  function updateOutline(){
+    const v = viewVec(), N=96, fac = th => v.x*Math.cos(th)+v.z*Math.sin(th);   // 側面がこちらを向くか
+    const rim = y => { const p=[]; for(let i=0;i<=N;i++){ const a=2*PI*i/N; p.push(new THREE.Vector3(R*Math.cos(a),y,R*Math.sin(a))); } return p; };
+    const mid = i => 2*PI*(i+0.5)/N;
+    const lines = [
+      {pts:rim(H), vis:i=> v.y>0.01 || fac(mid(i))>0},
+      {pts:rim(0), vis:i=> v.y<-0.01 || fac(mid(i))>0},
+    ];
+    if(Math.abs(cam.el) < 1.55){
+      const f0 = -cam.az, f1 = PI - cam.az;
+      [f0,f1].forEach(a=>{ const x=R*Math.cos(a), z=R*Math.sin(a); lines.push({pts:[new THREE.Vector3(x,0,z),new THREE.Vector3(x,H,z)], vis:()=>true}); });
+    }
+    VL.set(lines);
+  }
+  // 転がす円
+  const roll = new THREE.Group(); roll.visible=false; G.add(roll);
+  const rollDisk = new THREE.Group(); roll.add(rollDisk); let arcMesh=null;
+  function buildRoll(){
+    clearGroup(rollDisk); arcMesh=null;
+    rollDisk.add(new THREE.Mesh(new THREE.CircleGeometry(R,72), M.roll));
+    const p=[]; for(let i=0;i<=96;i++){ const a=2*PI*i/96; p.push(new THREE.Vector3(R*Math.cos(a),R*Math.sin(a),0.02)); }
+    rollDisk.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p), lineMat));
+    const sp = new THREE.Mesh(new THREE.PlaneGeometry(0.12,R), navyFlat); sp.position.set(0,R/2,0.03); rollDisk.add(sp);
+    const mk = new THREE.Mesh(new THREE.CircleGeometry(0.3,24), redFlat); mk.position.set(0,R,0.04); rollDisk.add(mk);
+  }
+  function setRollArc(th){
+    if(arcMesh){ rollDisk.remove(arcMesh); arcMesh.geometry.dispose(); arcMesh=null; }
+    if(th<0.001) return;
+    arcMesh = new THREE.Mesh(new THREE.RingGeometry(R-0.2,R+0.06,Math.max(2,Math.ceil(th*20)),1,PI/2-th,th), navyFlat); arcMesh.position.z=0.035; rollDisk.add(arcMesh);
+  }
+  const trace = new THREE.Mesh(new THREE.PlaneGeometry(1,0.26), navyFlat); trace.visible=false; G.add(trace);
+  const startDot = new THREE.Mesh(new THREE.CircleGeometry(0.3,20), redFlat); startDot.visible=false; G.add(startDot);
+  const endDot = startDot.clone(); G.add(endDot);
+  function setRoll(xc, th){ roll.position.set(xc,-R,R+0.06); rollDisk.rotation.z=th; setRollArc(th); }
+  S.resetRoll = () => { roll.visible=false; trace.visible=false; startDot.visible=false; endDot.visible=false; setRollArc(0); };
+
+  // ラベル
+  const z0 = () => R+0.1;
+  const netWide = () => 2*PI*R > (L.tate.scale.x + L.side.scale.x)*1.25 + 1.2;
+  const L = S.L = {
+    axis:   makeLabel('回転の軸', 13, {color:'#b0302a'}, (w,h)=>[0, H+1.9+h/2, 0]),
+    radius: makeLabel(()=>`半径 ${R}cm`, 13, {}, (w,h)=>[R/2, H+0.25+h/2, 0]),
+    radiusTop: makeLabel(()=>`半径 ${R}cm`, 13, {}, (w,h)=>[R/2, H+0.1, -(0.25+h/2)]),
+    height: makeLabel(()=>`高さ ${H}cm`, 13, {}, (w,h)=>[R+0.35+w/2, H/2, 0]),
+    rect:   makeLabel('回転する前の\n長方形', 12, {color:'#4a5a6c'}, (w,h)=>[R/2, Math.max(h/2+0.2, H*0.38), 0]),
+    baseT:  makeLabel('底面', 14, {border:'#3f86bd'}, ()=>[0, H+R, z0()]),
+    baseB:  makeLabel('底面', 14, {border:'#3f86bd'}, ()=>[0, -R, z0()]),
+    side:   makeLabel('側面', 14, {border:'#c06a20'}, ()=> netWide() ? [PI*R*0.5, H/2, z0()] : [0, H*0.7, z0()]),
+    tate:   makeLabel(()=>`たて ${H}cm`, 13, {}, (w)=> netWide() ? [-PI*R+0.3+w/2, H/2, z0()] : [0, H*0.3, z0()]),
+    yoko:   makeLabel('側面の横の長さ\n＝ ？', 13, {}, (w,h)=>[Math.min(R+0.3+w/2, halfW()-0.2-w/2), H+0.3+h/2, z0()]),
+    yoko2:  makeLabel(()=>`側面の横の長さ\n＝ 円周 ＝ ${piStr(2*R)} cm`, 13, {border:'#1b3a6b'}, (w,h)=>[Math.min(R+0.3+w/2, halfW()-0.2-w/2), H+0.3+h/2, z0()]),
+    rSide:  makeLabel('この辺が回って\n側面になる', 12, {color:'#c06a20'}, (w)=>[R+0.35+w/2, H*0.6, 0]),
+    rBase:  makeLabel('この辺が回って\n底面になる', 12, {color:'#2f6f9f'}, (w,h)=>[R/2+0.5, H+0.4+h/2, 0]),
+  };
+  L.rect.userData.hideIf = (w) => w > R*1.15;
+
+  S.rebuild = () => {
+    buildDisk(topDisk); buildDisk(botDisk); topDisk.position.set(0,H,R); botDisk.position.set(0,0,R);
+    axis.geometry.dispose(); axis.geometry = buildAxisGeo(-1.6, H+1.8);
+    rectFill.scale.set(R,H,1); rectFill.position.set(R/2,H/2,0); rectLine.scale.set(R,H,1);
+    ribSide.scale.y=H; ribSide.position.set(R,H/2,0); ribTop.scale.x=R; ribTop.position.set(R/2,H,0); ribBot.scale.x=R; ribBot.position.set(R/2,0,0);
+    buildRoll(); M.texSide.repeat.set(2*R, H*0.4); M.texBase.repeat.set(R,R);
+    refreshLabelTexts();
+  };
+  S.apply = () => {
+    updateSide(st.t);
+    topDisk.rotation.x = st.open*PI/2; botDisk.rotation.x = -st.open*PI/2;
+    [M.side, M.base].forEach(m=>{ m.opacity=st.cylA; m.depthWrite = st.cylA>0.6; });
+    sideMesh.visible = topDisk.visible = botDisk.visible = st.cylA>0.01;
+    if(roll.visible) botDisk.visible=false;
+    const net = st.t>0.001 || st.open>0.001;
+    sideEdge.visible = net && st.cylA>0.01;
+    topDisk.userData.outline.visible = botDisk.userData.outline.visible = net;
+    const outline = !net && st.cylA>0.01; VL.show(outline); if(outline) updateOutline();
+    rectFill.material.opacity = 0.18*st.rectA + (ribs.visible?0.2:0); rectLine.material.opacity = 0.6*st.rectA;
+    rectGroup.visible = st.rectA>0.01; axis.material.opacity = st.axisA; axis.visible = st.axisA>0.01;
+  };
+  S.VIEW = {
+    mitori: () => ({az:35*PI/180, el:24*PI/180, fh:fitH(2*R+5.5, H+6.5), tx:0, ty:H/2+0.3, tz:0}),
+    ue:     () => ({az:0, el:1.5703, fh:fitH(2*R+3, 2*R+3), tx:0, ty:H/2, tz:0}),
+    shomen: () => ({az:0, el:0, fh:fitH(2*R+6.5, H+5), tx:0, ty:H/2, tz:0}),
+    kaiten: () => ({az:38*PI/180, el:22*PI/180, fh:fitH(2*R+7, H+7), tx:0, ty:H/2+0.3, tz:0}),
+    open:   () => ({az:20*PI/180, el:22*PI/180, fh:fitH(2*R+10, H+11), tx:0, ty:H/2, tz:0}),
+    net:    () => ({az:0, el:0, fh:fitH(2*PI*R+2.2, H+4*R+3), tx:0, ty:H/2, tz:0}),
+    roll:   () => ({az:0, el:0, fh:fitH(2*PI*R+2*R+1.5, H+4*R+3), tx:0, ty:H/2, tz:0}),
+  };
+  S.LB = {
+    mitori: () => [L.axis, L.radius, L.height, L.rect], shomen: () => [L.axis, L.radius, L.height], ue: () => [L.radiusTop],
+    kaitenStart: () => [L.axis, L.rSide, L.rBase], kaitenEnd: () => [L.axis, L.radius, L.height],
+    open: () => [L.baseT, L.baseB], net: () => [L.baseT, L.baseB, L.side, L.tate, L.yoko],
+    rolling: () => [L.baseT, L.side, L.tate, L.yoko], rolled: () => [L.baseT, L.side, L.tate, L.yoko2],
+  };
+  S.TXT = {
+    mitori: () => `<h2>円柱の見取り図</h2>
+      <div class="row"><span class="sw base"></span><div>底面：同じ大きさの円が<b>2つ</b>（上と下）</div></div>
+      <div class="row"><span class="sw side"></span><div>側面：まわりをぐるっと囲む<b>曲面</b></div></div>
+      <div class="sub">赤い一点鎖線が<b>回転の軸</b>。中にうすく見える長方形を、軸のまわりに回すと円柱になる（「回転体」ボタン）。<br>見えない線は点線。指でなぞって、いろいろな向きから見てみよう。</div>`,
+    ue: () => `<h2>真上から見ると</h2><div>円柱を真上から見ると <b class="ans">円</b> に見える。</div><div>この図を <b>平面図</b> という。</div>
+      <div class="sub">円の半径は、底面の半径と同じ ${R}cm。指で少し傾けると、円柱だったことが分かる。</div>`,
+    shomen: () => `<h2>真正面から見ると</h2><div>円柱を真正面から見ると <b class="ans">長方形</b> に見える。</div><div>この図を <b>立面図</b> という。</div>
+      <div class="sub">横の長さは底面の<b>直径</b>（${R}×2＝${2*R}cm）、たての長さは高さ ${H}cm。</div>`,
+    toei: () => `<h2>投影図（立面図と平面図）</h2>
+      <div>上に <b>立面図</b>（正面から見た図）、下に <b>平面図</b>（真上から見た図）をならべる。</div>
+      <div>上と下の図は、<b>点線の位置をそろえて</b>かく。立面図の横の長さ（直径${2*R}cm）＝ 平面図の円の直径。</div>
+      <div class="sub">立面図が長方形、平面図が円 → 円柱。<br>「見取り図」ボタンで立体にもどる。</div>`,
+    kaiten0: () => `<h2>回転体</h2><div>長方形を、<b>回転の軸</b>のまわりに1回転させると……</div>`,
+    kaiten1: () => `<h2>回転体</h2><div>長方形を、回転の軸のまわりに1回転させると <b class="ans">円柱</b> ができる。</div>
+      <div class="row"><span class="sw side"></span><div>軸から<b>はなれた辺</b>（${H}cm）が回って → <b>側面</b></div></div>
+      <div class="row"><span class="sw base"></span><div><b>上と下の辺</b>（${R}cm）が回って → <b>底面</b>（半径${R}cmの円）</div></div>
+      <div class="sub">長方形の横の長さ${R}cmが、円柱の<b>半径</b>になる（直径ではない）。</div>`,
+  };
+  S.rule = '表面積 ＝ 底面積 × 2 ＋ 側面積';
+  S.calcHTML = (step) => {
+    const b=R*R, b2=2*R*R, c=2*R, s=2*R*H, tot=b2+s; let h='';
+    if(step>=1) h += `<div class="row"><span class="sw base"></span><div><b>底面積</b>（円）＝ 半径 × 半径 × π<br>${R} × ${R} × π ＝ <b>${piStr(b)}</b>（cm²）　2枚で <b>${piStr(b2)}</b>（cm²）</div></div>`;
+    if(step>=2) h += `<div class="row"><span class="sw side"></span><div><b>側面積</b>（長方形）＝ たて × 横<br>横 ＝ 底面の<b>円周</b> ＝ 直径 × π ＝ ${c} × π ＝ <b>${piStr(c)}</b><br>${H} × ${piStr(c)} ＝ <b>${piStr(s)}</b>（cm²）</div></div>`;
+    if(step>=3) h += `<div class="dot-sep"></div><div class="row"><span class="sw total"></span><div><b>表面積</b> ＝ ${piStr(b2)} ＋ ${piStr(s)} ＝ <b class="ans">${piStr(tot)}</b>（cm²）</div></div>`;
+    return h;
+  };
+  S.rollBtn = '横の長さ ＝ 円周 を確かめる';
+  S.rollMsg = () => `底面の円をちょうど<b>1回転</b>させると、赤い点が側面の<b>右のはし</b>にぴったり着いた。<br>→ 側面の横の長さ ＝ 底面の<b>円周</b> ＝ ${piStr(2*R)} cm`;
+  S.sliders = () => ({R:{label:'半径',min:1,max:5,val:R}, H:{label:'高さ',min:1,max:9,val:H}});
+  S.setSize = (k, v) => { if(k==='R') R=v; else H=v; S.rebuild(); };
+  S.proj = () => projSVG({W:R, Hh:H, wLabel:`${2*R}cm`, hLabel:`${H}cm`, planLabel:`${R}cm`,
+    elev:(CX,top,U)=>`<rect x="${CX-R*U}" y="${top}" width="${2*R*U}" height="${H*U}" fill="url(#ps)" stroke="#1b3a6b" stroke-width="2.2"/>`,
+    plan:(CX,cy,U)=>`<circle cx="${CX}" cy="${cy}" r="${R*U}" fill="url(#pb)" stroke="#1b3a6b" stroke-width="2.2"/>
+      <line x1="${CX}" y1="${cy}" x2="${CX+R*U}" y2="${cy}" stroke="#1b3a6b" stroke-width="1.6"/><circle cx="${CX}" cy="${cy}" r="2.6" fill="#1b3a6b"/>`});
+  S.foldBack = async (id) => {
+    if(st.t>0 || st.open>0){ showLabels([]); if(!await lerpState(id,{t:0},900)) return false; if(!await lerpState(id,{open:0},600)) return false; }
+    return true;
+  };
+  S.resetKaiten = () => { ribs.visible=false; rectGroup.rotation.y=0; st.psi=0; updateSweep(0); };
+  S.kaitenRun = async (id) => {
+    ribs.visible = true; showLabels(S.LB.kaitenStart());
+    if(!await wait(id,1400)) return false;
+    showLabels([L.axis]);
+    if(!await tween(id, 4200, e=>{ st.psi=e*2*PI; rectGroup.rotation.y=st.psi; updateSweep(st.psi); })) return false;
+    rectGroup.rotation.y = 0; return true;
+  };
+  S.endSweep = () => { st.psi=0; updateSweep(0); };
+  S.netRun = async (id) => {
+    if(!await lerpState(id,{open:1},1100)) return false;
+    showLabels(S.LB.open()); setNet(1);
+    if(!await wait(id,600)) return false;
+    camTo(S.VIEW.net(), 1800);
+    if(!await lerpState(id,{t:1},2200)) return false;
+    return true;
+  };
+  S.rollRun = async (id) => {
+    const x0=-PI*R, len=2*PI*R;
+    roll.visible = true; setRoll(0,0);
+    camTo(S.VIEW.roll(), 800);
+    if(!await tween(id, 900, e=>setRoll(x0*e,0))) return false;
+    startDot.position.set(x0,0,R+0.08); startDot.visible=true; trace.visible=true;
+    if(!await tween(id, 4200, (e,k)=>{ const d=len*k; setRoll(x0+d,d/R); trace.scale.x=Math.max(0.001,d); trace.position.set(x0+d/2,0,R+0.07); })) return false;
+    endDot.position.set(x0+len,0,R+0.08); endDot.visible=true; return true;
+  };
+  S.rebuild();
+  return S;
+}
+
+// =====================================================================
+//  円錐（半径3・母線5・高さ4。答えがきれいになる数に固定）
+// =====================================================================
+function makeEnsui(){
+  const R = 3, LL = 5, H = 4;
+  const PHI = 2*PI*R/LL;          // おうぎ形の中心角（216°）
+  const S = {key:'ensui', name:'円錐', kaitenOK:true, group:new THREE.Group()};
+  const G = S.group; scene.add(G);
+  const M = mats(); M.texSide.repeat.set(6,2); M.texBase.repeat.set(R,R);
+  // 側面：t=0 で円錐、t=1 で地面に広がったおうぎ形。母線はいつも長さ5のまっすぐな線
+  const NS = 128;
+  const sideGeo = new THREE.BufferGeometry();
+  const sidePos = new Float32Array((NS+1)*2*3), sideUV = new Float32Array((NS+1)*2*2), idx=[];
+  for(let i=0;i<=NS;i++){ sideUV.set([i/NS,0],(i*2)*2); sideUV.set([i/NS,1],(i*2+1)*2); if(i<NS){ const a=i*2,b=i*2+1,c=i*2+2,d=i*2+3; idx.push(a,c,b,b,c,d); } }
+  sideGeo.setAttribute('position', new THREE.BufferAttribute(sidePos,3));
+  sideGeo.setAttribute('uv', new THREE.BufferAttribute(sideUV,2)); sideGeo.setIndex(idx);
+  const sideMesh = new THREE.Mesh(sideGeo, M.side); sideMesh.renderOrder=2; sideMesh.frustumCulled=false; G.add(sideMesh);
+  const edgeGeo = new THREE.BufferGeometry(); const edgePos = new Float32Array((NS+3)*3);
+  edgeGeo.setAttribute('position', new THREE.BufferAttribute(edgePos,3));
+  const sideEdge = new THREE.LineLoop(edgeGeo, lineMat); sideEdge.renderOrder=6; sideEdge.frustumCulled=false; G.add(sideEdge);
+  const rho = t => R + (LL-R)*t;
+  function updateSide(t){
+    const r = rho(t), hh = Math.sqrt(Math.max(0, LL*LL - r*r));
+    for(let i=0;i<=NS;i++){
+      const u = -PI*R + 2*PI*R*i/NS, f = u/r;
+      const B = [r*Math.sin(f), 0, r*Math.cos(f)];
+      sidePos.set([0,hh,0], (i*2+1)*3); sidePos.set(B, (i*2)*3);
+      edgePos.set(B, i*3);
+    }
+    edgePos.set([0,hh,0], (NS+1)*3); edgePos.set([0,hh,0], (NS+2)*3);
+    sideGeo.attributes.position.needsUpdate = true; sideGeo.computeVertexNormals();
+    edgeGeo.attributes.position.needsUpdate = true;
+    return {r, hh};
+  }
+  // 底面：正面の点を蝶番にして、前へパタンと返る
+  const disk = new THREE.Group(); G.add(disk);
+  const dm = new THREE.Mesh(new THREE.CircleGeometry(R,72), M.base); dm.rotation.x=-PI/2; dm.position.set(0,0,-R); dm.renderOrder=3;
+  const dpts=[]; for(let i=0;i<=96;i++){ const a=2*PI*i/96; dpts.push(new THREE.Vector3(R*Math.cos(a),0,-R+R*Math.sin(a))); }
+  const dol = new THREE.Line(new THREE.BufferGeometry().setFromPoints(dpts), lineMat); dol.renderOrder=6;
+  disk.add(dm, dol);
+  // 頂点の点
+  const apex = new THREE.Mesh(new THREE.SphereGeometry(0.09,12,8), new THREE.MeshBasicMaterial({color:NAVY})); G.add(apex);
+  // 軸・回転前の直角三角形
+  const axis = new THREE.LineSegments(buildAxisGeo(-1.6, H+1.8), new THREE.LineBasicMaterial({color:0xb0302a, transparent:true})); axis.renderOrder=7; G.add(axis);
+  const triGroup = new THREE.Group(); G.add(triGroup);
+  const triShape = new THREE.Shape([new THREE.Vector2(0,0), new THREE.Vector2(R,0), new THREE.Vector2(0,H)]);
+  const triFill = new THREE.Mesh(new THREE.ShapeGeometry(triShape), new THREE.MeshBasicMaterial({color:0x8a97a8, transparent:true, opacity:0.18, side:THREE.DoubleSide, depthWrite:false})); triFill.renderOrder=1;
+  const triLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(R,0,0),new THREE.Vector3(0,H,0)]), new THREE.LineBasicMaterial({color:0x5b6b80, transparent:true, opacity:0.6})); triLine.renderOrder=5;
+  const ribSide = new THREE.Mesh(new THREE.BoxGeometry(LL,0.16,0.16), new THREE.MeshBasicMaterial({color:0xc06a20}));
+  ribSide.position.set(R/2, H/2, 0); ribSide.rotation.z = Math.atan2(H, -R);
+  const ribBot = new THREE.Mesh(new THREE.BoxGeometry(R,0.16,0.16), new THREE.MeshBasicMaterial({color:0x3f86bd})); ribBot.position.set(R/2,0,0);
+  const ribs = new THREE.Group(); ribs.add(ribSide, ribBot); ribs.visible=false; triGroup.add(triFill, triLine, ribs);
+  // 高さの寸法線
+  const dim = dimLineV(-(R+0.8), 0, H); G.add(dim);
+  // 回転体
+  const sweep = new THREE.Group(); G.add(sweep);
+  function updateSweep(psi){
+    clearGroup(sweep); if(psi<=0.001) return;
+    const segs=Math.max(2,Math.ceil(72*psi/(2*PI)));
+    const s=new THREE.Mesh(new THREE.CylinderGeometry(0,R,H,segs,1,true,PI/2,psi), M.swSide); s.position.y=H/2; s.renderOrder=2;
+    const b=new THREE.Mesh(new THREE.CircleGeometry(R,segs,0,psi), M.swBase); b.rotation.x=-PI/2; b.renderOrder=3;
+    sweep.add(s,b);
+  }
+  // 見取り図の線
+  const VL = makeVisLines(G);
+  function updateOutline(){
+    const v = viewVec(), N=96;
+    const face = th => H*(v.x*Math.cos(th)+v.z*Math.sin(th)) + R*v.y;   // 側面（角度th）がこちらを向くか
+    const rim=[]; for(let i=0;i<=N;i++){ const a=2*PI*i/N; rim.push(new THREE.Vector3(R*Math.cos(a),0,R*Math.sin(a))); }
+    const lines = [{pts:rim, vis:i=> v.y<-0.01 || face(2*PI*(i+0.5)/N)>0}];
+    const hor = Math.hypot(v.x, v.z);
+    if(hor > 1e-3){
+      const q = -R*v.y/(H*hor);                  // 輪郭の母線：sin(th+φ)=q
+      if(Math.abs(q) <= 1){
+        const ph = Math.atan2(v.x, v.z), a1 = Math.asin(q);
+        [a1-ph, PI-a1-ph].forEach(a=> lines.push({pts:[new THREE.Vector3(0,H,0), new THREE.Vector3(R*Math.cos(a),0,R*Math.sin(a))], vis:()=>true}));
+      }
+    }
+    VL.set(lines);
+  }
+  // 転がす円（おうぎ形の弧のまわりを転がる）
+  const roll = new THREE.Group(); roll.visible=false; G.add(roll);
+  const rollDisk = new THREE.Group(); roll.add(rollDisk);
+  { const m = new THREE.Mesh(new THREE.CircleGeometry(R,72), M.roll); m.rotation.x=-PI/2; rollDisk.add(m);
+    const p=[]; for(let i=0;i<=96;i++){ const a=2*PI*i/96; p.push(new THREE.Vector3(R*Math.sin(a),0.02,R*Math.cos(a))); }
+    rollDisk.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p), lineMat));
+    const sp = new THREE.Mesh(new THREE.PlaneGeometry(0.12,R), navyFlat); sp.rotation.x=-PI/2; sp.position.set(0,0.03,R/2); rollDisk.add(sp);
+    const mk = new THREE.Mesh(new THREE.CircleGeometry(0.3,24), redFlat); mk.rotation.x=-PI/2; mk.position.set(0,0.04,R); rollDisk.add(mk); }
+  let arcMesh=null, traceMesh=null;
+  function ringXZ(r0, r1, g0, len, y){   // 方向角 g（(sin g, 0, cos g) の向き）で g0 から len だけの帯
+    const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, Math.max(2,Math.ceil(len*24)), 1, g0-PI/2, len), navyFlat);
+    m.rotation.x = -PI/2; m.position.y = y; return m;
+  }
+  function setRoll(alpha, rel){        // alpha：円の中心の向き、rel：赤い点が接する点から進んだ角
+    const C = LL + R;
+    roll.position.set(C*Math.sin(alpha), 0.06, C*Math.cos(alpha));
+    rollDisk.rotation.y = (alpha + PI) + rel;
+    if(arcMesh){ rollDisk.remove(arcMesh); arcMesh.geometry.dispose(); arcMesh=null; }
+    if(rel > 0.001){ arcMesh = ringXZ(R-0.2, R+0.06, -rel, rel, 0.035); rollDisk.add(arcMesh); }
+  }
+  function setTrace(a0, len){
+    if(traceMesh){ G.remove(traceMesh); traceMesh.geometry.dispose(); traceMesh=null; }
+    if(len > 0.001){ traceMesh = ringXZ(LL-0.06, LL+0.2, a0, len, 0.07); G.add(traceMesh); }
+  }
+  const startDot = new THREE.Mesh(new THREE.CircleGeometry(0.3,20), redFlat); startDot.rotation.x=-PI/2; startDot.visible=false; G.add(startDot);
+  const endDot = startDot.clone(); G.add(endDot);
+  const angMark = ringXZ(0.85, 0.95, -PHI/2, PHI, 0.08); angMark.material = new THREE.MeshBasicMaterial({color:0x4a5a6c, side:THREE.DoubleSide}); G.add(angMark);
+  S.resetRoll = () => { roll.visible=false; startDot.visible=false; endDot.visible=false; setTrace(0,0); };
+
+  // ラベル
+  const deg = 360*R/LL;
+  const L = S.L = {
+    axis:   makeLabel('回転の軸', 13, {color:'#b0302a'}, (w,h)=>[0, H+1.9+h/2, 0]),
+    radius: makeLabel(`半径 ${R}cm`, 13, {}, (w,h)=>[R/2, -0.3-h/2, 0]),
+    radiusTop: makeLabel(`半径 ${R}cm`, 13, {}, (w,h)=>[R/2, H+0.1, -(0.25+h/2)]),
+    boshen: makeLabel(`母線 ${LL}cm`, 13, {}, (w)=>[R/2+0.4+w/2, H/2+0.2, 0]),
+    height: makeLabel(`高さ ${H}cm`, 13, {}, (w)=>[-(R+0.8)-0.3-w/2, H/2, 0]),
+    apexL:  makeLabel('頂点', 13, {}, (w,h)=>[-0.3-w/2, H+0.2, 0]),
+    tri:    makeLabel('回転する前の\n直角三角形', 12, {color:'#4a5a6c'}, (w,h)=>[R/2+0.6+w/2, H*0.2+h/2, 0]),
+    base:   makeLabel('底面', 14, {border:'#3f86bd'}, ()=>[0, 0.2, LL+R]),
+    side:   makeLabel('側面', 14, {border:'#c06a20'}, ()=>[1.7, 0.2, 3.1]),
+    angle:  makeLabel(`中心角\n${deg}°`, 12, {}, (w,h)=>[0, 0.2, 1.15+w/2]),
+    boshenN:makeLabel(`母線\n${LL}cm`, 12, {}, (w,h)=>{ const a=-PHI/2, d=LL*0.55; return [d*Math.sin(a), 0.2, d*Math.cos(a)-0.35-w/2]; }),
+    yoko:   makeLabel('弧の長さ\n＝ ？', 13, {}, (w,h)=>{ const a=PI*0.36, d=LL+0.3; return [d*Math.sin(a)+h/2, 0.2, d*Math.cos(a)+w/2]; }),
+    yoko2:  makeLabel(`弧の長さ\n＝ 底面の円周 ＝ ${piStr(2*R)} cm`, 13, {border:'#1b3a6b'}, (w,h)=>[0, 0.2, -3.0-w/2]),
+    rSide:  makeLabel('この辺（母線）が\n回って側面になる', 12, {color:'#c06a20'}, (w)=>[R/2+0.4+w/2, H/2+0.3, 0]),
+    rBase:  makeLabel('この辺が回って\n底面になる', 12, {color:'#2f6f9f'}, (w,h)=>[R/2+0.3, -0.35-h/2, 0]),
+  };
+  L.tri.userData.hideIf = () => true;   // 三角形は小さいので名前は文で説明する
+
+  S.rebuild = () => {};
+  S.apply = () => {
+    const {hh} = updateSide(st.t);
+    const r = rho(st.t);
+    disk.position.set(0, 0, r); disk.rotation.x = st.open*PI;
+    M.side.opacity = M.base.opacity = st.cylA; M.side.depthWrite = M.base.depthWrite = st.cylA>0.6;
+    sideMesh.visible = disk.visible = st.cylA>0.01;
+    if(roll.visible) disk.visible = false;
+    apex.position.set(0, hh, 0); apex.visible = st.cylA>0.01;
+    const net = st.t>0.001 || st.open>0.001;
+    sideEdge.visible = net && st.cylA>0.01; dol.visible = net;
+    angMark.visible = st.t > 0.98;
+    const outline = !net && st.cylA>0.01; VL.show(outline); if(outline) updateOutline();
+    triFill.material.opacity = 0.18*st.rectA + (ribs.visible?0.2:0); triLine.material.opacity = 0.6*st.rectA;
+    triGroup.visible = st.rectA>0.01; axis.material.opacity = st.axisA; axis.visible = st.axisA>0.01;
+    dim.visible = dimOn;
+  };
+  let dimOn = false;
+  S.VIEW = {
+    mitori: () => ({az:35*PI/180, el:22*PI/180, fh:fitH(2*R+7, H+6.5), tx:-0.4, ty:H/2+0.2, tz:0}),
+    ue:     () => ({az:0, el:1.5703, fh:fitH(2*R+3, 2*R+3), tx:0, ty:H/2, tz:0}),
+    shomen: () => ({az:0, el:0, fh:fitH(2*R+9, H+5), tx:-0.8, ty:H/2, tz:0}),
+    kaiten: () => ({az:38*PI/180, el:22*PI/180, fh:fitH(2*R+8, H+7), tx:0, ty:H/2+0.3, tz:0}),
+    open:   () => ({az:20*PI/180, el:40*PI/180, fh:fitH(2*R+10, H+12), tx:0, ty:H/2, tz:R}),
+    net:    () => ({az:-PI/2, el:1.5703, fh:fitH(14.8, 12.8), tx:0.6, ty:0, tz:4.2}),
+    roll:   () => ({az:-PI/2, el:1.5703, fh:fitH(21.5, 23), tx:0, ty:0, tz:0.7}),
+  };
+  S.LB = {
+    mitori: () => { dimOn = true; return [L.axis, L.radius, L.boshen, L.height, L.apexL]; },
+    shomen: () => { dimOn = true; return [L.axis, L.radius, L.boshen, L.height]; },
+    ue: () => { dimOn = false; return [L.radiusTop]; },
+    kaitenStart: () => { dimOn = false; return [L.axis, L.rSide, L.rBase]; },
+    kaitenEnd: () => { dimOn = true; return [L.axis, L.radius, L.boshen, L.height]; },
+    open: () => { dimOn = false; return [L.base]; },
+    net: () => [L.base, L.side, L.angle, L.boshenN, L.yoko],
+    rolling: () => [L.angle, L.boshenN],
+    rolled: () => [L.angle, L.boshenN, L.yoko2],
+    none: () => { dimOn = false; return []; },
+  };
+  S.TXT = {
+    mitori: () => `<h2>円錐の見取り図</h2>
+      <div class="row"><span class="sw base"></span><div>底面：円が<b>1つ</b></div></div>
+      <div class="row"><span class="sw side"></span><div>側面：<b>曲面</b>（広げると<b>おうぎ形</b>）</div></div>
+      <div class="sub">とがった点が<b>頂点</b>。頂点と底面の円のまわりを結ぶ線を<b>母線</b>という。<br>赤い一点鎖線が<b>回転の軸</b>。中にうすく見える<b>直角三角形</b>を、軸のまわりに回すと円錐になる。</div>`,
+    ue: () => `<h2>真上から見ると</h2><div>円錐を真上から見ると <b class="ans">円</b> に見える（まん中の点が頂点）。</div><div>この図を <b>平面図</b> という。</div>
+      <div class="sub">円の半径は、底面の半径と同じ ${R}cm。</div>`,
+    shomen: () => `<h2>真正面から見ると</h2><div>円錐を真正面から見ると <b class="ans">二等辺三角形</b> に見える。</div><div>この図を <b>立面図</b> という。</div>
+      <div class="sub">底辺は底面の<b>直径</b>（${R}×2＝${2*R}cm）、高さは ${H}cm、等しい2辺は<b>母線</b>（${LL}cm）。</div>`,
+    toei: () => `<h2>投影図（立面図と平面図）</h2>
+      <div>上に <b>立面図</b>（正面から見た図）、下に <b>平面図</b>（真上から見た図）をならべる。</div>
+      <div>上と下の図は、<b>点線の位置をそろえて</b>かく。立面図の底辺（直径${2*R}cm）＝ 平面図の円の直径。</div>
+      <div class="sub">立面図が三角形、平面図が円 → 円錐。（立面図が長方形なら円柱）<br>「見取り図」ボタンで立体にもどる。</div>`,
+    kaiten0: () => `<h2>回転体</h2><div>直角三角形を、<b>回転の軸</b>のまわりに1回転させると……</div>`,
+    kaiten1: () => `<h2>回転体</h2><div>直角三角形を、直角をはさむ辺（${H}cm）を軸にして1回転させると <b class="ans">円錐</b> ができる。</div>
+      <div class="row"><span class="sw side"></span><div><b>ななめの辺</b>（${LL}cm）が回って → <b>側面</b>（この辺が<b>母線</b>）</div></div>
+      <div class="row"><span class="sw base"></span><div><b>下の辺</b>（${R}cm）が回って → <b>底面</b>（半径${R}cmの円）</div></div>
+      <div class="sub">軸にした辺（${H}cm）が、円錐の<b>高さ</b>になる。</div>`,
+  };
+  S.rule = '表面積 ＝ 底面積 ＋ 側面積（底面は1枚）';
+  S.calcHTML = (step) => {
+    let h='';
+    if(step>=1) h += `<div class="row"><span class="sw base"></span><div><b>底面積</b>（円）＝ 半径 × 半径 × π<br>${R} × ${R} × π ＝ <b>${piStr(R*R)}</b>（cm²）</div></div>`;
+    if(step>=2) h += `<div class="row"><span class="sw side"></span><div><b>側面積</b>（半径${LL}のおうぎ形）<br>
+      弧の長さ ＝ 底面の<b>円周</b> ＝ ${2*R} × π ＝ <b>${piStr(2*R)}</b><br>
+      半径${LL}の円の円周は ${2*LL} × π ＝ ${piStr(2*LL)}<br>
+      → おうぎ形は円の ${piStr(2*R)}÷${piStr(2*LL)} ＝ ${fr(R,LL)}（中心角 360°×${fr(R,LL)}＝${deg}°）<br>
+      ${LL} × ${LL} × π × ${fr(R,LL)} ＝ <b>${piStr(LL*R)}</b>（cm²）
+      <div class="dot-sep"></div><div class="sub">【裏技】側面積 ＝ 母線 × 半径 × π ＝ ${LL} × ${R} × π ＝ ${piStr(LL*R)}</div></div></div>`;
+    if(step>=3) h += `<div class="dot-sep"></div><div class="row"><span class="sw total"></span><div><b>表面積</b> ＝ ${piStr(R*R)} ＋ ${piStr(LL*R)} ＝ <b class="ans">${piStr(R*R+LL*R)}</b>（cm²）</div></div>`;
+    return h;
+  };
+  S.rollBtn = '弧の長さ ＝ 円周 を確かめる';
+  S.rollMsg = () => `底面の円がおうぎ形の弧にそってちょうど<b>1回転</b>すると、赤い点が弧の<b>はし</b>にぴったり着いた。<br>→ おうぎ形の弧の長さ ＝ 底面の<b>円周</b> ＝ ${piStr(2*R)} cm`;
+  S.sliders = null;
+  S.proj = () => projSVG({W:R, Hh:H, wLabel:`${2*R}cm`, hLabel:`${H}cm`, planLabel:`${R}cm`,
+    elev:(CX,top,U)=>`<polygon points="${CX-R*U},${top+H*U} ${CX+R*U},${top+H*U} ${CX},${top}" fill="url(#ps)" stroke="#1b3a6b" stroke-width="2.2"/>`,
+    plan:(CX,cy,U)=>`<circle cx="${CX}" cy="${cy}" r="${R*U}" fill="url(#pb)" stroke="#1b3a6b" stroke-width="2.2"/>
+      <line x1="${CX}" y1="${cy}" x2="${CX+R*U}" y2="${cy}" stroke="#1b3a6b" stroke-width="1.6"/><circle cx="${CX}" cy="${cy}" r="3.2" fill="#1b3a6b"/>`});
+  S.foldBack = async (id) => {
+    if(st.t>0 || st.open>0){ showLabels([]); if(!await lerpState(id,{t:0},1000)) return false; if(!await lerpState(id,{open:0},700)) return false; }
+    return true;
+  };
+  S.resetKaiten = () => { ribs.visible=false; triGroup.rotation.y=0; st.psi=0; updateSweep(0); };
+  S.kaitenRun = async (id) => {
+    ribs.visible = true; showLabels(S.LB.kaitenStart());
+    if(!await wait(id,1400)) return false;
+    showLabels([L.axis]);
+    if(!await tween(id, 4200, e=>{ st.psi=e*2*PI; triGroup.rotation.y=st.psi; updateSweep(st.psi); })) return false;
+    triGroup.rotation.y = 0; return true;
+  };
+  S.endSweep = () => { st.psi=0; updateSweep(0); };
+  S.netRun = async (id) => {
+    if(!await lerpState(id,{open:1},1200)) return false;           // ① 底面がパタンと前へ返る
+    showLabels(S.LB.open()); setNet(1);
+    if(!await wait(id,500)) return false;
+    camTo(S.VIEW.net(), 2000);
+    if(!await lerpState(id,{t:1},2400)) return false;              // ② 側面が開いておうぎ形に
+    return true;
+  };
+  S.rollRun = async (id) => {
+    const a0 = -PHI/2, total = PHI;                                 // 弧の左はしから右はしまで
+    roll.visible = true; setRoll(0, 0);
+    camTo(S.VIEW.roll(), 800);
+    if(!await tween(id, 900, e=>setRoll(a0*e, 0))) return false;  // 弧のはしまで動かす
+    startDot.position.set(LL*Math.sin(a0), 0.09, LL*Math.cos(a0)); startDot.visible = true;
+    if(!await tween(id, 4600, (e,k)=>{ const da = total*k; setRoll(a0+da, LL*da/R); setTrace(a0, da); })) return false;
+    endDot.position.set(LL*Math.sin(a0+total), 0.09, LL*Math.cos(a0+total)); endDot.visible = true;
+    return true;
+  };
+  return S;
+}
+
+// =====================================================================
+//  画面の切り替え
+// =====================================================================
+// =====================================================================
+//  角柱・角錐（面を蝶番でつないで、開いたり閉じたりする共通のしくみ）
+// =====================================================================
+function makePoly(cfg){
+  const S = {key:cfg.key, name:cfg.name, kaitenOK:false, group:new THREE.Group()};
+  const G = S.group; scene.add(G);
+  const M = mats();
+  const v3 = a => new THREE.Vector3(a[0],a[1],a[2]);
+  const V = cfg.V.map(v3);
+  const cen = V.reduce((a,b)=>a.clone().add(b), new THREE.Vector3()).multiplyScalar(1/V.length);
+  // 面の情報（外向きの法線・重心）
+  const F = cfg.F.map(f=>{
+    const pts = f.v.map(i=>V[i]);
+    const c = pts.reduce((a,b)=>a.clone().add(b), new THREE.Vector3()).multiplyScalar(1/pts.length);
+    const n = new THREE.Vector3().subVectors(pts[1],pts[0]).cross(new THREE.Vector3().subVectors(pts[2],pts[0])).normalize();
+    if(n.dot(new THREE.Vector3().subVectors(c,cen)) < 0) n.negate();
+    return {...f, pts, c, n, M:new THREE.Matrix4(), M1:null};
+  });
+  // 蝶番（親の面と共有する辺）と、開く角度・向き
+  F.forEach(f=>{
+    if(f.parent < 0) return;
+    const p = F[f.parent], sh = f.v.filter(i=>p.v.includes(i));
+    const a = V[sh[0]], d = new THREE.Vector3().subVectors(V[sh[1]], a).normalize();
+    const phi = Math.acos(Math.max(-1, Math.min(1, p.n.dot(f.n))));
+    const perp = q => { const w = new THREE.Vector3().subVectors(q,a); return w.sub(d.clone().multiplyScalar(w.dot(d))); };
+    const qp = perp(p.c);
+    let best = 1, bestErr = 1e9;
+    [1,-1].forEach(s=>{
+      const r = f.c.clone().sub(a).applyAxisAngle(d, s*phi).add(a);
+      const err = Math.abs(p.n.dot(new THREE.Vector3().subVectors(r, p.c))) + (perp(r).dot(qp) > 0 ? 100 : 0);
+      if(err < bestErr){ bestErr = err; best = s; }
+    });
+    f.hinge = {a, d, ang: best*phi};
+  });
+  function compute(kt, ko){
+    const T = new THREE.Matrix4(), R = new THREE.Matrix4(), Ti = new THREE.Matrix4();
+    F.forEach(f=>{
+      if(f.parent < 0){ f.M.identity(); return; }
+      const k = f.stage === 'open' ? ko : kt;
+      T.makeTranslation(f.hinge.a.x, f.hinge.a.y, f.hinge.a.z);
+      R.makeRotationAxis(f.hinge.d, f.hinge.ang*k);
+      Ti.makeTranslation(-f.hinge.a.x, -f.hinge.a.y, -f.hinge.a.z);
+      f.M.copy(F[f.parent].M).multiply(T).multiply(R).multiply(Ti);
+    });
+  }
+  compute(1,1); F.forEach(f=>f.M1 = f.M.clone()); compute(0,0);
+  // 展開図の広がり
+  const box = {x0:1e9,x1:-1e9,z0:1e9,z1:-1e9};
+  F.forEach(f=>f.pts.forEach(p=>{ const q=p.clone().applyMatrix4(f.M1); box.x0=Math.min(box.x0,q.x); box.x1=Math.max(box.x1,q.x); box.z0=Math.min(box.z0,q.z); box.z1=Math.max(box.z1,q.z); }));
+  S.box = box;
+  const netPt = (fi, p) => { const q = (Array.isArray(p) ? v3(p) : p.clone()).applyMatrix4(F[fi].M1); return [q.x, q.y, q.z]; };
+
+  // 面の形（模様つき）と、開いたときの輪郭
+  F.forEach(f=>{
+    const u = new THREE.Vector3().subVectors(f.pts[1], f.pts[0]).normalize(), w = f.n.clone().cross(u);
+    const pos = [], uv = [], idx = [];
+    f.pts.forEach(p=>{ pos.push(p.x,p.y,p.z); const q = new THREE.Vector3().subVectors(p, f.pts[0]); uv.push(q.dot(u)/2.5, q.dot(w)/2.5); });
+    for(let i=1;i<f.pts.length-1;i++) idx.push(0,i,i+1);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals();
+    f.mesh = new THREE.Mesh(g, f.kind === 'base' ? M.base : M.side); f.mesh.renderOrder = f.kind === 'base' ? 3 : 2;
+    f.mesh.matrixAutoUpdate = false; f.mesh.frustumCulled = false; G.add(f.mesh);
+    const ol = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(f.pts), lineMat); ol.renderOrder = 6;
+    ol.matrixAutoUpdate = false; ol.frustumCulled = false; G.add(ol); f.outline = ol;
+    f.marks = [];
+  });
+  // 面にかく印（直角の印・三角形の高さなど）。面といっしょに動く
+  const markMat = new THREE.LineBasicMaterial({color:0x4a5a6c, depthTest:false, transparent:true});
+  const markDash = new THREE.LineDashedMaterial({color:0x4a5a6c, dashSize:0.18, gapSize:0.12, depthTest:false, transparent:true});
+  (cfg.marks || []).forEach(mk=>{
+    const f = F[mk.face], off = f.n.clone().multiplyScalar(0.03);
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(mk.pts.map(p=>v3(p).add(off))), mk.dash ? markDash : markMat);
+    if(mk.dash) l.computeLineDistances();
+    l.renderOrder = 7; l.matrixAutoUpdate = false; l.frustumCulled = false; G.add(l); f.marks.push(l);
+  });
+  // 見取り図の線（どちらかの面がこちらを向いていれば実線、両方うしろなら点線）
+  const edges = new Map();
+  F.forEach((f,fi)=>f.v.forEach((a,i)=>{ const b = f.v[(i+1)%f.v.length], k = a<b ? a+'-'+b : b+'-'+a; if(!edges.has(k)) edges.set(k, {a, b, faces:[]}); edges.get(k).faces.push(fi); }));
+  const VL = makeVisLines(G);
+  function updateOutline(){
+    const v = viewVec();
+    const lines = [...edges.values()].map(e=>({pts:[V[e.a], V[e.b]], vis:()=> e.faces.some(fi=>F[fi].n.dot(v) > 1e-4)}));
+    (cfg.extra || []).forEach(x=>lines.push({pts:x.map(v3), vis:()=>false}));
+    VL.set(lines);
+  }
+  // 寸法線
+  const dim = cfg.dim ? dimLineV(...cfg.dim) : null; if(dim){ dim.position.z = cfg.dimZ || 0; G.add(dim); }
+  let dimOn = false;
+
+  // 底面をころがす（角柱だけ）
+  const rl = cfg.roll ? (()=>{
+    const seq = cfg.roll, n = seq.length, P = seq.map(i=>[V[i].x, V[i].z]);
+    const len = P.map((p,i)=>{ const q = P[(i+1)%n]; return Math.hypot(q[0]-p[0], q[1]-p[1]); });
+    const zl = P[1][1], x0 = P[1][0] - len[0];
+    const xs = [x0]; for(let i=0;i<n;i++) xs.push(xs[i] + len[i]);
+    const th = P.map((p,i)=>{ const q = P[(i+1)%n]; return -Math.atan2(q[1]-p[1], q[0]-p[0]); });
+    const g = new THREE.BufferGeometry(); const pos = new Float32Array(n*3); g.setAttribute('position', new THREE.BufferAttribute(pos,3));
+    const id = []; for(let i=1;i<n-1;i++) id.push(0,i,i+1); g.setIndex(id);
+    const uvs = new Float32Array(n*2); P.forEach((p,i)=>{ uvs[i*2]=p[0]/2.5; uvs[i*2+1]=p[1]/2.5; }); g.setAttribute('uv', new THREE.BufferAttribute(uvs,2));
+    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({map:M.texBase, side:THREE.DoubleSide})); mesh.frustumCulled = false;
+    const ol = new THREE.LineLoop(g, lineMat); ol.frustumCulled = false; ol.renderOrder = 6;
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.3,20), redFlat); dot.rotation.x = -PI/2;
+    const grp = new THREE.Group(); grp.add(mesh, ol, dot); grp.visible = false; G.add(grp);
+    const trace = new THREE.Mesh(new THREE.PlaneGeometry(1,0.26), navyFlat); trace.rotation.x = -PI/2; trace.visible = false; G.add(trace);
+    const sDot = new THREE.Mesh(new THREE.CircleGeometry(0.3,20), redFlat); sDot.rotation.x = -PI/2; sDot.visible = false; G.add(sDot);
+    const eDot = sDot.clone(); G.add(eDot);
+    const rot = (p, a) => [p[0]*Math.cos(a) - p[1]*Math.sin(a), p[0]*Math.sin(a) + p[1]*Math.cos(a)];
+    function pose(j, f){   // j番目の辺が線の上にある状態から、次の辺へ f だけ倒れた形
+      const jj = Math.min(j, n-1), pv = [xs[jj+1], zl], Pn = P[(jj+1)%n];
+      let a = th[jj];
+      if(jj < n-1 && f > 0){ let dd = th[jj+1] - th[jj]; dd = Math.atan2(Math.sin(dd), Math.cos(dd)); a += f*dd; }
+      P.forEach((p,i)=>{ const q = rot([p[0]-Pn[0], p[1]-Pn[1]], a); pos[i*3] = pv[0]+q[0]; pos[i*3+1] = 0.06; pos[i*3+2] = pv[1]+q[1]; });
+      g.attributes.position.needsUpdate = true;
+      dot.position.set(pos[0], 0.1, pos[2]);
+      const reach = xs[jj+1] - x0;
+      trace.visible = reach > 0.01; trace.scale.x = Math.max(0.001, reach); trace.position.set(x0 + reach/2, 0.08, zl);
+    }
+    return {grp, trace, sDot, eDot, pose, n, x0, zl, total: xs[n]};
+  })() : null;
+  let rolling = false;
+  S.resetRoll = () => { if(!rl) return; rolling = false; rl.grp.visible = false; rl.trace.visible = false; rl.sDot.visible = false; rl.eDot.visible = false; };
+
+  S.rebuild = () => {};
+  S.apply = () => {
+    compute(st.t, st.open);
+    const on = st.cylA > 0.01, net = st.t > 0.001 || st.open > 0.001;
+    M.side.opacity = M.base.opacity = st.cylA; M.side.depthWrite = M.base.depthWrite = st.cylA > 0.6;
+    F.forEach((f,i)=>{
+      f.mesh.matrix.copy(f.M); f.outline.matrix.copy(f.M); f.marks.forEach(m=>{ m.matrix.copy(f.M); m.visible = on && (!m.material.isLineDashedMaterial || dimOn || net); });
+      f.mesh.visible = on && !(rolling && f.parent < 0);
+      f.outline.visible = on && net && !(rolling && f.parent < 0);
+    });
+    const outline = !net && on; VL.show(outline); if(outline) updateOutline();
+    if(dim) dim.visible = dimOn && !net;
+  };
+
+  const ctx = {netPt, box, F, V, setDim:v=>{ dimOn = v; }};
+  const def = cfg.build(ctx);
+  S.L = def.L; S.LB = def.LB; S.TXT = def.TXT; S.rule = def.rule; S.calcHTML = def.calcHTML;
+  S.rollBtn = def.rollBtn || null; S.rollMsg = def.rollMsg || (()=>'');
+  S.sliders = null; S.proj = def.proj;
+  const mx = (box.x0+box.x1)/2, mz = (box.z0+box.z1)/2, bw = box.x1-box.x0, bd = box.z1-box.z0;
+  S.VIEW = Object.assign({
+    net:  () => ({az:0, el:1.5703, fh:fitH(bw+(def.netPadX||3), bd+(def.netPadZ||3)), tx:mx+(def.netDX||0), ty:0, tz:mz+(def.netDZ||0)}),
+    roll: () => ({az:0, el:1.5703, fh:fitH(bw+(def.netPadX||3), bd+(def.rollPadZ||6)), tx:mx+(def.netDX||0), ty:0, tz:mz-(def.rollShiftZ||1.5)}),
+  }, def.VIEW);
+  S.foldBack = async (id) => {
+    if(st.t>0 || st.open>0){ showLabels([]); if(!await lerpState(id,{t:0},1000)) return false; if(!await lerpState(id,{open:0},600)) return false; }
+    return true;
+  };
+  S.resetKaiten = () => {}; S.kaitenRun = async () => true; S.endSweep = () => {};
+  S.netRun = async (id) => {
+    if(def.hasOpen){ if(!await lerpState(id,{open:1},1100)) return false; }
+    showLabels(S.LB.open()); setNet(1);
+    if(!await wait(id,500)) return false;
+    camTo(S.VIEW.net(), 2000);
+    if(!await lerpState(id,{t:1},2400)) return false;
+    return true;
+  };
+  S.rollRun = async (id) => {
+    if(!rl) return true;
+    rolling = true; rl.grp.visible = true; rl.pose(0,0);
+    camTo(S.VIEW.roll(), 800);
+    rl.sDot.position.set(rl.x0, 0.09, rl.zl); rl.sDot.visible = true;
+    if(!await wait(id, 900)) return false;
+    if(!await tween(id, 1400*(rl.n-1), (e,k)=>{ const u = k*(rl.n-1), j = Math.min(rl.n-2, Math.floor(u)); rl.pose(j, u-j); })) return false;
+    rl.pose(rl.n-1, 0);
+    rl.eDot.position.set(rl.x0+rl.total, 0.09, rl.zl); rl.eDot.visible = true;
+    return true;
+  };
+  return S;
+}
+
+// ===== 角柱を作る：底面の多角形（手前の辺が先頭、外まわりの順）と高さから =====
+function prismCfg(key, name, base, h){
+  const n = base.length;
+  const V = [...base.map(p=>[p[0],0,p[1]]), ...base.map(p=>[p[0],h,p[1]])];
+  const F = [{v:base.map((_,i)=>i), kind:'base', parent:-1}];
+  const side = i => [i, (i+1)%n, n+(i+1)%n, n+i];
+  F.push({v:side(0), kind:'side', parent:0});                          // 1：手前の側面
+  const right = Math.ceil((n-1)/2), left = n-1-right;
+  let prev = 1; for(let i=1;i<=right;i++){ F.push({v:side(i), kind:'side', parent:prev}); prev = F.length-1; }
+  prev = 1; for(let i=n-1;i>n-1-left;i--){ F.push({v:side(i), kind:'side', parent:prev}); prev = F.length-1; }
+  F.push({v:base.map((_,i)=>n+i), kind:'base', parent:1, stage:'open'});   // 上の底面は手前の側面につく
+  const roll = []; for(let i=0;i<n;i++) roll.push((n-left+i)%n);
+  return {key, name, V, F, roll};
+}
+
+// =====================================================================
+//  三角柱（底面は 3・4・5 の直角三角形、高さ6）
+// =====================================================================
+function makeSankakuchu(){
+  const H = 6;
+  const cfg = prismCfg('sankakuchu', '三角柱', [[-2,1],[2,1],[-2,-2]], H);
+  cfg.marks = [
+    {face:0, pts:[[-1.45,0,1],[-1.45,0,0.45],[-2,0,0.45]]},
+    {face:cfg.F.length-1, pts:[[-1.45,H,1],[-1.45,H,0.45],[-2,H,0.45]]},
+  ];
+  cfg.build = ({netPt, box, setDim}) => {
+    const out = (w,h) => 0.3 + w/2;
+    const L = {
+      a4:   makeLabel('4cm', 13, {}, (w,h)=>[0, -0.3-h/2, 1]),
+      a3:   makeLabel('3cm', 13, {}, (w,h)=>[-2-0.3-w/2, 0, -0.5]),
+      a5:   makeLabel('5cm', 13, {}, (w,h)=>{ const d=0.35+w/2; return [0.6*d, H+0.15, -0.5-0.8*d]; }),
+      hgt:  makeLabel(`高さ ${H}cm`, 13, {}, (w)=>[2+0.35+w/2, H/2, 1]),
+      top4: makeLabel('4cm', 13, {}, (w,h)=>[0, H+0.1, 1+0.25+h/2]),
+      top3: makeLabel('3cm', 13, {}, (w,h)=>[-2-0.3-w/2, H+0.1, -0.5]),
+      baseT:makeLabel('底面', 14, {border:'#3f86bd'}, ()=>[-1.1, 0.2, -0.3]),
+      baseB:makeLabel('底面', 14, {border:'#3f86bd'}, ()=>netPt(cfg.F.length-1, [-1.1, H, -0.3])),
+      side: makeLabel('側面', 14, {border:'#c06a20'}, ()=>[0, 0.2, 1+H*0.32]),
+      tate: makeLabel(`たて ${H}cm`, 13, {}, (w)=>[box.x0-0.3-w/2, 0.2, 1+H/2]),
+      e3:   makeLabel('3cm', 12, {}, (w,h)=>[-3.5, 0.2, 1+H-0.25-h/2]),
+      e4:   makeLabel('4cm', 12, {}, (w,h)=>[0, 0.2, 1+H-0.25-h/2]),
+      e5:   makeLabel('5cm', 12, {}, (w,h)=>[4.5, 0.2, 1+H-0.25-h/2]),
+      yoko: makeLabel('側面の横の長さ\n＝ ？', 13, {}, (w,h)=>[Math.max(2.4+w/2, 4.5), 0.2, 1+H+0.3+h/2]),
+      yoko2:makeLabel('側面の横の長さ\n＝ 底面のまわり\n＝ 3＋4＋5 ＝ 12cm', 13, {border:'#1b3a6b'}, (w,h)=>[Math.max(2.4+w/2, 4.5), 0.2, 1+H+0.3+h/2]),
+    };
+    return {
+      L, hasOpen:true,
+      LB: {
+        mitori: () => [L.a4, L.a3, L.a5, L.hgt], shomen: () => [L.a4, L.hgt], ue: () => [L.top4, L.top3],
+        kaitenStart: () => [], kaitenEnd: () => [],
+        open: () => [L.baseT], net: () => [L.baseT, L.baseB, L.side, L.tate, L.e3, L.e4, L.e5, L.yoko],
+        rolling: () => [L.baseB, L.side, L.tate], rolled: () => [L.baseB, L.side, L.tate, L.yoko2], none: () => [],
+      },
+      VIEW: {
+        mitori: () => ({az:35*PI/180, el:24*PI/180, fh:fitH(10, H+5), tx:0.3, ty:H/2, tz:0}),
+        ue:     () => ({az:0, el:1.5703, fh:fitH(9, 7), tx:-0.3, ty:H/2, tz:-0.5}),
+        shomen: () => ({az:0, el:0, fh:fitH(11, H+4), tx:0.8, ty:H/2, tz:0}),
+        kaiten: () => ({az:35*PI/180, el:24*PI/180, fh:fitH(10, H+5), tx:0.3, ty:H/2, tz:0}),
+        open:   () => ({az:20*PI/180, el:35*PI/180, fh:fitH(16, H+12), tx:0, ty:H/2, tz:2}),
+      },
+      netPadX: 6, netDX: -1.5,
+      TXT: {
+        mitori: () => `<h2>三角柱の見取り図</h2>
+          <div class="row"><span class="sw base"></span><div>底面：同じ形の<b>三角形</b>が<b>2つ</b>（上と下）</div></div>
+          <div class="row"><span class="sw side"></span><div>側面：<b>長方形</b>が<b>3つ</b></div></div>
+          <div class="sub">この三角柱の底面は、3cm・4cm・5cmの<b>直角三角形</b>。見えない辺は点線。<br>面5・辺9・頂点6。指でなぞって、いろいろな向きから見てみよう。</div>`,
+        ue: () => `<h2>真上から見ると</h2><div>三角柱を真上から見ると <b class="ans">三角形</b> に見える。</div><div>この図を <b>平面図</b> という。</div>
+          <div class="sub">見えている三角形は、底面と同じ形（直角三角形）。</div>`,
+        shomen: () => `<h2>真正面から見ると</h2><div>三角柱を真正面から見ると <b class="ans">長方形</b> に見える。</div><div>この図を <b>立面図</b> という。</div>
+          <div class="sub">横は底面の辺 4cm、たては高さ ${H}cm。うしろの辺は、手前の辺と重なって見えない。</div>`,
+        toei: () => `<h2>投影図（立面図と平面図）</h2>
+          <div>上に <b>立面図</b>（正面から見た図）、下に <b>平面図</b>（真上から見た図）をならべる。</div>
+          <div>立面図の横の長さ（4cm）＝ 平面図の手前の辺。点線で位置をそろえる。</div>
+          <div class="sub">立面図が長方形、平面図が三角形 → 三角柱。（平面図が円なら円柱）<br>「見取り図」ボタンで立体にもどる。</div>`,
+        noKaiten: () => `<h2>三角柱は回転体ではない</h2>
+          <div>回転体は、平面図形を<b>回転の軸</b>のまわりに1回転させてできる立体。まわりは<b>曲面</b>になる。</div>
+          <div>三角柱の側面は平らな<b>長方形</b>なので、回してもできない。</div>
+          <div class="sub">回転体は、円柱・円錐・球で確かめよう。</div>`,
+      },
+      rule: '表面積 ＝ 底面積 × 2 ＋ 側面積',
+      calcHTML: (step) => {
+        let h = '';
+        if(step>=1) h += `<div class="row"><span class="sw base"></span><div><b>底面積</b>（直角三角形）＝ 底辺 × 高さ × ${fr(1,2)}<br>4 × 3 × ${fr(1,2)} ＝ <b>6</b>（cm²）　2枚で <b>12</b>（cm²）</div></div>`;
+        if(step>=2) h += `<div class="row"><span class="sw side"></span><div><b>側面積</b>（3つの長方形は、つなぐと<b>1つの長方形</b>）＝ たて × 横<br>横 ＝ 底面の<b>まわりの長さ</b> ＝ 3 ＋ 4 ＋ 5 ＝ <b>12</b><br>${H} × 12 ＝ <b>72</b>（cm²）</div></div>`;
+        if(step>=3) h += `<div class="dot-sep"></div><div class="row"><span class="sw total"></span><div><b>表面積</b> ＝ 12 ＋ 72 ＝ <b class="ans">84</b>（cm²）</div></div>`;
+        return h;
+      },
+      rollBtn: '横の長さ ＝ 底面のまわり を確かめる',
+      rollMsg: () => `底面の三角形を、辺から辺へ<b>ころがして1周</b>させると、赤い点が側面の<b>右のはし</b>にぴったり着いた。<br>→ 側面の横の長さ ＝ 底面の<b>まわりの長さ</b> ＝ 3＋4＋5 ＝ 12cm`,
+      proj: () => projSVG({W:2, Hh:H, wLabel:'4cm', hLabel:`${H}cm`, axis:false, planLabel:null,
+        elev:(CX,top,U)=>`<rect x="${CX-2*U}" y="${top}" width="${4*U}" height="${H*U}" fill="url(#ps)" stroke="#1b3a6b" stroke-width="2.2"/>`,
+        plan:(CX,cy,U)=>{ const X=x=>CX+x*U, Z=z=>cy+(z+0.5)*U;
+          return `<polygon points="${X(-2)},${Z(1)} ${X(2)},${Z(1)} ${X(-2)},${Z(-2)}" fill="url(#pb)" stroke="#1b3a6b" stroke-width="2.2"/>
+          <polyline points="${X(-1.55)},${Z(1)} ${X(-1.55)},${Z(0.55)} ${X(-2)},${Z(0.55)}" fill="none" stroke="#1b3a6b" stroke-width="1.2"/>
+          <text x="${X(0)}" y="${Z(1)+18}" font-size="13" fill="#1b3a6b" text-anchor="middle">4cm</text>
+          <text x="${X(-2)-8}" y="${Z(-0.5)+5}" font-size="13" fill="#1b3a6b" text-anchor="end">3cm</text>
+          <text x="${X(0.3)}" y="${Z(-0.8)}" font-size="13" fill="#1b3a6b">5cm</text>`; }}),
+    };
+  };
+  return makePoly(cfg);
+}
+
+// =====================================================================
+//  四角柱（底面は1辺4の正方形、高さ6）
+// =====================================================================
+function makeShikakuchu(){
+  const H = 6, A = 4;
+  const cfg = prismCfg('shikakuchu', '四角柱', [[-2,2],[2,2],[2,-2],[-2,-2]], H);
+  cfg.build = ({netPt, box}) => {
+    const L = {
+      a4:   makeLabel('4cm', 13, {}, (w,h)=>[0, -0.3-h/2, 2]),
+      a4r:  makeLabel('4cm', 13, {}, (w,h)=>[2+0.3+w/2, 0, 0]),
+      hgt:  makeLabel(`高さ ${H}cm`, 13, {}, (w)=>[-2-0.35-w/2, H/2, 2]),
+      top4: makeLabel('4cm', 13, {}, (w,h)=>[0, H+0.1, 2+0.25+h/2]),
+      top4r:makeLabel('4cm', 13, {}, (w,h)=>[2+0.3+w/2, H+0.1, 0]),
+      baseT:makeLabel('底面', 14, {border:'#3f86bd'}, ()=>[0, 0.2, 0]),
+      baseB:makeLabel('底面', 14, {border:'#3f86bd'}, ()=>netPt(cfg.F.length-1, [0, H, 0])),
+      side: makeLabel('側面', 14, {border:'#c06a20'}, ()=>[0, 0.2, 2+H*0.32]),
+      tate: makeLabel(`たて ${H}cm`, 13, {}, (w)=>[box.x0-0.3-w/2, 0.2, 2+H/2]),
+      e:    [-4,0,4,8].map(x=>makeLabel('4cm', 12, {}, (w,h)=>[x, 0.2, 2+H-0.25-h/2])),
+      yoko: makeLabel('側面の横の長さ\n＝ ？', 13, {}, (w,h)=>[Math.max(2.4+w/2, 6), 0.2, 2+H+0.3+h/2]),
+      yoko2:makeLabel('側面の横の長さ\n＝ 底面のまわり\n＝ 4×4 ＝ 16cm', 13, {border:'#1b3a6b'}, (w,h)=>[Math.max(2.4+w/2, 6), 0.2, 2+H+0.3+h/2]),
+    };
+    return {
+      L, hasOpen:true,
+      LB: {
+        mitori: () => [L.a4, L.a4r, L.hgt], shomen: () => [L.a4, L.hgt], ue: () => [L.top4, L.top4r],
+        kaitenStart: () => [], kaitenEnd: () => [],
+        open: () => [L.baseT], net: () => [L.baseT, L.baseB, L.side, L.tate, ...L.e, L.yoko],
+        rolling: () => [L.baseB, L.side, L.tate], rolled: () => [L.baseB, L.side, L.tate, L.yoko2], none: () => [],
+      },
+      VIEW: {
+        mitori: () => ({az:35*PI/180, el:24*PI/180, fh:fitH(11, H+5), tx:0, ty:H/2, tz:0}),
+        ue:     () => ({az:0, el:1.5703, fh:fitH(9, 8), tx:0.4, ty:H/2, tz:0}),
+        shomen: () => ({az:0, el:0, fh:fitH(12, H+4), tx:0, ty:H/2, tz:0}),
+        kaiten: () => ({az:35*PI/180, el:24*PI/180, fh:fitH(11, H+5), tx:0, ty:H/2, tz:0}),
+        open:   () => ({az:20*PI/180, el:35*PI/180, fh:fitH(18, H+13), tx:0, ty:H/2, tz:3}),
+      },
+      netPadX: 6, netDX: -1.5,
+      TXT: {
+        mitori: () => `<h2>四角柱の見取り図</h2>
+          <div class="row"><span class="sw base"></span><div>底面：同じ形の<b>四角形</b>（ここでは正方形）が<b>2つ</b></div></div>
+          <div class="row"><span class="sw side"></span><div>側面：<b>長方形</b>が<b>4つ</b></div></div>
+          <div class="sub">見えない辺は点線。面6・辺12・頂点8。<br>指でなぞって、いろいろな向きから見てみよう。</div>`,
+        ue: () => `<h2>真上から見ると</h2><div>四角柱を真上から見ると <b class="ans">正方形</b> に見える。</div><div>この図を <b>平面図</b> という。</div>
+          <div class="sub">見えている正方形は、底面と同じ形（1辺${A}cm）。</div>`,
+        shomen: () => `<h2>真正面から見ると</h2><div>四角柱を真正面から見ると <b class="ans">長方形</b> に見える。</div><div>この図を <b>立面図</b> という。</div>
+          <div class="sub">横は底面の辺 ${A}cm、たては高さ ${H}cm。</div>`,
+        toei: () => `<h2>投影図（立面図と平面図）</h2>
+          <div>上に <b>立面図</b>、下に <b>平面図</b> をならべ、点線で位置をそろえる。</div>
+          <div class="sub">立面図が長方形、平面図が四角形 → 四角柱。<br>（平面図が三角形なら三角柱、円なら円柱）<br>「見取り図」ボタンで立体にもどる。</div>`,
+        noKaiten: () => `<h2>四角柱は回転体ではない</h2>
+          <div>回転体は、平面図形を<b>回転の軸</b>のまわりに1回転させてできる立体。まわりは<b>曲面</b>になる。</div>
+          <div>四角柱の側面は平らな<b>長方形</b>なので、回してもできない。</div>
+          <div class="sub">長方形を回すと、四角柱ではなく<b>円柱</b>になる。円柱で確かめよう。</div>`,
+      },
+      rule: '表面積 ＝ 底面積 × 2 ＋ 側面積',
+      calcHTML: (step) => {
+        let h = '';
+        if(step>=1) h += `<div class="row"><span class="sw base"></span><div><b>底面積</b>（正方形）＝ 1辺 × 1辺<br>${A} × ${A} ＝ <b>16</b>（cm²）　2枚で <b>32</b>（cm²）</div></div>`;
+        if(step>=2) h += `<div class="row"><span class="sw side"></span><div><b>側面積</b>（4つの長方形は、つなぐと<b>1つの長方形</b>）＝ たて × 横<br>横 ＝ 底面の<b>まわりの長さ</b> ＝ ${A} × 4 ＝ <b>16</b><br>${H} × 16 ＝ <b>96</b>（cm²）</div></div>`;
+        if(step>=3) h += `<div class="dot-sep"></div><div class="row"><span class="sw total"></span><div><b>表面積</b> ＝ 32 ＋ 96 ＝ <b class="ans">128</b>（cm²）</div></div>`;
+        return h;
+      },
+      rollBtn: '横の長さ ＝ 底面のまわり を確かめる',
+      rollMsg: () => `底面の正方形を、辺から辺へ<b>ころがして1周</b>させると、赤い点が側面の<b>右のはし</b>にぴったり着いた。<br>→ 側面の横の長さ ＝ 底面の<b>まわりの長さ</b> ＝ 4×4 ＝ 16cm`,
+      proj: () => projSVG({W:2, Hh:H, wLabel:'4cm', hLabel:`${H}cm`, axis:false, planLabel:null,
+        elev:(CX,top,U)=>`<rect x="${CX-2*U}" y="${top}" width="${4*U}" height="${H*U}" fill="url(#ps)" stroke="#1b3a6b" stroke-width="2.2"/>`,
+        plan:(CX,cy,U)=>`<rect x="${CX-2*U}" y="${cy-2*U}" width="${4*U}" height="${4*U}" fill="url(#pb)" stroke="#1b3a6b" stroke-width="2.2"/>
+          <text x="${CX}" y="${cy+2*U+18}" font-size="13" fill="#1b3a6b" text-anchor="middle">4cm</text>`}),
+    };
+  };
+  return makePoly(cfg);
+}
+
+// =====================================================================
+//  四角錐（底面は1辺6の正方形、高さ4、側面の三角形の高さ5）
+// =====================================================================
+function makeShikakusui(){
+  const A = 6, H = 4, SL = 5;
+  const V = [[-3,0,3],[3,0,3],[3,0,-3],[-3,0,-3],[0,H,0]];
+  const F = [{v:[0,1,2,3], kind:'base', parent:-1}];
+  for(let i=0;i<4;i++) F.push({v:[i,(i+1)%4,4], kind:'side', parent:0});
+  const cfg = {key:'shikakusui', name:'四角錐', V, F,
+    marks:[{face:1, pts:[[0,H,0],[0,0,3]], dash:true}],
+    extra:[[[0,H,0],[0,0,0]]],
+    dim:[-(3+0.8), 0, H]};
+  cfg.build = ({netPt, setDim, F}) => {
+    const L = {
+      a6:   makeLabel(`${A}cm`, 13, {}, (w,h)=>[0, -0.3-h/2, 3]),
+      hgt:  makeLabel(`高さ\n${H}cm`, 13, {}, (w)=>[-(3+0.8)-0.3-w/2, H/2, 0]),
+      sl:   makeLabel(`${SL}cm`, 13, {color:'#4a5a6c'}, (w)=>[0.45+w/2, H*0.3, 3*0.7]),
+      apexL:makeLabel('頂点', 13, {}, (w,h)=>[0, H+0.3+h/2, 0]),
+      top6: makeLabel(`${A}cm`, 13, {}, (w,h)=>[0, 0.1, 3+0.25+h/2]),
+      base: makeLabel('底面', 14, {border:'#3f86bd'}, ()=>[0, 0.2, -1.2]),
+      side: makeLabel('側面', 14, {border:'#c06a20'}, ()=>netPt(2, F[2].c)),
+      n6:   makeLabel(`${A}cm`, 12, {}, (w,h)=>[0, 0.2, 3-0.25-h/2]),
+      n5:   makeLabel(`三角形の高さ\n${SL}cm`, 12, {color:'#4a5a6c'}, (w,h)=>[2.3+w/2, 0.2, 3+SL*0.62]),
+    };
+    return {
+      L, hasOpen:false,
+      LB: {
+        mitori: () => { setDim(true); return [L.a6, L.hgt, L.sl, L.apexL]; },
+        shomen: () => { setDim(true); return [L.a6, L.hgt]; },
+        ue: () => { setDim(false); return [L.top6]; },
+        kaitenStart: () => [], kaitenEnd: () => [],
+        open: () => { setDim(false); return [L.base]; }, net: () => [L.base, L.side, L.n6, L.n5],
+        rolling: () => [], rolled: () => [], none: () => { setDim(false); return []; },
+      },
+      VIEW: {
+        mitori: () => ({az:30*PI/180, el:27*PI/180, fh:fitH(13, H+6), tx:-0.6, ty:H/2, tz:0}),
+        ue:     () => ({az:0, el:1.5703, fh:fitH(11, 11), tx:0, ty:H/2, tz:0.4}),
+        shomen: () => ({az:0, el:0, fh:fitH(14, H+5), tx:-0.8, ty:H/2, tz:0}),
+        kaiten: () => ({az:30*PI/180, el:27*PI/180, fh:fitH(13, H+6), tx:-0.6, ty:H/2, tz:0}),
+        open:   () => ({az:20*PI/180, el:50*PI/180, fh:fitH(17, 17), tx:0, ty:1, tz:0}),
+      },
+      netPadX: 2, netPadZ: 2,
+      TXT: {
+        mitori: () => `<h2>四角錐の見取り図</h2>
+          <div class="row"><span class="sw base"></span><div>底面：<b>四角形</b>（ここでは正方形）が<b>1つ</b></div></div>
+          <div class="row"><span class="sw side"></span><div>側面：<b>三角形</b>が<b>4つ</b></div></div>
+          <div class="sub">とがった点が<b>頂点</b>。面5・辺8・頂点5。<br>立体の<b>高さ</b>（${H}cm）と、側面の<b>三角形の高さ</b>（${SL}cm）はちがう。</div>`,
+        ue: () => `<h2>真上から見ると</h2><div>四角錐を真上から見ると <b class="ans">正方形</b> に見える。</div><div>この図を <b>平面図</b> という。</div>
+          <div class="sub">まん中の点が頂点。頂点から4つの角へ、辺がのびて見える。</div>`,
+        shomen: () => `<h2>真正面から見ると</h2><div>四角錐を真正面から見ると <b class="ans">二等辺三角形</b> に見える。</div><div>この図を <b>立面図</b> という。</div>
+          <div class="sub">底辺は ${A}cm、高さは ${H}cm（立体の高さ）。</div>`,
+        toei: () => `<h2>投影図（立面図と平面図）</h2>
+          <div>上に <b>立面図</b>、下に <b>平面図</b> をならべ、点線で位置をそろえる。</div>
+          <div class="sub">立面図が三角形、平面図が四角形 → 四角錐。<br>（立面図が三角形で平面図が円なら円錐）<br>「見取り図」ボタンで立体にもどる。</div>`,
+        noKaiten: () => `<h2>四角錐は回転体ではない</h2>
+          <div>回転体は、平面図形を<b>回転の軸</b>のまわりに1回転させてできる立体。まわりは<b>曲面</b>になる。</div>
+          <div>四角錐の側面は平らな<b>三角形</b>なので、回してもできない。</div>
+          <div class="sub">直角三角形を回すと、四角錐ではなく<b>円錐</b>になる。円錐で確かめよう。</div>`,
+      },
+      rule: '表面積 ＝ 底面積 ＋ 側面積（底面は1枚）',
+      calcHTML: (step) => {
+        let h = '';
+        if(step>=1) h += `<div class="row"><span class="sw base"></span><div><b>底面積</b>（正方形）＝ 1辺 × 1辺<br>${A} × ${A} ＝ <b>36</b>（cm²）</div></div>`;
+        if(step>=2) h += `<div class="row"><span class="sw side"></span><div><b>側面積</b>（三角形が4つ）<br>三角形1つ ＝ 底辺 × 高さ × ${fr(1,2)} ＝ ${A} × ${SL} × ${fr(1,2)} ＝ <b>15</b><br>4つで 15 × 4 ＝ <b>60</b>（cm²）
+          <div class="sub">三角形の高さは <b>${SL}cm</b>。立体の高さ ${H}cm を使わない。</div></div></div>`;
+        if(step>=3) h += `<div class="dot-sep"></div><div class="row"><span class="sw total"></span><div><b>表面積</b> ＝ 36 ＋ 60 ＝ <b class="ans">96</b>（cm²）</div></div>`;
+        return h;
+      },
+      proj: () => projSVG({W:3, Hh:H, wLabel:`${A}cm`, hLabel:`${H}cm`, axis:false, planLabel:null,
+        elev:(CX,top,U)=>`<polygon points="${CX-3*U},${top+H*U} ${CX+3*U},${top+H*U} ${CX},${top}" fill="url(#ps)" stroke="#1b3a6b" stroke-width="2.2"/>`,
+        plan:(CX,cy,U)=>`<rect x="${CX-3*U}" y="${cy-3*U}" width="${6*U}" height="${6*U}" fill="url(#pb)" stroke="#1b3a6b" stroke-width="2.2"/>
+          <line x1="${CX-3*U}" y1="${cy-3*U}" x2="${CX+3*U}" y2="${cy+3*U}" stroke="#1b3a6b" stroke-width="2"/>
+          <line x1="${CX+3*U}" y1="${cy-3*U}" x2="${CX-3*U}" y2="${cy+3*U}" stroke="#1b3a6b" stroke-width="2"/>
+          <circle cx="${CX}" cy="${cy}" r="3.2" fill="#1b3a6b"/>
+          <text x="${CX}" y="${cy+3*U+18}" font-size="13" fill="#1b3a6b" text-anchor="middle">${A}cm</text>`}),
+    };
+  };
+  return makePoly(cfg);
+}
+
+// =====================================================================
+//  三角錐（1辺6cmの正方形の紙を折ってできる三角錐。展開図が正方形になる）
+//  頂点Oで3つの辺が直角に交わる：OE＝3、OF＝3、OD＝6
+// =====================================================================
+function makeSankakusui(){
+  const V = [[1,0,1],[-2,0,1],[1,0,-2],[1,6,1]];   // O, E, F, D
+  const F = [
+    {v:[0,1,2], kind:'base', parent:-1},   // 底面 OEF（直角二等辺三角形）
+    {v:[3,1,2], kind:'side', parent:0},    // DEF（展開図のまん中の三角形）
+    {v:[0,3,1], kind:'side', parent:1},    // ODE（手前）
+    {v:[0,3,2], kind:'side', parent:1},    // ODF（右）
+  ];
+  const cfg = {key:'sankakusui', name:'三角錐', V, F, marks:[
+    {face:0, pts:[[0.5,0,1],[0.5,0,0.5],[1,0,0.5]]},
+    {face:2, pts:[[0.5,0,1],[0.5,0.5,1],[1,0.5,1]]},
+    {face:3, pts:[[1,0,0.5],[1,0.5,0.5],[1,0.5,1]]},
+  ]};
+  cfg.build = ({netPt, box, F}) => {
+    const sq = box.x1 - box.x0;
+    const L = {
+      e3:   makeLabel('3cm', 13, {}, (w,h)=>[-0.5, -0.3-h/2, 1]),
+      f3:   makeLabel('3cm', 13, {}, (w,h)=>[1+0.3+w/2, 0, -0.5]),
+      d6:   makeLabel('6cm', 13, {}, (w)=>[1+0.35+w/2, 3, 1]),
+      top3a:makeLabel('3cm', 13, {}, (w,h)=>[-0.5, 0.1, 1+0.25+h/2]),
+      top3b:makeLabel('3cm', 13, {}, (w,h)=>[1+0.3+w/2, 0.1, -0.5]),
+      base: makeLabel('底面', 14, {border:'#3f86bd'}, ()=>[0.1, 0.2, 0.1]),
+      side: makeLabel('側面', 14, {border:'#c06a20'}, ()=>netPt(1, F[1].c)),
+      sqW:  makeLabel('6cm', 12, {}, (w,h)=>[(box.x0+box.x1)/2, 0.2, box.z1+0.25+h/2]),
+      sqH:  makeLabel('6cm', 12, {}, (w,h)=>[box.x1+0.3+w/2, 0.2, (box.z0+box.z1)/2]),
+      sqN:  makeLabel('展開図は\n1辺6cmの正方形', 12, {border:'#1b3a6b'}, (w,h)=>[box.x0-0.3-w/2, 0.2, (box.z0+box.z1)/2]),
+    };
+    return {
+      L, hasOpen:false,
+      LB: {
+        mitori: () => [L.e3, L.f3, L.d6], shomen: () => [L.e3, L.d6], ue: () => [L.top3a, L.top3b],
+        kaitenStart: () => [], kaitenEnd: () => [],
+        open: () => [L.base], net: () => [L.base, L.side, L.sqW, L.sqH, L.sqN],
+        rolling: () => [], rolled: () => [], none: () => [],
+      },
+      VIEW: {
+        mitori: () => ({az:35*PI/180, el:22*PI/180, fh:fitH(9, 10.5), tx:0.2, ty:3, tz:0}),
+        ue:     () => ({az:0, el:1.5703, fh:fitH(8, 7.5), tx:0, ty:3, tz:-0.3}),
+        shomen: () => ({az:0, el:0, fh:fitH(9, 10), tx:0.3, ty:3, tz:0}),
+        kaiten: () => ({az:35*PI/180, el:22*PI/180, fh:fitH(9, 10.5), tx:0.2, ty:3, tz:0}),
+        open:   () => ({az:30*PI/180, el:45*PI/180, fh:fitH(14, 14), tx:-1, ty:1.5, tz:-1}),
+      },
+      netPadX: sq*0.95, netDX: -1.6, netPadZ: 2.5,
+      TXT: {
+        mitori: () => `<h2>三角錐の見取り図</h2>
+          <div class="row"><span class="sw base"></span><div>底面：<b>三角形</b>が<b>1つ</b></div></div>
+          <div class="row"><span class="sw side"></span><div>側面：<b>三角形</b>が<b>3つ</b></div></div>
+          <div class="sub">面4・辺6・頂点4。手前の角では、3つの辺が<b>直角</b>に交わっている。<br>この三角錐は、<b>1辺6cmの正方形の紙</b>を折るとできる（「展開図」ボタン）。</div>`,
+        ue: () => `<h2>真上から見ると</h2><div>三角錐を真上から見ると <b class="ans">三角形</b> に見える。</div><div>この図を <b>平面図</b> という。</div>
+          <div class="sub">この三角錐は、頂点が底面の角の真上にあるので、頂点は右手前の角に重なって見える。</div>`,
+        shomen: () => `<h2>真正面から見ると</h2><div>三角錐を真正面から見ると <b class="ans">三角形</b> に見える。</div><div>この図を <b>立面図</b> という。</div>
+          <div class="sub">この三角錐では、底辺3cm・高さ6cmの直角三角形に見える。</div>`,
+        toei: () => `<h2>投影図（立面図と平面図）</h2>
+          <div>上に <b>立面図</b>、下に <b>平面図</b> をならべ、点線で位置をそろえる。</div>
+          <div class="sub">立面図が三角形、平面図が三角形 → 三角錐。<br>（立面図が長方形で平面図が三角形なら三角柱）<br>「見取り図」ボタンで立体にもどる。</div>`,
+        noKaiten: () => `<h2>三角錐は回転体ではない</h2>
+          <div>回転体は、平面図形を<b>回転の軸</b>のまわりに1回転させてできる立体。まわりは<b>曲面</b>になる。</div>
+          <div>三角錐の側面は平らな<b>三角形</b>なので、回してもできない。</div>
+          <div class="sub">直角三角形を回すと、三角錐ではなく<b>円錐</b>になる。円錐で確かめよう。</div>`,
+      },
+      rule: '表面積 ＝ 展開図ぜんぶの面積',
+      calcHTML: (step) => {
+        let h = '';
+        if(step>=1) h += `<div class="row"><span class="sw base"></span><div><b>底面</b>（直角二等辺三角形）＝ 3 × 3 × ${fr(1,2)} ＝ <b>4.5</b>（cm²）</div></div>`;
+        if(step>=2) h += `<div class="row"><span class="sw side"></span><div><b>側面</b>（三角形が3つ）<br>直角三角形 6 × 3 × ${fr(1,2)} ＝ 9 が2つ → <b>18</b><br>まん中の三角形 ＝ 正方形 − ほかの3つ ＝ 36 − 4.5 − 18 ＝ <b>13.5</b></div></div>`;
+        if(step>=3) h += `<div class="dot-sep"></div><div class="row"><span class="sw total"></span><div><b>表面積</b> ＝ 4.5 ＋ 18 ＋ 13.5 ＝ <b class="ans">36</b>（cm²）
+          <div class="sub">展開図は1辺6cmの<b>正方形</b>なので、6 × 6 ＝ 36 でも求められる。</div></div></div>`;
+        return h;
+      },
+      proj: () => projSVG({W:1.5, Hh:6, wLabel:'3cm', hLabel:'6cm', axis:false, planLabel:null,
+        elev:(CX,top,U)=>{ const X=x=>CX+(x+0.5)*U;
+          return `<polygon points="${X(-2)},${top+6*U} ${X(1)},${top+6*U} ${X(1)},${top}" fill="url(#ps)" stroke="#1b3a6b" stroke-width="2.2"/>`; },
+        plan:(CX,cy,U)=>{ const X=x=>CX+(x+0.5)*U, Z=z=>cy+(z+0.5)*U;
+          return `<polygon points="${X(1)},${Z(1)} ${X(-2)},${Z(1)} ${X(1)},${Z(-2)}" fill="url(#pb)" stroke="#1b3a6b" stroke-width="2.2"/>
+          <circle cx="${X(1)}" cy="${Z(1)}" r="3.2" fill="#1b3a6b"/>
+          <text x="${X(-0.5)}" y="${Z(1)+18}" font-size="13" fill="#1b3a6b" text-anchor="middle">3cm</text>
+          <text x="${X(1)+8}" y="${Z(-0.5)+5}" font-size="13" fill="#1b3a6b">3cm</text>`; }}),
+    };
+  };
+  return makePoly(cfg);
+}
+
+// =====================================================================
+//  球（半径3）
+// =====================================================================
+function makeKyu(){
+  const R = 3, CY = 3;
+  const S = {key:'kyu', name:'球', kaitenOK:true, group:new THREE.Group()};
+  const G = S.group; scene.add(G);
+  const M = mats(); M.texSide.repeat.set(8,4);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(R, 64, 40), M.side); ball.position.y = CY; ball.renderOrder = 2; G.add(ball);
+  // 輪郭（いつも円）と赤道（手前は実線、うしろは点線）
+  const VL = makeVisLines(G, 400);
+  function updateOutline(){
+    const v = viewVec(), N = 96, c = new THREE.Vector3(0,CY,0);
+    const u = new THREE.Vector3(0,1,0).cross(v); if(u.lengthSq()<1e-6) u.set(1,0,0); u.normalize();
+    const w = v.clone().cross(u).normalize();
+    const sil = [], eq = [];
+    for(let i=0;i<=N;i++){ const a = 2*PI*i/N;
+      sil.push(c.clone().add(u.clone().multiplyScalar(R*Math.cos(a))).add(w.clone().multiplyScalar(R*Math.sin(a))));
+      eq.push(new THREE.Vector3(R*Math.cos(a), CY, R*Math.sin(a))); }
+    VL.set([{pts:sil, vis:()=>true}, {pts:eq, vis:i=>{ const a = 2*PI*(i+0.5)/N; return Math.cos(a)*v.x + Math.sin(a)*v.z > 0; }}]);
+  }
+  // 中心と半径
+  const center = new THREE.Mesh(new THREE.SphereGeometry(0.1,12,8), new THREE.MeshBasicMaterial({color:NAVY})); center.position.y = CY; G.add(center);
+  const rad = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,CY,0), new THREE.Vector3(R,CY,0)]), lineMat); rad.renderOrder = 7; G.add(rad);
+  // 回転の軸と半円
+  const axis = new THREE.LineSegments(buildAxisGeo(-1.4, 2*R+1.6), new THREE.LineBasicMaterial({color:0xb0302a, transparent:true})); axis.renderOrder = 7; G.add(axis);
+  const semi = new THREE.Group(); G.add(semi);
+  const sh = new THREE.Shape(); sh.moveTo(0,0); sh.absarc(0, CY, R, -PI/2, PI/2, false); sh.lineTo(0,0);
+  const semiFill = new THREE.Mesh(new THREE.ShapeGeometry(sh, 48), new THREE.MeshBasicMaterial({color:0x8a97a8, transparent:true, opacity:0.18, side:THREE.DoubleSide, depthWrite:false})); semiFill.renderOrder = 1;
+  const arcPts = []; for(let i=0;i<=64;i++){ const a = -PI/2 + PI*i/64; arcPts.push(new THREE.Vector3(R*Math.cos(a), CY+R*Math.sin(a), 0)); }
+  const semiLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([...arcPts, new THREE.Vector3(0,0,0)]), new THREE.LineBasicMaterial({color:0x5b6b80, transparent:true, opacity:0.6})); semiLine.renderOrder = 5;
+  const rib = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arcPts), 64, 0.08, 6, false), new THREE.MeshBasicMaterial({color:0xc06a20})); rib.visible = false;
+  semi.add(semiFill, semiLine, rib);
+  const sweep = new THREE.Group(); G.add(sweep);
+  function updateSweep(psi){
+    clearGroup(sweep); if(psi <= 0.001) return;
+    const s = new THREE.Mesh(new THREE.SphereGeometry(R, Math.max(2, Math.ceil(64*psi/(2*PI))), 32, PI, psi), M.swSide); s.position.y = CY; s.renderOrder = 2; sweep.add(s);
+  }
+  // 表面積の説明：半径3cmの円が4つ
+  const discs = []; const dPos = [[8.2,6.6],[15,6.6],[8.2,-0.2],[15,-0.2]];
+  const dMat = new THREE.MeshLambertMaterial({map:M.texSide, side:THREE.DoubleSide, transparent:true, opacity:0.9});
+  dPos.forEach(()=>{ const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.CircleGeometry(R, 64), dMat));
+    const p=[]; for(let i=0;i<=96;i++){ const a=2*PI*i/96; p.push(new THREE.Vector3(R*Math.cos(a),R*Math.sin(a),0.02)); }
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p), lineMat));
+    const r = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0.03), new THREE.Vector3(R,0,0.03)]), lineMat); g.add(r);
+    g.visible = false; G.add(g); discs.push(g); });
+  let discK = 0;
+  function setDiscs(k){
+    discK = k;
+    discs.forEach((g,i)=>{ const e = Math.max(0, Math.min(1, k*4 - i*0.8)); g.visible = e > 0.001;
+      g.position.set(dPos[i][0]*e, CY + (dPos[i][1]-CY)*e, 0); g.scale.setScalar(Math.max(0.001, e)); });
+  }
+
+  const L = S.L = {
+    axis:   makeLabel('回転の軸', 13, {color:'#b0302a'}, (w,h)=>[0, 2*R+1.7+h/2, 0]),
+    radius: makeLabel(`半径 ${R}cm`, 13, {}, (w,h)=>[R/2, CY+0.25+h/2, 0]),
+    centerL:makeLabel('中心', 13, {}, (w,h)=>[-0.3-w/2, CY-0.3-h/2, 0]),
+    radiusTop: makeLabel(`半径 ${R}cm`, 13, {}, (w,h)=>[R/2, 2*R+0.1, -(0.25+h/2)]),
+    semi:   makeLabel('回転する前の\n半円', 12, {color:'#4a5a6c'}, (w,h)=>[R+0.4+w/2, CY-1.8, 0]),
+    rSide:  makeLabel('この曲線（弧）が\n回って球面になる', 12, {color:'#c06a20'}, (w,h)=>[R+0.4+w/2, CY+1.2, 0]),
+    ball:   makeLabel('球', 14, {border:'#c06a20'}, (w,h)=>[0, -0.3-h/2, 0]),
+    four:   makeLabel(`半径${R}cmの円 4つ分`, 13, {border:'#1b3a6b'}, (w,h)=>[11.6, 6.6+R+0.3+h/2, 0]),
+    eq:     makeLabel('＝', 16, {}, ()=>[4.6, CY, 0]),
+  };
+  S.rebuild = () => {};
+  let dimOn = false;
+  S.apply = () => {
+    M.side.opacity = st.cylA; M.side.depthWrite = st.cylA > 0.6;
+    ball.visible = st.cylA > 0.01;
+    const outline = st.cylA > 0.01; VL.show(outline); if(outline) updateOutline();
+    center.visible = rad.visible = st.cylA > 0.01 && dimOn;
+    semiFill.material.opacity = 0.18*st.rectA + (rib.visible?0.15:0); semiLine.material.opacity = 0.6*st.rectA;
+    semi.visible = st.rectA > 0.01; axis.material.opacity = st.axisA; axis.visible = st.axisA > 0.01;
+  };
+  S.VIEW = {
+    mitori: () => ({az:35*PI/180, el:20*PI/180, fh:fitH(2*R+5.5, 2*R+6), tx:0.4, ty:CY+0.3, tz:0}),
+    ue:     () => ({az:0, el:1.5703, fh:fitH(2*R+3, 2*R+3), tx:0, ty:CY, tz:0}),
+    shomen: () => ({az:0, el:0, fh:fitH(2*R+5, 2*R+5), tx:0, ty:CY, tz:0}),
+    kaiten: () => ({az:30*PI/180, el:18*PI/180, fh:fitH(2*R+9, 2*R+7), tx:1.2, ty:CY+0.5, tz:0}),
+    open:   () => ({az:0, el:0, fh:fitH(2*R+5, 2*R+5), tx:0, ty:CY, tz:0}),
+    net:    () => ({az:0, el:0, fh:fitH(22, 16.5), tx:7.3, ty:CY+0.8, tz:0}),
+  };
+  S.LB = {
+    mitori: () => { dimOn = true; return [L.axis, L.radius, L.centerL]; },
+    shomen: () => { dimOn = true; return [L.axis, L.radius, L.centerL]; },
+    ue: () => { dimOn = true; return [L.radiusTop]; },
+    kaitenStart: () => { dimOn = false; return [L.axis, L.rSide]; },
+    kaitenEnd: () => { dimOn = true; return [L.axis, L.radius, L.centerL]; },
+    open: () => { dimOn = true; return [L.radius]; },
+    net: () => { dimOn = true; return [L.ball, L.four, L.eq, L.radius]; },
+    rolling: () => [], rolled: () => [], none: () => { dimOn = false; return []; },
+  };
+  S.TXT = {
+    mitori: () => `<h2>球の見取り図</h2>
+      <div class="row"><span class="sw side"></span><div>球のまわりは、ぜんぶ<b>曲面</b>（球面）。平らな面はない。</div></div>
+      <div class="sub">どこから見ても<b>円</b>に見える。真ん中の点が<b>中心</b>、中心から球面までが<b>半径</b>。<br>赤い一点鎖線が<b>回転の軸</b>。<b>半円</b>を軸のまわりに回すと球になる。</div>`,
+    ue: () => `<h2>真上から見ると</h2><div>球を真上から見ると <b class="ans">円</b> に見える。</div><div>この図を <b>平面図</b> という。</div>
+      <div class="sub">円の半径は、球の半径と同じ ${R}cm。</div>`,
+    shomen: () => `<h2>真正面から見ると</h2><div>球を真正面から見ても <b class="ans">円</b> に見える。</div><div>この図を <b>立面図</b> という。</div>
+      <div class="sub">どの向きから見ても、半径${R}cmの円。</div>`,
+    toei: () => `<h2>投影図（立面図と平面図）</h2>
+      <div>上に <b>立面図</b>、下に <b>平面図</b> をならべる。</div>
+      <div class="sub">立面図も平面図も円 → 球。<br>（立面図が長方形なら円柱、三角形なら円錐）<br>「見取り図」ボタンで立体にもどる。</div>`,
+    kaiten0: () => `<h2>回転体</h2><div>半円を、<b>回転の軸</b>のまわりに1回転させると……</div>`,
+    kaiten1: () => `<h2>回転体</h2><div>半円を、直径を軸にして1回転させると <b class="ans">球</b> ができる。</div>
+      <div class="row"><span class="sw side"></span><div>半円の<b>曲線（弧）</b>が回って → <b>球面</b></div></div>
+      <div class="sub">半円の半径${R}cmが、球の<b>半径</b>になる。</div>`,
+  };
+  S.rule = '球の表面積 ＝ 4 × π × 半径 × 半径'; S.netTitle = '球の表面積';
+  S.netIntro = `<div class="sub">球の表面は、紙のように<b>平らに広げることができない</b>（しわや切れ目ができる）。だから球には展開図がない。表面積は公式で求める。</div>`;
+  S.calcHTML = (step) => {
+    let h = '';
+    if(step>=1) h += `<div class="row"><span class="sw side"></span><div>半径${R}cmの<b>円の面積</b> ＝ ${R} × ${R} × π ＝ <b>${piStr(R*R)}</b>（cm²）</div></div>`;
+    if(step>=2) h += `<div class="row"><span class="sw side"></span><div>球の表面積は、半径が同じ<b>円の面積の4つ分</b>になる。<br>${piStr(R*R)} × 4 ＝ <b>${piStr(4*R*R)}</b></div></div>`;
+    if(step>=3) h += `<div class="dot-sep"></div><div class="row"><span class="sw total"></span><div><b>表面積</b> ＝ 4 × π × ${R} × ${R} ＝ <b class="ans">${piStr(4*R*R)}</b>（cm²）</div></div>`;
+    return h;
+  };
+  S.rollBtn = null; S.rollMsg = () => ''; S.sliders = null;
+  S.proj = () => projSVG({W:R, Hh:2*R, wLabel:`${2*R}cm`, hLabel:`${2*R}cm`, planLabel:`${R}cm`,
+    elev:(CX,top,U)=>`<circle cx="${CX}" cy="${top+R*U}" r="${R*U}" fill="url(#ps)" stroke="#1b3a6b" stroke-width="2.2"/>`,
+    plan:(CX,cy,U)=>`<circle cx="${CX}" cy="${cy}" r="${R*U}" fill="url(#ps)" stroke="#1b3a6b" stroke-width="2.2"/>
+      <line x1="${CX}" y1="${cy}" x2="${CX+R*U}" y2="${cy}" stroke="#1b3a6b" stroke-width="1.6"/><circle cx="${CX}" cy="${cy}" r="2.6" fill="#1b3a6b"/>`});
+  S.foldBack = async (id) => { if(discK > 0){ showLabels([]); if(!await tween(id, 700, e=>setDiscs(1-e))) return false; setDiscs(0); } return true; };
+  S.resetKaiten = () => { rib.visible = false; semi.rotation.y = 0; updateSweep(0); };
+  S.kaitenRun = async (id) => {
+    rib.visible = true; showLabels(S.LB.kaitenStart());
+    if(!await wait(id, 1400)) return false;
+    showLabels([L.axis]);
+    if(!await tween(id, 4200, e=>{ semi.rotation.y = e*2*PI; updateSweep(e*2*PI); })) return false;
+    semi.rotation.y = 0; rib.visible = false; return true;
+  };
+  S.endSweep = () => updateSweep(0);
+  S.netRun = async (id) => {
+    showLabels(S.LB.open()); setNet(1);
+    if(!await wait(id, 700)) return false;
+    camTo(S.VIEW.net(), 1400);
+    if(!await tween(id, 3000, e=>setDiscs(e))) return false;
+    setDiscs(1); return true;
+  };
+  S.rollRun = async () => true; S.resetRoll = () => {};
+  return S;
+}
+
+const SOLIDS = {enchu: makeEnchu(), ensui: makeEnsui(), sankakuchu: makeSankakuchu(), sankakusui: makeSankakusui(), shikakuchu: makeShikakuchu(), shikakusui: makeShikakusui(), kyu: makeKyu()};
+const PICK = [['enchu','円柱'],['ensui','円錐'],['sankakuchu','三角柱'],['sankakusui','三角錐'],['shikakuchu','四角柱'],['shikakusui','四角錐'],['kyu','球']];
+pick.innerHTML = PICK.map(([k,n])=>`<button data-s="${k}" class="${SOLIDS[k]?'':'soon'}">${n}</button>`).join('');
+let S = SOLIDS.enchu, mode = 'mitori', rolled = false;
+
+function netHTML(step){
+  let h = `<h2>${S.netTitle || '展開図と表面積'}</h2>${S.netIntro || ''}<div><span class="rule">${S.rule}</span></div>`;
+  const sl = S.sliders && step>=3 ? S.sliders() : null;
+  if(sl) h += `<div class="sliders">${Object.entries(sl).map(([k,o])=>`<label><span>${o.label} <output id="o${k}">${o.val}cm</output></span><input data-k="${k}" type="range" min="${o.min}" max="${o.max}" step="1" value="${o.val}"></label>`).join('')}</div>`;
+  h += `<div id="calc">${S.calcHTML(step)}</div>`;
+  if(step>=3 && S.rollBtn) h += `<button class="inner" id="btnRoll">▶ ${S.rollBtn}</button><div id="rmsg">${rolled ? `<div class="rollmsg">${S.rollMsg()}</div>` : ''}</div>`;
+  return h;
+}
+function setNet(step){ info.innerHTML = netHTML(step); if(step>=3) bindNet(); }
+function bindNet(){
+  const b = document.getElementById('btnRoll'); if(b) b.onclick = () => rollDemo();
+  info.querySelectorAll('.sliders input').forEach(inp => inp.oninput = () => changeSize(inp.dataset.k, +inp.value));
+}
+function changeSize(k, v){
+  runId++; S.resetRoll(); rolled = false;
+  S.setSize(k, v);
+  stopCam(); Object.assign(cam, S.VIEW.net());
+  document.getElementById('o'+k).textContent = v + 'cm';
+  document.getElementById('calc').innerHTML = S.calcHTML(3);
+  document.getElementById('rmsg').innerHTML = '';
+  showLabels(S.LB.net());
+}
+
+async function restore(id){
+  proj.classList.remove('show');
+  S.resetRoll(); S.resetKaiten();
+  return await S.foldBack(id);
+}
+
+function updateNavState(){
+  [...nav.children].forEach(b=>{
+    b.classList.toggle('on', b.dataset.m===mode);
+    b.classList.toggle('off', b.dataset.m==='kaiten' && !S.kaitenOK);
+  });
+  [...pick.children].forEach(b=>b.classList.toggle('on', b.dataset.s===S.key));
+  ttl.textContent = '空間図形';
+}
+
+async function setMode(m){
+  const id = ++runId; mode = m; rolled = false;
+  app.classList.toggle('net', m === 'tenkai');
+  if(m !== 'mitori') hideHint();
+  updateNavState();
+  stopCam();
+  if(m === 'kaiten' && !S.kaitenOK){
+    info.innerHTML = S.TXT.noKaiten();
+    if(!await restore(id)) return;
+    lerpState(id, {cylA:0.25, rectA:1, axisA:1}, 500);
+    showLabels(S.LB.mitori());
+    await camTo(S.VIEW.mitori(), 1000);
+    return;
+  }
+
+  if(m === 'mitori' || m === 'ue' || m === 'shomen'){
+    info.innerHTML = S.TXT[m]();
+    if(!await restore(id)) return;
+    lerpState(id, {cylA:0.25, rectA:1, axisA:1}, 500);
+    showLabels(S.LB[m]());
+    await camTo(S.VIEW[m](), 1000);
+  }
+  else if(m === 'toei'){
+    info.innerHTML = S.TXT.toei();
+    if(!await restore(id)) return;
+    lerpState(id, {cylA:0.25, rectA:1, axisA:1}, 400);
+    showLabels(S.LB.none ? S.LB.none() : []);
+    proj.innerHTML = S.proj();
+    await camTo(S.VIEW.shomen(), 900); if(id!==runId) return;
+    if(!await wait(id, 500)) return;
+    await camTo({...S.VIEW.ue()}, 900); if(id!==runId) return;
+    if(!await wait(id, 400)) return;
+    proj.classList.add('show');
+  }
+  else if(m === 'tenkai'){
+    setNet(0);
+    if(!await restore(id)) return;
+    showLabels(S.LB.none ? S.LB.none() : []);
+    await Promise.all([ lerpState(id, {cylA:0.95, rectA:0, axisA:0}, 600), camTo(S.VIEW.open(), 800) ]);
+    if(id!==runId) return;
+    if(!await S.netRun(id)) return;
+    showLabels(S.LB.net());
+    setNet(2);
+    if(!await wait(id, 700)) return;
+    setNet(3);
+  }
+  else if(m === 'kaiten'){
+    info.innerHTML = S.TXT.kaiten0();
+    if(!await restore(id)) return;
+    showLabels(S.LB.none ? S.LB.none() : []); showLabels([S.L.axis]);
+    await Promise.all([ lerpState(id, {cylA:0, rectA:1, axisA:1}, 600), camTo(S.VIEW.kaiten(), 800) ]);
+    if(id!==runId) return;
+    if(!await S.kaitenRun(id)) return;
+    info.innerHTML = S.TXT.kaiten1();
+    await lerpState(id, {cylA:0.25}, 600);
+    if(id!==runId) return;
+    S.endSweep();
+    showLabels(S.LB.kaitenEnd());
+  }
+}
+
+async function rollDemo(){
+  const id = ++runId;
+  S.resetRoll(); rolled = false;
+  const rm = document.getElementById('rmsg'); if(rm) rm.innerHTML = '';
+  showLabels(S.LB.rolling());
+  if(!await S.rollRun(id)) return;
+  rolled = true;
+  if(rm) rm.innerHTML = `<div class="rollmsg">${S.rollMsg()}</div>`;
+  showLabels(S.LB.rolled());
+}
+
+function setSolid(key){
+  if(!SOLIDS[key]){ info.innerHTML = `<h2>${PICK.find(p=>p[0]===key)[1]}</h2><div>この立体は、いま準備中。順番に足していく。</div><div class="sub">いまは「${S.name}」を表示している。</div>`; return; }
+  if(SOLIDS[key] === S) return;
+  runId++; stopCam();
+  proj.classList.remove('show');
+  S.resetRoll(); S.resetKaiten();
+  Object.values(SOLIDS).forEach(s=>s.group.visible=false);
+  S = SOLIDS[key]; S.group.visible = true;
+  Object.assign(st, {t:0, open:0, cylA:0.25, rectA:1, axisA:1, psi:0});
+  Object.assign(cam, S.VIEW.mitori());
+  setMode('mitori');
+}
+
+nav.addEventListener('click', e=>{ const b = e.target.closest('button'); if(b) setMode(b.dataset.m); });
+pick.addEventListener('click', e=>{ const b = e.target.closest('button'); if(b) setSolid(b.dataset.s); });
+
+// ===== ループ =====
+function resize(){ renderer.setSize(stage.clientWidth, stage.clientHeight, false); }
+window.addEventListener('resize', resize);
+new ResizeObserver(resize).observe(stage);
+function loop(now){
+  stepCam(now);
+  S.apply();
+  updateCamera(); placeLabels();
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+Object.values(SOLIDS).forEach(s=>s.group.visible = (s===S));
+resize();
+Object.assign(cam, S.VIEW.mitori());
+info.innerHTML = S.TXT.mitori();
+showLabels(S.LB.mitori());
+updateNavState();
+requestAnimationFrame(loop);
+window.__setMode = setMode; window.__setSolid = setSolid; window.__st = st; window.__cam = cam;
+window.__dbg = {cancel:()=>{runId++;}, get S(){return S;}};
+})();
+</script>
+</body>
+</html>
