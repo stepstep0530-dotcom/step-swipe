@@ -173,9 +173,9 @@ suidai: { grp:'kumi', btn:'円錐台', name:'円錐台', from:'直角台形',
          AX(L([0,4],[0,0])) ],
   dims:[ {a:[0,0],b:[6,0],t:'6cm',d:'b'}, {a:[0,4],b:[3,4],t:'3cm',d:'t'}, {a:[6,0],b:[3,4],t:'5cm',d:'r'}, {a:[0,0],b:[0,4],t:'4cm',d:'l'} ],
   rule:'表面積 ＝ 下の底面 ＋ 上の底面 ＋ 側面積',
-  sideNote:'側面は、<b>大きい円錐</b>（半径6cm・母線10cm）の側面から、<b>小さい円錐</b>（半径3cm・母線5cm）の側面を取った形。小さい円錐を上にのせると、高さ・母線が2倍の大きい円錐になる。',
+  sideNote:'側面は、<b>大きい円錐</b>（半径6cm・母線10cm）の側面から、<b>小さい円錐</b>（半径3cm・母線5cm）の側面を取った形。小さい円錐を上にのせると、高さ・母線が2倍の大きい円錐になる。図の点線が小さい円錐の母線（5cm）で、5＋5＝<b>10cm</b> が大きい円錐の母線。',
   vol:{rule:'体積 ＝ 大きい円錐 − 小さい円錐', lines:['6×6×π×8×'+fr(1,3)+' − 3×3×π×4×'+fr(1,3),'＝ 96π − 12π'], ans:84,
-    parts:[{pts:[[0,0],[6,0],[0,8]], s:1, nm:'大きい円錐', v:96, dy:0}, {pts:[[0,4],[3,4],[0,8]], s:-1, nm:'小さい円錐', v:12, dy:4.5}]},
+    note:'大きい円錐の高さは 4＋4＝<b>8cm</b>、小さい円錐の高さは <b>4cm</b>。', parts:[{pts:[[0,0],[6,0],[0,8]], s:1, nm:'大きい円錐', v:96, dy:0}, {pts:[[0,4],[3,4],[0,8]], s:-1, nm:'小さい円錐', v:12, dy:4.5}]},
   toei:'立面図は<b>台形</b>、平面図は<b>大きさのちがう円が2つ</b>（同じ中心）。',
   naka:'中はつまっている。切り口は台形。',
   warn:'円錐を、底面に平行な面で切ると、上が<b>小さい円錐</b>、下が<b>円錐台</b>になる。' },
@@ -258,9 +258,9 @@ anadai: { grp:'ana', btn:'穴あき円錐台', name:'穴のあいた円錐台', 
          seg(L([3,4],[3,0]),'内側の側面','左の辺（4cm）','直径×π×高さ','6×π×4',24) ],
   dims:[ {a:[0,4],b:[3,4],t:'3cm',d:'t'}, {a:[3,0],b:[6,0],t:'3cm',d:'b'}, {a:[6,0],b:[3,4],t:'5cm',d:'r'}, {a:[3,0],b:[3,4],t:'4cm',d:'l'} ],
   rule:'表面積 ＝ 下の輪 ＋ 外側の面 ＋ 内側の側面',
-  sideNote:'外側の面は「円錐台」ボタンの側面と同じ（大きい円錐の側面から、小さい円錐の側面を取った形）。',
+  sideNote:'外側の面は「円錐台」ボタンの側面と同じ（大きい円錐の側面から、小さい円錐の側面を取った形）。図の点線が小さい円錐の母線（5cm）で、5＋5＝<b>10cm</b> が大きい円錐の母線。',
   vol:{rule:'体積 ＝ 円錐台 − 穴の円柱', lines:['（6×6×π×8×'+fr(1,3)+' − 3×3×π×4×'+fr(1,3)+'） − 3×3×π×4','＝ 84π − 36π'], ans:48,
-    parts:[{pts:[[0,0],[6,0],[3,4],[0,4]], s:1, nm:'円錐台', v:84, dy:0}, {pts:[[0,0],[3,0],[3,4],[0,4]], s:-1, nm:'穴の円柱', v:36, dy:5}]},
+    note:'円錐台は、点線までのばした大きい円錐（半径6cm・高さ8cm）から、小さい円錐（半径3cm・高さ4cm）を取った形。', parts:[{pts:[[0,0],[6,0],[3,4],[0,4]], s:1, nm:'円錐台', v:84, dy:0}, {pts:[[0,0],[3,0],[3,4],[0,4]], s:-1, nm:'穴の円柱', v:36, dy:5}]},
   toei:'立面図は<b>台形</b>。中の穴は<b>点線</b>。平面図は<b>円が2つ</b>（ドーナツの形）。',
   naka:'4分の1を切り取ると、<b>内側の側面</b>が見える。上は穴のふちが、とがった輪になっている。',
   warn:'「円錐台」から、まん中を<b>半径3cmの円柱</b>でくりぬいた形。上の面はない（穴のふちと外側の面がちょうど重なる）。<br>まちがえやすい点：①<b>内側の側面</b>を足し忘れる ②下の面を、穴を引かずに「円」で計算する。' },
@@ -275,6 +275,45 @@ kubomi: { grp:'ana', btn:'くぼみ', name:'円錐のくぼみがある円柱', 
   toei:'立面図は<b>長方形</b>。中のくぼみは<b>点線</b>（V の字）。平面図は<b>円</b>（まん中の点がくぼみの底）。',
   naka:'4分の1を切り取ると、<b>円錐の形のくぼみ</b>が見える。上はふたがなく、あいている。',
   warn:'「円錐」と<b>同じ直角三角形</b>でも、直角の向きを反対にして回すと、くぼみになる。<br>上の面は円ではない（あいている）。<b>くぼみの面</b>（円錐の側面と同じ15π）を足す。' },
+};
+// ===== 面に分けたとき・体積のときに図にかく長さ（式に出てくる数と同じにする） =====
+const rad = (r,y,t) => ({a:[0,y],b:[r,y],t:t||`${Math.abs(r)}cm`,d:'in'});
+const dia = (r,y) => ({a:[-r,y],b:[r,y],t:`${2*r}cm`,d:'inb'});
+const hgt = (r,y0,y1,d='r') => ({a:[r,y0],b:[r,y1],t:`${y1-y0}cm`,d});
+const sl  = (a,b,t) => ({a,b,t,d:'r'});
+const gh  = (a,b,t) => ({a,b,t,d:'g'});
+const radb = (r,y,t) => ({a:[0,y],b:[r,y],t:t||`${Math.abs(r)}cm`,d:'inb'});
+const PD = {
+  enchu:[[rad(3,0)], [dia(3,6), hgt(3,0,6)], [rad(3,6)]],
+  ensui:[[rad(3,0)], [rad(3,0), sl([3,0],[0,4],'5cm')]],
+  jiku:[[rad(4,0)], [rad(4,0), sl([4,0],[0,3],'5cm')]],
+  kyu:[[rad(3,3)]],
+  hankyu:[[rad(3,0)], [rad(3,0)]],
+  suidai:[[rad(6,0)], [rad(6,0,'6cm'), rad(3,4,'3cm'), sl([6,0],[3,4],'5cm'), gh([3,4],[0,8],'5cm')], [rad(3,4)]],
+  soroban:[[rad(3,4), sl([0,0],[3,4],'5cm')], [rad(3,4), sl([3,4],[0,8],'5cm')]],
+  dantsuki:[[rad(4,0)], [dia(4,2), hgt(4,0,2)], [rad(4,2), radb(-3,2,'3cm')], [dia(3,6), hgt(3,2,6)], [rad(3,6)]],
+  enpitsu:[[rad(3,0)], [dia(3,4), hgt(3,0,4)], [rad(3,4), sl([3,4],[0,8],'5cm')]],
+  capsule:[[rad(3,3)], [dia(3,7), hgt(3,3,7)], [rad(3,7)]],
+  tsutsu:[[rad(3,0), radb(-1,0,'1cm')], [dia(3,4), hgt(3,0,4)], [rad(3,4), radb(-1,4,'1cm')], [dia(1,4), hgt(1,0,4)]],
+  hosotsutsu:[[rad(2,0), radb(-1,0,'1cm')], [dia(2,7), hgt(2,0,7)], [rad(2,7), radb(-1,7,'1cm')], [dia(1,7), hgt(1,0,7)]],
+  anadai:[[rad(6,0), radb(-3,0,'3cm')], [rad(6,0,'6cm'), rad(3,4,'3cm'), sl([6,0],[3,4],'5cm'), gh([3,4],[0,8],'5cm')], [dia(3,4), hgt(3,0,4)]],
+  kubomi:[[rad(3,0)], [dia(3,4), hgt(3,0,4)], [rad(3,4), sl([3,4],[0,0],'5cm')]],
+};
+const VPD = {
+  enchu:[[rad(3,0), hgt(3,0,6)]],
+  ensui:[[rad(3,0), hgt(0,0,4,'l')]],
+  jiku:[[rad(4,0), hgt(0,0,3,'l')]],
+  kyu:[[rad(3,3)]],
+  hankyu:[[rad(3,0)]],
+  suidai:[[rad(6,0), hgt(0,0,8,'l')], [rad(3,4), hgt(0,4,8,'l')]],
+  soroban:[[rad(3,4), hgt(0,4,8,'l')], [rad(3,4), hgt(0,0,4,'l')]],
+  dantsuki:[[rad(3,2), hgt(3,2,6)], [rad(4,0), hgt(4,0,2)]],
+  enpitsu:[[rad(3,4), hgt(0,4,8,'l')], [rad(3,0), hgt(3,0,4)]],
+  capsule:[[rad(3,7)], [rad(3,3), hgt(3,3,7)], [rad(3,3)]],
+  tsutsu:[[rad(3,0), hgt(3,0,4)], [rad(1,0), hgt(1,0,4)]],
+  hosotsutsu:[[rad(2,0), hgt(2,0,7)], [rad(1,0), hgt(1,0,7)]],
+  anadai:[[rad(6,0), radb(3,4,'3cm'), hgt(0,0,8,'l'), hgt(0,4,8,'r'), gh([3,4],[0,8],'')], [rad(3,0), hgt(3,0,4)]],
+  kubomi:[[rad(3,0), hgt(3,0,4)], [rad(3,4), hgt(0,0,4,'l')]],
 };
 const GROUPS = [['kihon','基本'],['kumi','組み合わせ'],['ana','穴あき'],['quiz','逆から']];
 
@@ -524,23 +563,33 @@ function placeLabels(){
     const p = sp.userData.pos(ww, hh); sp.position.set(p[0], p[1], p[2]||0);
   });
 }
-// 寸法：a〜b の線を d の向き（b下 t上 r右 l左 in中）に少し離してかく。θ=0 の面（正面の右側）に置く。
-function setDims(dims, off=[0,0]){
-  while(dimGroup.children.length){ const c=dimGroup.children.pop(); c.geometry.dispose(); }
+// 寸法：a〜b の線を d の向き（b下 t上 r右 l左 in中 g点線ののばし線）に少し離してかく。θ=0 の面（正面の右側）に置く。
+const dimDash = new THREE.LineDashedMaterial({color:0x4a5a6c, dashSize:0.22, gapSize:0.15, depthTest:false, transparent:true});
+function clearDims(){ while(dimGroup.children.length){ const c=dimGroup.children.pop(); c.geometry.dispose(); } }
+function addDims(dims, off=[0,0], px=15){
   if(!dims) return;
   dims.forEach(dm=>{
     const [ax,ay]=dm.a, [bx,by]=dm.b; const dx=bx-ax, dy=by-ay, n=Math.hypot(dx,dy);
     let ox=0, oy=0, gap=0.55;
     if(dm.d==='b') oy=-gap; else if(dm.d==='t') oy=gap; else if(dm.d==='l') ox=-gap; else if(dm.d==='r'){ ox=dy/n*gap; oy=-dx/n*gap; if(ox<0){ox=-ox;oy=-oy;} } else gap=0;
     const A=[ax+ox+off[0], ay+oy+off[1]], B=[bx+ox+off[0], by+oy+off[1]];
+    const mx=(A[0]+B[0])/2, my=(A[1]+B[1])/2;
+    if(dm.d==='g'){
+      const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(A[0],A[1],0.001), new THREE.Vector3(B[0],B[1],0.001)]);
+      const l = new THREE.Line(g, dimDash); l.computeLineDistances(); l.renderOrder = 11; dimGroup.add(l);
+      const sx = dy/n>=0 ? 1 : -1, nx = Math.abs(dy/n), ny = -dx/n*sx;
+      if(dm.t) makeLabel(dm.t, px, {color:'#4a5a6c'}, (ww,hh)=>[mx+nx*(ww/2+0.15), my+ny*(hh/2+0.1), 0]);
+      return;
+    }
     const tx=-dy/n*0.18, ty=dx/n*0.18;
     const pts = gap ? [A,B,[A[0]-tx,A[1]-ty],[A[0]+tx,A[1]+ty],[B[0]-tx,B[1]-ty],[B[0]+tx,B[1]+ty]] : [A,B,[A[0],A[1]-0.15],[A[0],A[1]+0.15],[B[0],B[1]-0.15],[B[0],B[1]+0.15]];
     const g = new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(p[0],p[1],0.001)));
     const l = new THREE.LineSegments(g, dimMat); l.renderOrder = 11; dimGroup.add(l);
-    const mx=(A[0]+B[0])/2, my=(A[1]+B[1])/2, k = dm.d==='in' ? 0 : 1;
-    makeLabel(dm.t, 15, {}, (ww,hh)=>[mx+Math.sign(ox)*(ww/2+0.08)*k, my+(dm.d==='in'? hh/2+0.08 : Math.sign(oy)*(hh/2+0.08)*k), 0]);
+    const k = (dm.d==='in'||dm.d==='inb') ? 0 : 1;
+    makeLabel(dm.t, px, {}, (ww,hh)=>[mx+Math.sign(ox)*(ww/2+0.08)*k, my+(dm.d==='in'? hh/2+0.08 : dm.d==='inb' ? -(hh/2+0.08) : Math.sign(oy)*(hh/2+0.08)*k), 0]);
   });
 }
+function setDims(dims, off=[0,0]){ clearDims(); addDims(dims, off); }
 
 // ===== カメラ =====
 function updateCamera(){
@@ -603,7 +652,7 @@ const SVG_DEFS = `<defs>
 function inside(pts, x, y){ let c=false; for(let i=0,j=pts.length-1;i<pts.length;j=i++){ const [xi,yi]=pts[i],[xj,yj]=pts[j]; if(((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/(yj-yi)+xi)) c=!c; } return c; }
 function projSVG(S){
   const pts = loopPts(S.segs), bb = bboxOf(S.segs), R = bb.r, H = bb.y1-bb.y0;
-  const U = Math.min(22, 120/(2*R), 140/H), CX = 190, top = 26, rh = H*U, sepY = top + rh + 22, cy = sepY + 22 + R*U, VH = cy + R*U + 16;
+  const U = Math.min(22, 110/(2*R), 140/H), CX = 180, top = 34, rh = H*U, sepY = top + rh + 22, cy = sepY + 22 + R*U, VH = cy + R*U + 16;
   const X = r => CX + r*U, Y = y => top + (bb.y1 - y)*U;
   const beyond = (r, y) => { for(let q=r+0.07; q<=R+0.1; q+=0.05) if(inside(pts,q,y)) return true; return false; };
   let el = '';
@@ -626,6 +675,10 @@ function projSVG(S){
   // 曲がり角の円 → 横の線
   cornersOf(S.segs).forEach(q=>{ const hid = beyond(q[0], q[1]+0.04) && beyond(q[0], q[1]-0.04); el += seg2(X(-q[0]),Y(q[1]),X(q[0]),Y(q[1]),hid); });
   el += `<line x1="${CX}" y1="${top-10}" x2="${CX}" y2="${top+rh+10}" stroke="#b0302a" stroke-width="1.4" stroke-dasharray="12 3 2 3"/>`;
+  // 長さ：上に直径、右に高さ
+  const dimT = (x1,x2,y,t) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#4a5a6c" stroke-width="1"/><line x1="${x1}" y1="${y-5}" x2="${x1}" y2="${y+5}" stroke="#4a5a6c"/><line x1="${x2}" y1="${y-5}" x2="${x2}" y2="${y+5}" stroke="#4a5a6c"/><rect x="${(x1+x2)/2-26}" y="${y-9}" width="52" height="16" fill="#fff"/><text x="${(x1+x2)/2}" y="${y+5}" font-size="12.5" fill="#1b3a6b" text-anchor="middle">${t}</text>`;
+  el += dimT(X(-R), X(R), top-14, `直径${2*R}cm`);
+  el += `<line x1="${X(R)+12}" y1="${top}" x2="${X(R)+12}" y2="${top+rh}" stroke="#4a5a6c" stroke-width="1"/><line x1="${X(R)+7}" y1="${top}" x2="${X(R)+17}" y2="${top}" stroke="#4a5a6c"/><line x1="${X(R)+7}" y1="${top+rh}" x2="${X(R)+17}" y2="${top+rh}" stroke="#4a5a6c"/><text x="${X(R)+20}" y="${top+rh/2+5}" font-size="12.5" fill="#1b3a6b">高さ${H}cm</text>`;
   // 平面図：円
   const radii=[]; const addR=r=>{ if(r>1e-3 && !radii.some(x=>Math.abs(x-r)<0.01)) radii.push(r); };
   cornersOf(S.segs).forEach(q=>addR(q[0])); S.segs.forEach(s=>{ if(isAxis(s)) return; addR(Math.max(...s.p.map(q=>q[0]))); });
@@ -637,6 +690,9 @@ function projSVG(S){
     let vis=false; S.segs.forEach(s=>s.p.forEach(q=>{ if(Math.abs(q[0]-r)<0.01){ let cov=true; [r-0.04,r+0.04].forEach(rr=>{ let any=false; for(let y=q[1]+0.06;y<=bb.y1;y+=0.05) if(inside(pts,rr,y)){ any=true; break; } if(!any) cov=false; }); if(!cov) vis=true; } }));
     pl += `<circle cx="${CX}" cy="${cy}" r="${r*U}" fill="none" stroke="#1b3a6b" stroke-width="${vis?2.2:1.5}" ${vis?'':'stroke-dasharray="5 4"'}/>`;
   });
+  // 平面図の半径（大きい円は右、小さい円は左に半径の線）
+  radii.forEach((r,i)=>{ const sg = i===0 ? 1 : -1;
+    const ly = sg>0 ? cy-22 : cy+6; pl += `<line x1="${CX}" y1="${cy}" x2="${CX+sg*r*U}" y2="${cy}" stroke="#1b3a6b" stroke-width="1.4"/><rect x="${CX+sg*r*U/2-26}" y="${ly}" width="52" height="16" rx="3" fill="#fff" fill-opacity="0.9"/><text x="${CX+sg*r*U/2}" y="${ly+13}" font-size="12.5" fill="#1b3a6b" text-anchor="middle">半径${+r.toFixed(1)}cm</text>`; });
   if(S.segs.some(s=>!isFlat(s) && !isAxis(s) && (s.p[0][0]<1e-6 || s.p[s.p.length-1][0]<1e-6) && s.p.length===2)) pl += `<circle cx="${CX}" cy="${cy}" r="3.2" fill="#1b3a6b"/>`;
   return `<svg viewBox="0 0 340 ${VH}" xmlns="http://www.w3.org/2000/svg" font-family='${FONT}'>${SVG_DEFS}
   <text x="10" y="${top+rh/2-8}" font-size="15" font-weight="700" fill="#1b3a6b">立面図</text>
@@ -715,6 +771,7 @@ function txtTaiseki(){
   return `<h2>体積</h2><div><span class="rule">${V.rule}</span></div>
     ${V.parts.length>1 ? V.parts.map(p=>`<div class="row"><span class="sw ${p.s>0?'side':'cut'}"></span><div>${p.s>0?'たす':'ひく'}：${p.nm}（${piStr(p.v)}）</div></div>`).join('') : ''}
     <div>${V.lines.map((l,i)=>(i? '' : '') + l).join('<br>')} ＝ <b class="ans">${piStr(V.ans)}</b>（cm³）</div>
+    ${V.note ? `<div class="sub">${V.note}</div>` : ''}
     ${V.parts.some(p=>p.s<0) ? '<div class="sub">ひく部分は灰色の模様。上に取り出して見せている。</div>' : ''}`;
 }
 
@@ -785,13 +842,13 @@ async function setMode(m){
     proj.classList.add('show');
   }
   else if(m === 'naka'){
-    const b = makeBody({segs:S.segs, t0:0, t1:1.5*PI, faces:[0, 1.5*PI]}); setBodies([b]); setAxisFor();
+    const b = makeBody({segs:S.segs, t0:0, t1:1.5*PI, faces:[0, 1.5*PI]}); setBodies([b]); setAxisFor(); setDims(S.dims);
     info.innerHTML = txtNaka();
     await camTo({...bbView(7,6), az:45*PI/180, el:24*PI/180}, 800);
   }
   else if(m === 'bunkai'){
     const ps = pieces(), n = ps.length;
-    const cw = Math.max(...ps.map(s=>2*bboxOf([s]).r)) + 2.2, chs = ps.map(s=>{ const b=bboxOf([s]); return b.y1-b.y0; }), ch = Math.max(...chs) + 4.2;
+    const cw = Math.max(...ps.map(s=>2*bboxOf([s]).r)) + 4.6, chs = ps.map(s=>{ const b=bboxOf([s]); return b.y1-b.y0; }), ch = Math.max(...chs) + 4.2;
     let cols = 1, best = 1e9; for(let c=1;c<=n;c++){ const f = fitH(c*cw+1, Math.ceil(n/c)*ch+1); if(f < best-1e-6){ best=f; cols=c; } }
     const rows = Math.ceil(n/cols);
     const tg = ps.map((s,i)=>{ const c=i%cols, r=Math.floor(i/cols); const b=bboxOf([s]);
@@ -803,7 +860,8 @@ async function setMode(m){
     await camTo({az:28*PI/180, el:26*PI/180, fh:fitH(W+1, H+2.2), tx:0, ty:(bb.y0+bb.y1)/2-1.0, tz:0}, 800); if(id!==runId) return;
     if(!await wait(id, 300)) return;
     if(!await tween(id, 1300, e=>{ list.forEach((b,i)=>{ b.off=[tg[i][0]*e, tg[i][1]*e]; }); })) return;
-    ps.forEach((s,i)=>{ const b=bboxOf([s]); makeLabel(`${s.nm}\n${piStr(s.a)}`, 13, {}, (ww,hh)=>[tg[i][0], tg[i][1]+b.y0-0.3-hh/2-b.r*Math.sin(cam.el)*0.9, b.r*0.0]); });
+    ps.forEach((s,i)=>{ const b=bboxOf([s]); makeLabel(`${s.nm} ${piStr(s.a)}`, 12, {}, (ww,hh)=>[tg[i][0], tg[i][1]+b.y0-0.3-hh/2-b.r*Math.sin(cam.el)*0.9-(isFlat(s)?0.7:0), 0]); });
+    const pdl = PD[curKey] || []; ps.forEach((s,i)=>addDims(pdl[i], tg[i], 12));
   }
   else if(m === 'taiseki'){
     const V = S.vol;
@@ -812,11 +870,13 @@ async function setMode(m){
     info.innerHTML = txtTaiseki();
     const top = Math.max(...V.parts.map(p=>Math.max(...p.pts.map(q=>q[1]))+p.dy)), bot = Math.min(...V.parts.map(p=>Math.min(...p.pts.map(q=>q[1]))+p.dy));
     const bR = Math.max(...V.parts.map(p=>Math.max(...p.pts.map(q=>q[0]))));
-    await camTo({az:30*PI/180, el:20*PI/180, fh:fitH(2*bR+9, top-bot+5), tx:0, ty:(top+bot)/2, tz:0}, 800); if(id!==runId) return;
+    await camTo({az:30*PI/180, el:20*PI/180, fh:fitH(2*bR+12, top-bot+5), tx:0, ty:(top+bot)/2, tz:0}, 800); if(id!==runId) return;
     if(!await wait(id, 300)) return;
     if(!await tween(id, 1200, e=>{ list.forEach(b=>{ b.off=[0, b.p.dy*e]; }); })) return;
+    (VPD[curKey]||[]).forEach((d,i)=>addDims(d, [0, V.parts[i].dy], 12));
     list.forEach(b=>{ const p=b.p, yT=Math.max(...p.pts.map(q=>q[1]))+p.dy, yB=Math.min(...p.pts.map(q=>q[1]))+p.dy, r=Math.max(...p.pts.map(q=>q[0]));
-      makeLabel(`${p.s>0?'＋':'−'} ${p.nm}\n${piStr(p.v)}`, 13, p.s<0?{border:'#555', dash:true}:{border:'#1b3a6b'}, (ww,hh)=>[r+0.5+ww/2, (yT+yB)/2, 0]); });
+      const vi = V.parts.indexOf(p), hasR = ((VPD[curKey]||[])[vi]||[]).some(d=>d.d==='r' && Math.abs(d.a[0])>1e-6);
+      makeLabel(`${p.s>0?'＋':'−'} ${p.nm}\n${piStr(p.v)}`, 13, p.s<0?{border:'#555', dash:true}:{border:'#1b3a6b'}, (ww,hh)=>[hasR ? -(r+0.6+ww/2) : r+0.5+ww/2, (yT+yB)/2, 0]); });
   }
 }
 
