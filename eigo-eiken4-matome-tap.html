@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>英検®4級の単語 まとめ タップ英語</title>
+<meta name="description" content="英検®4級の程度の単語で、6つのテーマ（時と予定、町と道案内、気持ちと比べ方、旅行と乗り物、学校生活と部活、家の手伝いと生活）をまぜて学ぶスマートフォン向けの学習ページ。単語をタップすると意味と発音が出る。聞いて選ぶ・意味から選ぶ・穴うめ・会話の返事・並べ替え・聞いて答えるの6つの型が各10問あり、まちがえた問題だけをもう一度解ける。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 土台は eigo-3tan-tap.html。紙の白・付箋の黄・橙と青と緑の印。英語は Atkinson Hyperlegible、日本語は Zen Kaku Gothic New */
+:root{color-scheme:light;--bg:#fbfaf6;--ink:#1d1d1f;--mute:#706d66;--line:#dedad0;--card:#fff;--s:#d9580f;--a:#2463c9;--b:#1d8a4a;--note:#ffe680;--note2:#f5d24a;--sel:#fff1cf;--okbg:#e6f5ec;--ngbg:#fde9dd}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#16181c;--ink:#eceae5;--mute:#a19e96;--line:#3a3d44;--card:#202329;--s:#ff9a52;--a:#73a6ff;--b:#5fd08e;--note:#e8c94a;--note2:#c9a92a;--sel:#3a3320;--okbg:#1d3a28;--ngbg:#3d2618}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#16181c;--ink:#eceae5;--mute:#a19e96;--line:#3a3d44;--card:#202329;--s:#ff9a52;--a:#73a6ff;--b:#5fd08e;--note:#e8c94a;--note2:#c9a92a;--sel:#3a3320;--okbg:#1d3a28;--ngbg:#3d2618}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.en,.card,.sh-w,.ch b,.wl b{font-family:"Atkinson Hyperlegible","Helvetica Neue",Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 0}
+.top{max-width:640px;margin:0 auto}
+h1{font-size:19px;line-height:1.3;margin:0;font-weight:900}
+h1 small{display:block;font-size:13px;color:var(--mute);font-weight:700;margin-top:2px}
+.tabs{display:flex;gap:4px;margin-top:10px}
+.tabs button{flex:1;min-height:44px;border:0;background:none;border-bottom:3px solid transparent;font-weight:700;font-size:15px;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--s)}
+main{max-width:640px;margin:0 auto;padding:12px 14px calc(150px + env(safe-area-inset-bottom))}
+section[hidden],[hidden]{display:none!important}
+
+.ctrl{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row>span{font-size:13px;font-weight:700;color:var(--mute);width:4.5em}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:0 12px;min-height:38px;font-size:14px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
+
+/* 覚える */
+.grp{margin:18px 0 6px;font-size:14px;font-weight:900;color:var(--mute);letter-spacing:.06em}
+.wd{display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.play{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:900;align-self:start}
+.wd .head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.wd .head .w{font-size:23px;font-weight:700}
+.wd .head small{font-size:15px;font-weight:700}
+.ex{grid-column:2;font-size:17px;line-height:1.7;margin:0}
+.ex-ja{grid-column:2;font-size:13px;color:var(--mute);margin:0}
+
+/* 単語ボタン（文の中） */
+.w{display:inline;border:0;background:none;padding:2px 1px;margin:0 1px;border-radius:6px;font-size:inherit;line-height:inherit;font-family:"Atkinson Hyperlegible","Helvetica Neue",Arial,sans-serif;color:inherit}
+.w:active,.w.hit{background:var(--sel)}
+.blank{display:inline-block;min-width:4.5em;border-bottom:2px solid var(--ink);text-align:center;font-weight:700;color:var(--s)}
+
+/* 型を選ぶ */
+.pat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pat button{text-align:left;min-height:96px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:10px 12px;display:flex;flex-direction:column;gap:2px;box-shadow:0 2px 0 var(--line)}
+.pat b{font-size:16px}
+.pat span{font-size:12.5px;color:var(--mute);line-height:1.45}
+.pat em{font-style:normal;font-size:12px;font-weight:700;color:var(--b);margin-top:auto}
+
+/* 問題 */
+.qtop{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.qtop .back{min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:none;padding:0 14px;font-weight:700;font-size:14px}
+.qtop .nm{flex:1;font-weight:900;font-size:15px}
+.qtop .pg{font-size:14px;font-weight:700;color:var(--mute)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:var(--s);transition:width .25s}
+.qbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.ask{font-size:14px;font-weight:700;color:var(--mute);margin:0 0 8px}
+.qja{font-size:18px;font-weight:900;margin:0 0 6px}
+.qen{font-size:21px;line-height:1.75;margin:0 0 4px}
+.qen .who{font-weight:700;color:var(--mute);margin-right:4px;font-family:"Atkinson Hyperlegible",sans-serif}
+.listen{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.listen button{min-height:56px;border-radius:999px;border:2px solid var(--s);background:var(--sel);padding:0 22px;font-weight:900;font-size:17px}
+.listen button.slow{border-color:var(--line);background:none;font-size:15px}
+.chs{display:grid;gap:8px;margin-top:12px}
+.ch{text-align:left;min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:8px 14px;box-shadow:0 2px 0 var(--line)}
+.ch b{font-size:19px;font-weight:700;display:block}
+.ch small{display:block;font-size:13px;color:var(--mute);font-weight:700}
+.ch.ok{border-color:var(--b);background:var(--okbg);box-shadow:0 2px 0 var(--b)}
+.ch.ng{border-color:var(--s);background:var(--ngbg);box-shadow:0 2px 0 var(--s);animation:shake .3s}
+.ch.ok::after{content:"○ 正解";display:block;font-size:13px;font-weight:900;color:var(--b)}
+.ch.ng::after{content:"× ちがう";display:block;font-size:13px;font-weight:900;color:var(--s)}
+.chs.done .ch{cursor:default}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.msg{margin:12px 0 0;font-size:16px;font-weight:900;min-height:1.6em}
+.msg.ok{color:var(--b)}.msg.ng{color:var(--s)}
+.after{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.after .lab{font-size:12px;font-weight:700;color:var(--mute);margin:0}
+.after .en{font-size:19px;line-height:1.7;margin:0}
+.after .ja{font-size:14px;margin:0;color:var(--mute)}
+.after .line{display:flex;gap:6px;align-items:flex-start}
+.after .line .play{width:34px;height:34px;font-size:12px;flex:none;margin-top:2px}
+.tip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:12px;border:2px solid var(--a);border-radius:12px;padding:8px 12px;background:var(--card)}
+.tip b{font-size:18px;color:var(--a);font-family:"Atkinson Hyperlegible","Zen Kaku Gothic New",sans-serif}
+.tip span{font-size:15px;font-weight:700}
+.next{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.next button{min-height:48px;border-radius:999px;padding:0 22px;border:1.5px solid var(--line);background:var(--card);font-weight:900;font-size:16px}
+.next .go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* 並べ替え */
+.ans{min-height:56px;border:2px dashed var(--line);border-radius:10px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.ans:empty::before{content:"下のカードをタッチして、ここに並べる";font-size:13px;color:var(--mute);padding-left:4px}
+.ans.ok{border-style:solid;border-color:var(--b)}
+.ans.ng{border-style:solid;border-color:var(--s);animation:shake .3s}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;min-height:44px}
+.card{min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:18px;box-shadow:0 2px 0 var(--line)}
+.card.used{display:none}
+.ans .card{background:var(--sel);border-color:var(--s)}
+.cm{font-size:13px;color:var(--mute);margin:8px 0 0;min-height:1.4em}
+
+/* 終わり */
+.end{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.end h2{margin:0 0 6px;font-size:21px}
+.end p{margin:0 0 10px;color:var(--mute)}
+.end ul{list-style:none;margin:8px 0 0;padding:0;text-align:left}
+.end li{border-top:1px solid var(--line);padding:8px 2px;font-size:15px}
+.end li b{font-family:"Atkinson Hyperlegible",sans-serif}
+.end .next{justify-content:center}
+
+/* 見返す単語 */
+.wl{list-style:none;margin:0;padding:0}
+.wl li{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.wl b{font-size:19px;display:block}
+.wl small{color:var(--mute);font-size:13px}
+.cnt{font-size:13px;color:var(--mute);white-space:nowrap}
+.del{width:40px;height:40px;border:0;background:none;font-size:20px;color:var(--mute)}
+.empty{color:var(--mute);font-size:15px;padding:24px 0;text-align:center;display:block!important}
+.clear{margin-top:14px;min-height:44px;border-radius:999px;padding:0 18px;border:1.5px solid var(--line);background:none;font-weight:700}
+
+.foot{font-size:12px;color:var(--mute);margin-top:26px;line-height:1.7}
+
+/* 下の吹き出し */
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;padding:0 10px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
+#sheet>div{pointer-events:auto;width:100%;max-width:620px;background:var(--card);border:1.5px solid var(--ink);border-radius:16px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.18);transform:translateY(130%);transition:transform .25s ease}
+#sheet.show>div{transform:none}
+.sh-top{display:flex;align-items:center;gap:10px}
+.sh-w{font-size:26px;font-weight:700;flex:1}
+.sh-m{font-size:18px;font-weight:900;margin:2px 0 0}
+#shPlay,#shClose{min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:none;padding:0 14px;font-weight:700}
+#shClose{width:44px;padding:0;font-size:18px}
+#novoice{position:fixed;left:10px;right:10px;top:10px;z-index:20;background:var(--s);color:#fff;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="top">
+<h1>6つのテーマを、まぜて解く<small>英検®4級の単語　まとめ　タップで意味と発音</small></h1>
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-tab="learn">覚える</button>
+<button role="tab" aria-selected="false" data-tab="quiz">問題</button>
+<button role="tab" aria-selected="false" data-tab="words">見返す単語</button>
+</div></div></header>
+
+<main>
+<section id="learn">
+<div class="ctrl"><div class="row"><span>速さ</span><div class="seg rate"><button data-r="0.6" aria-pressed="false">ゆっくり</button><button data-r="0.85" aria-pressed="true">ふつう</button><button data-r="1.05" aria-pressed="false">はやい</button></div></div></div>
+<p class="hint">6つのテーマの単語をまとめてある。▶ で単語を聞く。例文の単語をタッチすると、その文の中での意味と発音が出る。</p>
+<div id="wordlist"></div>
+</section>
+
+<section id="quiz" hidden>
+<div id="qsel">
+<div class="ctrl"><div class="row"><span>速さ</span><div class="seg rate"><button data-r="0.6" aria-pressed="false">ゆっくり</button><button data-r="0.85" aria-pressed="true">ふつう</button><button data-r="1.05" aria-pressed="false">はやい</button></div></div></div>
+<p class="hint">型を1つ選ぶ。6つのテーマの60問から、毎回10問をまぜて出す。問題の英文の単語は、タッチすると意味と発音が出る。</p>
+<div class="pat" id="pat"></div>
+</div>
+<div id="qrun" hidden></div>
+</section>
+
+<section id="words" hidden>
+<p class="hint">タッチした単語が、自動でここにたまる。タッチした回数が多い順に並ぶ。覚えたら × で消す。記録はこの端末の中だけに残る。</p>
+<ul class="wl" id="wl"></ul>
+<button class="clear" id="wclear">全部消す</button>
+</section>
+
+<p class="foot">英文と問題はこの教材のための自作。発音はお使いの端末の読み上げ機能を使う。<br>英検®は、公益財団法人 日本英語検定協会の登録商標です。このコンテンツは、公益財団法人 日本英語検定協会の承認や推奨、その他の検討を受けたものではありません。<br>© STEP教育学館</p>
+</main>
+
+<div id="sheet" aria-live="polite"><div>
+<div class="sh-top"><span class="sh-w" id="shW"></span><button id="shPlay">▶ もう一度</button><button id="shClose" aria-label="閉じる">×</button></div>
+<p class="sh-m" id="shM"></p>
+</div></div>
+<div id="novoice" hidden>この端末では英語の読み上げが使えない。意味の表示と問題は使える。</div>
+
+<script>
+{
+/* ════════ 教材データ（英文はすべて自作） ════════
+   文の中の単語は、辞書 M の意味が出る。「語|意味」と書くと、その文だけの意味にできる */
+const T=[
+(()=>{
+/*META {"level":"4","file":"yotei","title":"時と予定","h1":"過去と予定を、聞いて・選んで・並べる","desc":"過去形・will・be going to と、時を表す英語","gname":{"時":"時を表す語","予定":"予定と移動","過去":"過去形"}} META*/
+const EXTRA={
+ yesterday:'昨日',last:'この前の（last week で先週）',ago:'〜前に',tomorrow:'明日',next:'次の',tonight:'今夜',soon:'すぐに',later:'あとで',
+ will:'〜するつもりだ・〜だろう',"won't":'will not を縮めた形',"i'll":'I will を縮めた形',plan:'計画・予定',plans:'予定（plan の複数形）',vacation:'休暇・休み',
+ visit:'訪ねる',visited:'訪ねた（visit の過去形）',stay:'滞在する・泊まる',stayed:'泊まった（stay の過去形）',leave:'出発する',leaves:'出発する（leave に s）',arrive:'着く',arrived:'着いた（arrive の過去形）',
+ went:'行った（go の過去形）',saw:'見た・会った（see の過去形）',had:'持っていた・過ごした（have の過去形）',made:'作った（make の過去形）',bought:'買った（buy の過去形）',
+ came:'来た（come の過去形）',took:'とった・乗った（take の過去形）',ate:'食べた（eat の過去形）',was:'〜だった（is・am の過去形）',were:'〜だった（are の過去形）',
+ did:'した（do の過去形）・（過去の疑問文をつくる語）',"didn't":'〜しなかった（did not）',"wasn't":'was not を縮めた形',
+ going:'（be going to で）〜する予定だ',zoo:'動物園',kyoto:'京都',nara:'奈良',okinawa:'沖縄',hokkaido:'北海道',ready:'用意ができた',help:'手伝う',
+ hotel:'ホテル',station:'駅',bus:'バス',movie:'映画',party:'パーティー',time:'時間・時',shopping:'買い物',enjoy:'楽しむ',trip:'旅行',fun:'楽しいこと',lot:'（a lot of で）たくさん',
+ summer:'夏',uncle:'おじ',nice:'すてきな',great:'すばらしい',free:'ひまな',busy:'忙しい',sorry:'すまなく思って',hope:'望む',think:'思う',so:'そう',
+ interesting:'おもしろい',museum:'博物館・美術館',finish:'終える',practice:'練習する',piano:'ピアノ',curry:'カレー',rainy:'雨の',morning:'朝',night:'夜',
+ both:'両方',boat:'ボート',about:'〜について・約',drive:'運転する',river:'川',ride:'乗る',see:'見る・会う',sea:'海',live:'住む',left:'左',love:'大好きだ',vegetable:'野菜',talk:'話す',cook:'料理する',book:'本',make:'作る',mail:'郵便',may:'〜してもよい',letter:'手紙',late:'遅い',lady:'女の人',
+ started:'始めた（start の過去形）',stopped:'止まった（stop の過去形）',studied:'勉強した（study の過去形）',said:'言った（say の過去形）',sang:'歌った（sing の過去形）',
+ buy:'買う',take:'とる',after:'〜のあとで',before:'〜の前に',year:'年',years:'年（year の複数形）',month:'月',weekend:'週末',week:'週',ten:'10',six:'6',three:'3',two:'2',eight:'8',nine:'9',seven:'7',thirty:'30',
+ then:'そのとき',shop:'店',store:'店',
+ 'last week':'先週','next month':'来月','last night':'昨夜','two days ago':'2日前','three days ago':'3日前','two years ago':'2年前','are going to':'〜する予定だ','is going to':'〜する予定だ',
+ 'are you going to':'あなたは〜する予定ですか','did you':'あなたは〜しましたか','this weekend':'今週末','the bus':'バス','at the hotel':'ホテルに','for three days':'3日間','my homework':'私の宿題',
+ 'in the park':'公園で','to okinawa':'沖縄へ','the movie':'その映画','what time':'何時'
+};
+const KEY='step-tap-eiken4-yotei';
+const M=EXTRA;
+const wd=(t,m,ex,exja,g)=>({t,m,ex,exja,g});
+const WORDS=[
+ wd('yesterday','昨日','I went to the zoo yesterday.','私は昨日、動物園へ行きました。','時'),
+ wd('last week','先週','I visited Kyoto last week.','私は先週、京都を訪れました。','時'),
+ wd('ago','〜前に','I saw Ken two days ago.','私は2日前にケンに会いました。','時'),
+ wd('tomorrow','明日',"It will be sunny tomorrow.",'明日は晴れるでしょう。','時'),
+ wd('next','次の','We are going to visit Nara next month.','私たちは来月、奈良を訪れる予定です。','時'),
+ wd('tonight','今夜','What are you going to do tonight?','あなたは今夜何をする予定ですか。','時'),
+ wd('soon','すぐに','Dinner will be ready soon.','夕食はすぐにできます。','時'),
+ wd('later','あとで','See you later.','またあとでね。','時'),
+ wd('will','〜するつもりだ・〜だろう','I will help you.','私があなたを手伝います。','予定'),
+ wd('be going to','〜する予定だ','I am going to play tennis.','私はテニスをする予定です。','予定'),
+ wd('plan','予定','Do you have any plans for the weekend?','週末の予定はありますか。','予定'),
+ wd('vacation','休み','I went to Okinawa on my summer vacation.','私は夏休みに沖縄へ行きました。','予定'),
+ wd('visit','訪ねる','I visited my grandmother last Sunday.','私はこの前の日曜日に祖母を訪ねました。','予定'),
+ wd('stay','泊まる','We stayed at a hotel.','私たちはホテルに泊まりました。','予定'),
+ wd('leave','出発する','The bus leaves at eight.','バスは8時に出発します。','予定'),
+ wd('arrive','着く','We arrived at the station at nine.','私たちは9時に駅に着きました。','予定'),
+ wd('went','行った（go）','I went to the library yesterday.','私は昨日、図書館へ行きました。','過去'),
+ wd('saw','見た（see）','I saw a movie last night.','私は昨夜、映画を見ました。','過去'),
+ wd('had','過ごした（have）','We had a good time.','私たちは楽しい時を過ごしました。','過去'),
+ wd('made','作った（make）','My mother made a cake for me.','母は私にケーキを作ってくれました。','過去'),
+ wd('bought','買った（buy）','I bought a new bag.','私は新しいかばんを買いました。','過去'),
+ wd('came','来た（come）','Ken came to my house.','ケンが私の家に来ました。','過去'),
+ wd('took','とった（take）','I took many pictures.','私は写真をたくさんとりました。','過去'),
+ wd('ate','食べた（eat）','I ate pizza for lunch.','私は昼食にピザを食べました。','過去'),
+ wd('was','〜だった（is・am）','It was cold yesterday.','昨日は寒かったです。','過去'),
+ wd('were','〜だった（are）','We were tired.','私たちは疲れていました。','過去'),
+ wd('did','した（do）','Did you do your homework? Yes, I did.','宿題をしましたか。はい、しました。','過去')
+];
+const P=[
+ {id:'p1',name:'聞いて選ぶ',desc:'英語を聞いて、聞こえた単語を選ぶ',ask:'▶ を押して聞き、聞こえた単語を選ぶ',q:[
+  {say:'bought',c:['bought','boat','about','both']},
+  {say:'yesterday',c:['yesterday','Wednesday','yellow','today']},
+  {say:'arrive',c:['arrive','drive','river','ride']},
+  {say:'saw',c:['saw','see','so','sea']},
+  {say:'leave',c:['leave','live','left','love']},
+  {say:'vacation',c:['vacation','station','vegetable','visit']},
+  {say:'took',c:['took','talk','cook','book']},
+  {say:'made',c:['made','make','mail','may']},
+  {say:'later',c:['later','letter','late','lady']},
+  {say:'stayed',c:['stayed','started','stopped','studied']}]},
+ {id:'p2',name:'意味から選ぶ',desc:'日本語を見て、合う英語を選ぶ',ask:'日本語に合う英語を選ぶ',q:[
+  {ja:'昨日',c:['yesterday','tomorrow','today','tonight']},
+  {ja:'先週',c:['last week','next week','this week','every week']},
+  {ja:'〜前に（2日前）',c:['ago','after','later','soon']},
+  {ja:'今夜',c:['tonight','today','tomorrow','night']},
+  {ja:'着く',c:['arrive','leave','stay','visit']},
+  {ja:'出発する',c:['leave','arrive','live','come']},
+  {ja:'泊まる・滞在する',c:['stay','visit','start','stop']},
+  {ja:'予定・計画',c:['plan','trip','vacation','time']},
+  {ja:'買った',c:['bought','buy','made','took']},
+  {ja:'見た',c:['saw','see','said','sang']}]},
+ {id:'p3',name:'穴うめ',desc:'英文の（　）に入る語を選ぶ',ask:'（　）に入る語を選ぶ',q:[
+  {s:'I ___ to the library yesterday.',ja:'私は昨日、図書館へ行きました。',c:['went','go','goes','will go']},
+  {s:'My father will ___ home at seven tonight.',ja:'父は今夜7時に帰ってくるでしょう。',c:['come','comes','came','coming']},
+  {s:'We ___ going to visit Kyoto next week.',ja:'私たちは来週、京都を訪れる予定です。',c:['are','is','were','will']},
+  {s:'___ you watch TV last night?',ja:'あなたは昨夜テレビを見ましたか。',c:['Did','Do','Are','Were']},
+  {s:'It ___ very hot yesterday.',ja:'昨日はとても暑かったです。',c:['was','is','were','be']},
+  {s:'I saw Mika two days ___.',ja:'私は2日前にミカに会いました。',c:['ago','last','next','soon']},
+  {s:'A: What will you do tomorrow?  B: I ___ play tennis with Ken.',ja:'A：明日は何をしますか。　B：ケンとテニスをします。',c:['will','am','did','was']},
+  {s:'The bus ___ at eight every morning.',ja:'バスは毎朝8時に出発します。',c:['leaves','leave','leaving','to leave']},
+  {s:'We ___ a good time at the party last night.',ja:'私たちは昨夜のパーティーで楽しい時を過ごしました。',c:['had','have','has','having']},
+  {s:'Do you have any ___ for this weekend?',ja:'あなたは今週末、何か予定がありますか。',c:['plans','visits','arrives','leaves']}]},
+ {id:'p4',name:'会話の返事',desc:'質問に合う返事を選ぶ',ask:'A に合う B の返事を選ぶ',q:[
+  {a:'What did you do last Sunday?',aja:'この前の日曜日は何をしましたか。',c:[['I went shopping with my mother.','母と買い物に行きました。'],["I'll go shopping.",'買い物に行くつもりです。'],['Yes, I did.','はい、しました。'],['It was Sunday.','日曜日でした。']]},
+  {a:'Did you enjoy the trip?',aja:'旅行は楽しかったですか。',c:[['Yes, it was a lot of fun.','はい、とても楽しかったです。'],['Yes, I will.','はい、そうします。'],["No, I'm not.",'いいえ、私はちがいます。'],["It's next week.",'来週です。']]},
+  {a:'Where are you going to go this summer?',aja:'この夏はどこへ行く予定ですか。',c:[['To Hokkaido.','北海道へ行きます。'],['Last summer.','去年の夏です。'],['By train.','電車でです。'],['Yes, I am.','はい、そうです。']]},
+  {a:'When did you come back from Okinawa?',aja:'あなたはいつ沖縄から帰ってきましたか。',c:[['Two days ago.','2日前です。'],['Next Monday.','次の月曜日です。'],['For a week.','1週間です。'],['With my family.','家族といっしょにです。']]},
+  {a:'Will it rain tomorrow?',aja:'明日は雨が降るでしょうか。',c:[["I don't think so.",'降らないと思います。'],['Yes, it was.','はい、そうでした。'],["No, I won't.",'いいえ、私はしません。'],['Yesterday.','昨日です。']]},
+  {a:"I'm going to visit my uncle tomorrow.",aja:'明日、おじを訪ねる予定なんだ。',c:[["That's nice. Have a good time.",'いいね。楽しんできてね。'],["You're welcome.",'どういたしまして。'],['Yes, I did.','はい、しました。'],['He was busy.','彼は忙しかったです。']]},
+  {a:'How was your weekend?',aja:'週末はどうでしたか。',c:[['It was great.','とてもよかったです。'],["It's on Saturday.",'土曜日です。'],["I'll be fine.",'大丈夫です。'],['Yes, it is.','はい、そうです。']]},
+  {a:'What time did you get up this morning?',aja:'あなたは今朝、何時に起きましたか。',c:[['At six.','6時です。'],['In the morning.','朝にです。'],['Yes, I did.','はい、起きました。'],['For an hour.','1時間です。']]},
+  {a:'Are you free tonight?',aja:'あなたは今夜ひまですか。',c:[["Sorry, I'm busy.",'ごめん、忙しいんだ。'],['Yes, I did.','はい、しました。'],["No, it wasn't.",'いいえ、そうではありませんでした。'],["It's tonight.",'今夜です。']]},
+  {a:'Who made this cake?',aja:'このケーキはだれが作りましたか。',c:[['My sister did.','姉です。'],['My sister is.','姉はそうです。'],['Yes, she did.','はい、彼女が作りました。'],['It was good.','おいしかったです。']]}]},
+ {id:'p5',name:'並べ替え',desc:'カードをタッチして英文を作る',ask:'日本語に合う英文を作る。使わないカードもある',q:[
+  {ja:'私は昨日、公園でケンに会いました。',a:['I','saw','Ken','in the park','yesterday'],x:['see','tomorrow'],p:'.',h:'昨日のことなので see の過去形 saw'},
+  {ja:'明日は雨が降るでしょう。',a:['It','will','rain','tomorrow'],x:['rains','was'],p:'.',h:'will のあとは動詞の原形'},
+  {ja:'私たちは来月、京都を訪れる予定です。',a:['We','are going to','visit','Kyoto','next month'],x:['is going to','visited'],p:'.',h:'主語が We なら are going to'},
+  {ja:'あなたは昨夜テレビを見ましたか。',a:['Did','you','watch','TV','last night'],x:['Do','watched'],p:'?',h:'過去の疑問文は Did ＋ 主語 ＋ 動詞の原形'},
+  {ja:'その映画はとてもおもしろかったです。',a:['The movie','was','very','interesting'],x:['were','is'],p:'.',h:'1つのものの過去は was'},
+  {ja:'私は2年前に沖縄へ行きました。',a:['I','went','to Okinawa','two years ago'],x:['go','before'],p:'.',h:'「〜前に」は ago を後ろに置く'},
+  {ja:'あなたは今週末、何をする予定ですか。',a:['What','are you going to','do','this weekend'],x:['did you','does'],p:'?',h:'予定をたずねるのは What are you going to do?'},
+  {ja:'バスは何時に出発しますか。',a:['What time','does','the bus','leave'],x:['do','leaves'],p:'?',h:'the bus は1つ。does のあとは原形'},
+  {ja:'私たちはそのホテルに3日間泊まりました。',a:['We','stayed','at the hotel','for three days'],x:['stay','ago'],p:'.',h:'「3日間」は for three days'},
+  {ja:'私は昨日、宿題をしませんでした。',a:['I',"didn't",'do','my homework','yesterday'],x:["don't",'did'],p:'.',h:"過去の否定文は didn't ＋ 動詞の原形"}]},
+ {id:'p6',name:'聞いて答える',desc:'質問を聞いて、合う返事を選ぶ',ask:'▶ を押して質問を聞き、合う返事を選ぶ。英文は答えたあとに出る',q:[
+  {a:'What did you eat for dinner last night?',aja:'あなたは昨夜、夕食に何を食べましたか。',c:[['I ate curry.','カレーを食べました。'],["I'll eat curry.",'カレーを食べるつもりです。'],['At seven.','7時にです。']]},
+  {a:'Are you going to play soccer this afternoon?',aja:'あなたは今日の午後、サッカーをする予定ですか。',c:[['Yes, I am.','はい、その予定です。'],['Yes, I did.','はい、しました。'],['Yes, it is.','はい、それはそうです。']]},
+  {a:'When did you buy that bag?',aja:'あなたはいつそのかばんを買いましたか。',c:[['Last Saturday.','この前の土曜日です。'],['Next Saturday.','次の土曜日です。'],['At the store.','その店でです。']]},
+  {a:'How long did you stay in Kyoto?',aja:'あなたは京都にどのくらい泊まりましたか。',c:[['For three days.','3日間です。'],['Three days ago.','3日前です。'],['By bus.','バスでです。']]},
+  {a:'Will your sister come to the party?',aja:'あなたのお姉さんはパーティーに来ますか。',c:[['Yes, she will.','はい、来ます。'],['Yes, she did.','はい、彼女はしました。'],['Yes, she is.','はい、彼女はそうです。']]},
+  {a:'Where did you go yesterday?',aja:'あなたは昨日どこへ行きましたか。',c:[['To the museum.','博物館へ行きました。'],['Yesterday morning.','昨日の朝です。'],['With my friend.','友だちといっしょにです。']]},
+  {a:'Did you finish your homework?',aja:'あなたは宿題を終えましたか。',c:[['Yes, I did.','はい、終えました。'],['Yes, I will.','はい、そうします。'],['Yes, it was.','はい、そうでした。']]},
+  {a:'What are you going to do after school?',aja:'あなたは放課後に何をする予定ですか。',c:[["I'm going to practice the piano.",'ピアノを練習する予定です。'],['I practiced the piano.','ピアノを練習しました。'],['At school.','学校でです。']]},
+  {a:'Was it sunny in Osaka yesterday?',aja:'昨日の大阪は晴れでしたか。',c:[['No, it was rainy.','いいえ、雨でした。'],["No, it isn't.",'いいえ、ちがいます。'],["No, I wasn't.",'いいえ、私はちがいました。']]},
+  {a:'What time will you leave home tomorrow?',aja:'あなたは明日、何時に家を出ますか。',c:[['At seven thirty.','7時30分です。'],['Yesterday.','昨日です。'],['By bike.','自転車でです。']]}]}
+];
+const TIPS={
+ p3:[['yesterday → 過去形','go → went'],['will ＋ 動詞の原形','will come'],['We ＋ are going to','予定を言う'],['last night → 過去の疑問文','Did you 〜?'],['yesterday → 過去','is → was'],['〜前に ＝ ago','two days ago'],['未来のこと ＝ will','I will play'],['every morning → 現在形','The bus leaves'],['have の過去形','had'],['予定 ＝ plans','plans for this weekend']],
+ p4:[['What did you do ？','→ 過去形で答える'],['Did you enjoy 〜 ？','→ Yes, it was 〜.'],['Where are you going to go ？','→ To 〜.'],['When did 〜 ？','→ 〜 ago.'],['Will it rain ？',"→ I don't think so."],["I'm going to 〜.",'→ Have a good time.'],['How was 〜 ？','→ It was 〜.'],['What time ？','→ At ＋ 時刻'],['Are you free ？',"→ Sorry, I'm busy."],['Who made ？','→ 〜 did.']],
+ p5:null,
+ p6:[['What did you eat ？','→ ate で答える'],['Are you going to 〜 ？','→ Yes, I am.'],['When did 〜 ？','→ Last 〜.'],['How long ？','→ For 〜.'],['Will 〜 ？','→ Yes, she will.'],['Where did you go ？','→ To 〜.'],['Did you 〜 ？','→ Yes, I did.'],['What are you going to do ？',"→ I'm going to 〜."],['Was it 〜 ？',"→ No, it was 〜."],['What time will 〜 ？','→ At ＋ 時刻']]
+};
+
+P.forEach(p=>{if(TIPS[p.id])p.q.forEach((q,i)=>q.t=TIPS[p.id][i]);if(p.id==='p5')p.q.forEach(q=>q.t=['ポイント',q.h]);});
+
+
+return {M,WORDS,P,name:"時と予定"};})(),
+(()=>{
+/*META {"level":"4","file":"machi","title":"町と道案内","h1":"町と道案内を、聞いて・選んで・並べる","desc":"町の場所・道案内と There is / are の英語","gname":{"場所":"町の場所","道案内":"道案内","位置":"位置と there is"}} META*/
+const EXTRA={
+ station:'駅',hospital:'病院',post:'（post office で）郵便局',office:'事務所（post office で郵便局）',museum:'博物館・美術館',restaurant:'レストラン',restaurants:'レストラン（restaurant の複数形）',
+ bookstore:'本屋',store:'店',zoo:'動物園',building:'建物',street:'通り',corner:'角',left:'左に・左',right:'右に・右',straight:'まっすぐに',turn:'曲がる',
+ near:'近くに',next:'となりの・次の',between:'〜の間に',front:'前（in front of で〜の前に）',far:'遠い・遠く',map:'地図',way:'道・行き方',there:'（there is で）〜がある・そこに',
+ city:'市・都市',town:'町',stop:'停留所（bus stop でバス停）',bus:'バス',hospitals:'病院（hospital の複数形）',parks:'公園（park の複数形）',
+ works:'働く（work に s）',bank:'銀行',hotel:'ホテル',sells:'売る（sell に s）',opens:'開く（open に s）',open:'開いている',pandas:'パンダ（panda の複数形）',tall:'高い',
+ show:'見せる',tell:'教える・言う',meet:'会う',get:'着く（get to で〜に着く）',take:'（時間が）かかる・乗る',takes:'かかる（take に s）',long:'長い（How long で、どのくらい）',
+ minutes:'分（minute の複数形）',about:'約',second:'2番目の',excuse:'（Excuse me. で）すみません',me:'私に・私を',over:'（over there で）向こうに',which:'どの・どちら',
+ one:'もの（前に出た語のかわり）',blue:'青い',help:'助け',thank:'感謝する',welcome:"（You're welcome で）どういたしまして",sure:'もちろん',here:'ここ',
+ vacation:'休み',stay:'泊まる',start:'始める',house:'家',hot:'暑い',music:'音楽',movie:'映画',mountain:'山',come:'来る',color:'色',cook:'料理する',strong:'強い',begin:'始める',behind:'〜の後ろに',bring:'持ってくる',light:'光・明かり',late:'遅い',let:'（let\'s で）〜しよう',nurse:'看護師',new:'新しい',name:'名前',
+ busy:'忙しい',build:'建てる',four:'4',fun:'楽しいこと',fire:'火',fifteen:'15',five:'5',ten:'10',walk:'歩く',
+ go:'行く',on:'〜に（乗って）・〜の上に',foot:'足（on foot で歩いて）',live:'住む',small:'小さい',big:'大きい',around:'まわりに',
+ 'post office':'郵便局','bus stop':'バス停','next to':'〜のとなりに','in front of':'〜の前に','there is':'〜がある','there are':'（2つ以上）〜がある',
+ 'a big library':'大きな図書館','in my town':'私の町に','the next corner':'次の角','the bookstore':'その本屋','the station':'駅','can you':'〜してくれますか',
+ 'tell me':'私に教える','the way':'道','to the museum':'博物館への','a park':'公園','near here':'この近くに','the zoo':'動物園','from here':'ここから',
+ 'you will see':'見えるでしょう','the hospital':'病院','a bus stop':'バス停','the school and the park':'学校と公園','how long':'どのくらい（時間）','does it take':'（時間が）かかりますか',
+ 'how many':'いくつ','do it take':'まちがい（it には does）'
+};
+const KEY='step-tap-eiken4-machi';
+const M=EXTRA;
+const wd=(t,m,ex,exja,g)=>({t,m,ex,exja,g});
+const WORDS=[
+ wd('station','駅','Where is the station?','駅はどこですか。','場所'),
+ wd('hospital','病院','My mother works at a hospital.','母は病院で働いています。','場所'),
+ wd('post office','郵便局','The post office is next to the library.','郵便局は図書館のとなりです。','場所'),
+ wd('museum','博物館・美術館',"Let's go to the museum.",'博物館へ行こう。','場所'),
+ wd('restaurant','レストラン','There is a nice restaurant near my house.','私の家の近くにすてきなレストランがあります。','場所'),
+ wd('bookstore','本屋','I bought this book at the bookstore.','私はこの本を本屋で買いました。','場所'),
+ wd('zoo','動物園','We saw pandas at the zoo.','私たちは動物園でパンダを見ました。','場所'),
+ wd('building','建物','That tall building is a hotel.','あの高い建物はホテルです。','場所'),
+ wd('city','市・都市','Osaka is a big city.','大阪は大きな都市です。','場所'),
+ wd('town','町','I live in a small town.','私は小さな町に住んでいます。','場所'),
+ wd('bus stop','バス停','The bus stop is over there.','バス停は向こうです。','場所'),
+ wd('street','通り','There are many shops on this street.','この通りにはたくさんの店があります。','道案内'),
+ wd('corner','角','Turn left at the corner.','角を左に曲がってください。','道案内'),
+ wd('left','左に','Turn left.','左に曲がってください。','道案内'),
+ wd('right','右に','Turn right at the second corner.','2つ目の角を右に曲がってください。','道案内'),
+ wd('straight','まっすぐに','Go straight.','まっすぐ行ってください。','道案内'),
+ wd('turn','曲がる','Turn right at the hospital.','病院のところで右に曲がってください。','道案内'),
+ wd('way','道・行き方','Can you tell me the way to the zoo?','動物園への道を教えてくれますか。','道案内'),
+ wd('map','地図','Can you show me on the map?','地図で教えてくれますか。','道案内'),
+ wd('far','遠い','Is it far from here?','ここから遠いですか。','道案内'),
+ wd('near','近くに','Is there a park near here?','この近くに公園はありますか。','位置'),
+ wd('next to','〜のとなりに','The bookstore is next to the station.','本屋は駅のとなりです。','位置'),
+ wd('between','〜の間に','The bus stop is between the school and the park.','バス停は学校と公園の間にあります。','位置'),
+ wd('in front of','〜の前に',"Let's meet in front of the station.",'駅の前で会いましょう。','位置'),
+ wd('there is','〜がある','There is a big park in my town.','私の町には大きな公園があります。','位置'),
+ wd('there are','（2つ以上）〜がある','There are two hospitals in this city.','この市には病院が2つあります。','位置')
+];
+const P=[
+ {id:'p1',name:'聞いて選ぶ',desc:'英語を聞いて、聞こえた単語を選ぶ',ask:'▶ を押して聞き、聞こえた単語を選ぶ',q:[
+  {say:'station',c:['station','vacation','stay','start']},
+  {say:'hospital',c:['hospital','hotel','house','hot']},
+  {say:'museum',c:['museum','music','movie','mountain']},
+  {say:'corner',c:['corner','come','color','cook']},
+  {say:'straight',c:['straight','street','stay','strong']},
+  {say:'between',c:['between','begin','behind','bring']},
+  {say:'left',c:['left','light','late','let']},
+  {say:'near',c:['near','nurse','new','name']},
+  {say:'building',c:['building','bring','busy','build']},
+  {say:'far',c:['far','four','fun','fire']}]},
+ {id:'p2',name:'意味から選ぶ',desc:'日本語を見て、合う英語を選ぶ',ask:'日本語に合う英語を選ぶ',q:[
+  {ja:'駅',c:['station','hospital','museum','store']},
+  {ja:'病院',c:['hospital','hotel','station','library']},
+  {ja:'博物館・美術館',c:['museum','zoo','park','store']},
+  {ja:'角',c:['corner','street','left','map']},
+  {ja:'まっすぐに',c:['straight','left','right','turn']},
+  {ja:'曲がる',c:['turn','go','walk','stop']},
+  {ja:'近くに',c:['near','far','next','between']},
+  {ja:'遠い',c:['far','near','long','big']},
+  {ja:'〜の間に',c:['between','next to','in front of','near']},
+  {ja:'（行き方の）道',c:['way','map','corner','city']}]},
+ {id:'p3',name:'穴うめ',desc:'英文の（　）に入る語を選ぶ',ask:'（　）に入る語を選ぶ',q:[
+  {s:'___ is a big park near my house.',ja:'私の家の近くに大きな公園があります。',c:['There','They','Where','What']},
+  {s:'There ___ two hospitals in this town.',ja:'この町には病院が2つあります。',c:['are','is','am','be']},
+  {s:'Turn ___ at the corner.',ja:'角を左に曲がってください。',c:['left','straight','near','far']},
+  {s:'The post office is ___ to the station.',ja:'郵便局は駅のとなりです。',c:['next','near','between','front']},
+  {s:'The bus stop is ___ the school and the park.',ja:'バス停は学校と公園の間にあります。',c:['between','next','in','on']},
+  {s:"Let's meet in front ___ the museum.",ja:'博物館の前で会いましょう。',c:['of','to','at','for']},
+  {s:"A: Is the zoo ___ from here?  B: No, it's near.",ja:'A：動物園はここから遠いですか。　B：いいえ、近いです。',c:['far','near','long','tall']},
+  {s:'Can you tell me the ___ to the station?',ja:'駅への道を教えてくれますか。',c:['way','go','turn','near']},
+  {s:"Go ___ and you'll see the hospital.",ja:'まっすぐ行くと病院が見えます。',c:['straight','turn','near','between']},
+  {s:'Is ___ a museum in your city?',ja:'あなたの市に美術館はありますか。',c:['there','they','where','what']}]},
+ {id:'p4',name:'会話の返事',desc:'質問に合う返事を選ぶ',ask:'A に合う B の返事を選ぶ',q:[
+  {a:'Excuse me. Where is the station?',aja:'すみません。駅はどこですか。',c:[['Go straight and turn left.','まっすぐ行って左に曲がってください。'],['Yes, it is.','はい、そうです。'],["It's a big station.",'大きな駅です。'],["At three o'clock.",'3時です。']]},
+  {a:'Is there a bookstore near here?',aja:'この近くに本屋はありますか。',c:[['Yes, there is one next to the post office.','はい、郵便局のとなりにあります。'],['Yes, it is.','はい、そうです。'],['Yes, I do.','はい、します。'],['I like books.','本が好きです。']]},
+  {a:'How can I get to the zoo?',aja:'動物園へはどうやって行けますか。',c:[['Take the blue bus.','青いバスに乗ってください。'],["It's big.",'大きいです。'],['Yes, you can.','はい、できます。'],['I went there.','私はそこへ行きました。']]},
+  {a:'Is the museum far from here?',aja:'博物館はここから遠いですか。',c:[["No, it's near.",'いいえ、近いです。'],["No, I'm not.",'いいえ、私はちがいます。'],['Yes, I can.','はい、できます。'],["It's a museum.",'それは博物館です。']]},
+  {a:'Where do you want to meet?',aja:'どこで会いたいですか。',c:[['In front of the station.','駅の前で。'],['At ten.','10時に。'],['With Ken.','ケンといっしょに。'],['Yes, I do.','はい、そうしたいです。']]},
+  {a:'Thank you for your help.',aja:'助けてくれてありがとう。',c:[["You're welcome.",'どういたしまして。'],['Turn left.','左に曲がってください。'],['Yes, there is.','はい、あります。'],['Nice to meet you.','はじめまして。']]},
+  {a:'Are there any restaurants around here?',aja:'このあたりにレストランはありますか。',c:[['Yes, there are two.','はい、2つあります。'],['Yes, they do.','はい、彼らはします。'],['Yes, it is.','はい、そうです。'],["I'm hungry.",'おなかがすいた。']]},
+  {a:'Which bus goes to the hospital?',aja:'どのバスが病院へ行きますか。',c:[['The blue one.','青いバスです。'],['At the hospital.','病院でです。'],['Yes, it does.','はい、行きます。'],['By bus.','バスでです。']]},
+  {a:'How long does it take to the station?',aja:'駅までどのくらい時間がかかりますか。',c:[['About ten minutes.','約10分です。'],['Ten years old.','10歳です。'],['At ten.','10時にです。'],['Ten buses.','バス10台です。']]},
+  {a:'Can you show me the way on this map?',aja:'この地図で道を教えてくれますか。',c:[['Sure. We are here.','いいですよ。私たちはここにいます。'],['Yes, I did.','はい、しました。'],["It's my map.",'それは私の地図です。'],["No, I'm not.",'いいえ、私はちがいます。']]}]},
+ {id:'p5',name:'並べ替え',desc:'カードをタッチして英文を作る',ask:'日本語に合う英文を作る。使わないカードもある',q:[
+  {ja:'私の町には大きな図書館があります。',a:['There','is','a big library','in my town'],x:['are','It'],p:'.',h:'1つなら There is'},
+  {ja:'次の角を右に曲がってください。',a:['Turn','right','at','the next corner'],x:['Turns','on'],p:'.',h:'「角で」は at the corner'},
+  {ja:'その本屋は駅のとなりにあります。',a:['The bookstore','is','next to','the station'],x:['are','between'],p:'.',h:'「〜のとなりに」は next to'},
+  {ja:'博物館への道を教えてくれませんか。',a:['Can you','tell me','the way','to the museum'],x:['Are you','for'],p:'?',h:'「〜への道」は the way to 〜'},
+  {ja:'この近くに公園はありますか。',a:['Is','there','a park','near here'],x:['Are','It'],p:'?',h:'There is の疑問文は Is there 〜?'},
+  {ja:'駅の前で会いましょう。',a:["Let's",'meet','in front of','the station'],x:['meets','between'],p:'.',h:'「〜の前で」は in front of'},
+  {ja:'動物園はここから遠いですか。',a:['Is','the zoo','far','from here'],x:['Are','near'],p:'?',h:'「遠い」は far'},
+  {ja:'まっすぐ行くと、病院が見えます。',a:['Go','straight','and','you will see','the hospital'],x:['turn','saw'],p:'.',h:'Go straight, and 〜. の形'},
+  {ja:'学校と公園の間にバス停があります。',a:['There','is','a bus stop','between','the school and the park'],x:['are','next'],p:'.',h:'between A and B で「AとBの間に」'},
+  {ja:'駅までどのくらい時間がかかりますか。',a:['How long','does it take','to','the station'],x:['How many','do it take'],p:'?',h:'時間をたずねるのは How long'}]},
+ {id:'p6',name:'聞いて答える',desc:'質問を聞いて、合う返事を選ぶ',ask:'▶ を押して質問を聞き、合う返事を選ぶ。英文は答えたあとに出る',q:[
+  {a:'Where is the post office?',aja:'郵便局はどこですか。',c:[["It's next to the hospital.",'病院のとなりです。'],["It's open at nine.",'9時に開きます。'],['Yes, it is.','はい、そうです。']]},
+  {a:'Is there a zoo in your city?',aja:'あなたの市に動物園はありますか。',c:[['Yes, there is.','はい、あります。'],['Yes, it is.','はい、それはそうです。'],['Yes, I am.','はい、私はそうです。']]},
+  {a:'How do you go to school?',aja:'あなたはどうやって学校へ行きますか。',c:[['By bus.','バスでです。'],['At eight.','8時にです。'],['With my sister.','姉といっしょにです。']]},
+  {a:"Excuse me. Where's the museum?",aja:'すみません。博物館はどこですか。',c:[['Turn right at the second corner.','2つ目の角を右に曲がってください。'],["It's a big museum.",'大きな博物館です。'],['I like pictures.','私は絵が好きです。']]},
+  {a:'Are there any parks near your house?',aja:'あなたの家の近くに公園はありますか。',c:[['Yes, there are two.','はい、2つあります。'],['Yes, they are.','はい、それらはそうです。'],['Yes, I do.','はい、します。']]},
+  {a:'How long does it take to get to the station?',aja:'駅に着くまでどのくらいかかりますか。',c:[['About fifteen minutes.','約15分です。'],['Fifteen years.','15年です。'],['At fifteen.','15歳のときです。']]},
+  {a:'Is the library far from here?',aja:'図書館はここから遠いですか。',c:[["No, it's very near.",'いいえ、とても近いです。'],["No, I'm not.",'いいえ、私はちがいます。'],['Yes, I can.','はい、できます。']]},
+  {a:"What's that tall building?",aja:'あの高い建物は何ですか。',c:[["It's a new hotel.",'新しいホテルです。'],["It's in the city.",'市の中にあります。'],['Yes, it is.','はい、そうです。']]},
+  {a:'Where do you want to meet tomorrow?',aja:'明日はどこで会いたいですか。',c:[['At the bus stop.','バス停で。'],['Tomorrow morning.','明日の朝です。'],['With Aya.','アヤといっしょにです。']]},
+  {a:'Thank you very much.',aja:'どうもありがとう。',c:[["You're welcome.",'どういたしまして。'],['Go straight.','まっすぐ行ってください。'],['Yes, I do.','はい、します。']]}]}
+];
+const TIPS={
+ p3:[['There is / are','〜があります'],['two hospitals ＝ 2つ','There are'],['Turn left ＝ 左に曲がる','Turn right ＝ 右に'],['next to 〜','〜のとなりに'],['between A and B','AとBの間に'],['in front of 〜','〜の前で'],['far from 〜','〜から遠い'],['the way to 〜','〜への道'],['Go straight','まっすぐ行く'],['Is there 〜 ？','〜はありますか']],
+ p4:[['Where is 〜 ？','→ 行き方で答える'],['Is there 〜 ？','→ Yes, there is.'],['How can I get to 〜 ？','→ 乗り物・行き方'],['far ？',"→ No, it's near."],['Where ？','→ 場所で答える'],['Thank you.',"→ You're welcome."],['Are there 〜 ？','→ Yes, there are.'],['Which bus ？','→ The 〜 one.'],['How long ？','→ About 〜 minutes.'],['Can you 〜 ？','→ Sure.']],
+ p5:null,
+ p6:[['Where is 〜 ？','→ 場所で答える'],['Is there 〜 ？','→ Yes, there is.'],['How do you go ？','→ By ＋ 乗り物'],["Where's 〜 ？",'→ 行き方で答える'],['Are there 〜 ？','→ Yes, there are.'],['How long ？','→ About 〜.'],['far ？',"→ No, it's near."],["What's 〜 ？","→ It's 〜."],['Where ？','→ At 〜.'],['Thank you.',"→ You're welcome."]]
+};
+
+P.forEach(p=>{if(TIPS[p.id])p.q.forEach((q,i)=>q.t=TIPS[p.id][i]);if(p.id==='p5')p.q.forEach(q=>q.t=['ポイント',q.h]);});
+
+
+return {M,WORDS,P,name:"町と道案内"};})(),
+(()=>{
+/*META {"level":"4","file":"kimochi","title":"気持ちと比べ方","h1":"比べ方を、聞いて・選んで・並べる","desc":"気持ち・様子を表す語と、比べる言い方（比較級・最上級・as 〜 as）","gname":{"気持ち":"気持ちと体の調子","様子":"ものの様子","比べる":"比べる言い方"}} META*/
+const EXTRA={
+ happy:'うれしい・幸せな',sad:'悲しい',tired:'疲れた',busy:'忙しい',sick:'病気の',angry:'怒った',sleepy:'ねむい',glad:'うれしい',sorry:'すまなく思って・残念で',free:'ひまな',
+ easy:'簡単な',difficult:'難しい',interesting:'おもしろい・興味深い',exciting:'わくわくさせる',famous:'有名な',popular:'人気のある',beautiful:'美しい',important:'大切な',
+ than:'〜よりも',taller:'もっと背が高い（tall の比較級）',tallest:'いちばん背が高い（tall の最上級）',bigger:'もっと大きい（big の比較級）',smaller:'もっと小さい（small の比較級）',
+ older:'もっと年上の・古い（old の比較級）',oldest:'いちばん年上の・古い（old の最上級）',higher:'もっと高い（high の比較級）',highest:'いちばん高い（high の最上級）',
+ more:'もっと（長い語の比較級をつくる）',most:'いちばん（長い語の最上級をつくる）',better:'もっとよい・もっと好き（good・well の比較級）',best:'いちばんよい・いちばん好き（good・well の最上級）',
+ as:'（as 〜 as で）同じくらい〜',very:'とても',too:'〜もまた',
+ why:'なぜ',because:'なぜなら〜だから',got:'もらった・手に入れた（get の過去形）',present:'プレゼント',won:'勝った（win の過去形）',
+ look:'〜に見える',bed:'ベッド',story:'物語',question:'問題・質問',book:'本',game:'試合・ゲーム',singer:'歌手',flowers:'花（flower の複数形）',test:'テスト',song:'歌',
+ season:'季節',which:'どちら・どの',concert:'コンサート',wonderful:'すばらしい',great:'すばらしい',movie:'映画',mine:'私のもの',
+ lot:'（a lot of で）たくさんの',homework:'宿題',until:'〜まで',studied:'勉強した（study の過去形）',practice:'練習',
+ shopping:'買い物',answer:'答える',"can't":'〜できない',see:'会う',came:'来た（come の過去形）',late:'遅れて・遅く',
+ tree:'木',time:'時間',try:'やってみる',bus:'バス',big:'大きい',hungry:'おなかがすいた',any:'いくつかの',animal:'動物',family:'家族',far:'遠い',fast:'速く',
+ different:'ちがう',dinner:'夕食',doctor:'医者',people:'人々',purple:'むらさき',park:'公園',glass:'コップ',good:'よい',sleep:'ねむる',sheep:'ヒツジ',slowly:'ゆっくりと',
+ butter:'バター',letter:'手紙',umbrella:'かさ',cute:'かわいい',
+ cats:'ネコ（cat の複数形）',dogs:'犬（dog の複数形）',kyoto:'京都',tokyo:'東京',japan:'日本',town:'町',building:'建物',
+ 'more interesting':'もっとおもしろい','most interesting':'いちばんおもしろい','the oldest':'いちばん古い','this town':'この町','this is':'これは〜です','this book':'この本',
+ 'that one':'あれ（あの本）','than winter':'冬よりも','as tall as':'〜と同じくらいの背の高さ','in japan':'日本で','which season':'どの季節','do you like':'あなたは〜が好きですか',
+ 'the best':'いちばん','does you like':'まちがい（you には do）',tire:'疲れさせる',tiring:'疲れさせる（ような）',much:'とても'
+};
+const KEY='step-tap-eiken4-kimochi';
+const M=EXTRA;
+const wd=(t,m,ex,exja,g)=>({t,m,ex,exja,g});
+const WORDS=[
+ wd('happy','うれしい',"I'm happy to see you.",'あなたに会えてうれしいです。','気持ち'),
+ wd('sad','悲しい','The story was sad.','その物語は悲しかったです。','気持ち'),
+ wd('tired','疲れた',"I'm tired after soccer practice.",'サッカーの練習のあとで疲れています。','気持ち'),
+ wd('busy','忙しい','My father is busy every day.','父は毎日忙しいです。','気持ち'),
+ wd('sick','病気の','Ken is sick in bed today.','ケンは今日、病気で寝ています。','気持ち'),
+ wd('angry','怒った','Why are you angry?','あなたはなぜ怒っているのですか。','気持ち'),
+ wd('sleepy','ねむい',"I'm sleepy. Good night.",'ねむい。おやすみ。','気持ち'),
+ wd('glad','うれしい',"I'm glad you came.",'あなたが来てくれてうれしいです。','気持ち'),
+ wd('sorry','すまなく思って',"I'm sorry I'm late.",'遅れてごめんなさい。','気持ち'),
+ wd('free','ひまな','Are you free this afternoon?','あなたは今日の午後ひまですか。','気持ち'),
+ wd('easy','簡単な','This question is easy.','この問題は簡単です。','様子'),
+ wd('difficult','難しい','Math is difficult for me.','数学は私には難しいです。','様子'),
+ wd('interesting','おもしろい','This book is interesting.','この本はおもしろいです。','様子'),
+ wd('exciting','わくわくさせる','The game was exciting.','その試合はわくわくしました。','様子'),
+ wd('famous','有名な','He is a famous singer.','彼は有名な歌手です。','様子'),
+ wd('popular','人気のある','Soccer is popular in Japan.','サッカーは日本で人気があります。','様子'),
+ wd('beautiful','美しい','The flowers are beautiful.','その花は美しいです。','様子'),
+ wd('important','大切な','This is an important test.','これは大切なテストです。','様子'),
+ wd('than','〜よりも','Ken is taller than Taro.','ケンはタロウより背が高いです。','比べる'),
+ wd('tallest','いちばん背が高い','Ken is the tallest in his class.','ケンはクラスでいちばん背が高いです。','比べる'),
+ wd('bigger','もっと大きい','Your bag is bigger than mine.','あなたのかばんは私のより大きいです。','比べる'),
+ wd('more','もっと','This book is more interesting than that one.','この本はあの本よりおもしろいです。','比べる'),
+ wd('most','いちばん','This is the most popular song.','これはいちばん人気のある歌です。','比べる'),
+ wd('better','もっと好き・もっとよい','I like summer better than winter.','私は冬より夏のほうが好きです。','比べる'),
+ wd('best','いちばん好き・いちばんよい','I like spring the best.','私は春がいちばん好きです。','比べる'),
+ wd('as','（as 〜 as で）同じくらい','Aya is as tall as Emi.','アヤはエミと同じくらいの背の高さです。','比べる')
+];
+const P=[
+ {id:'p1',name:'聞いて選ぶ',desc:'英語を聞いて、聞こえた単語を選ぶ',ask:'▶ を押して聞き、聞こえた単語を選ぶ',q:[
+  {say:'tired',c:['tired','tree','time','try']},
+  {say:'busy',c:['busy','bus','easy','big']},
+  {say:'angry',c:['angry','hungry','any','animal']},
+  {say:'famous',c:['famous','family','far','fast']},
+  {say:'difficult',c:['difficult','different','dinner','doctor']},
+  {say:'popular',c:['popular','people','purple','park']},
+  {say:'glad',c:['glad','glass','good','great']},
+  {say:'sleepy',c:['sleepy','sleep','sheep','slowly']},
+  {say:'better',c:['better','butter','letter','bed']},
+  {say:'important',c:['important','interesting','umbrella','animal']}]},
+ {id:'p2',name:'意味から選ぶ',desc:'日本語を見て、合う英語を選ぶ',ask:'日本語に合う英語を選ぶ',q:[
+  {ja:'疲れた',c:['tired','sleepy','sick','busy']},
+  {ja:'忙しい',c:['busy','free','tired','easy']},
+  {ja:'ひまな',c:['free','busy','glad','sorry']},
+  {ja:'難しい',c:['difficult','easy','important','interesting']},
+  {ja:'有名な',c:['famous','popular','important','beautiful']},
+  {ja:'人気のある',c:['popular','famous','interesting','exciting']},
+  {ja:'大切な',c:['important','interesting','difficult','beautiful']},
+  {ja:'うれしい',c:['glad','sad','sorry','angry']},
+  {ja:'病気の',c:['sick','tired','sad','sleepy']},
+  {ja:'美しい',c:['beautiful','famous','important','easy']}]},
+ {id:'p3',name:'穴うめ',desc:'英文の（　）に入る語を選ぶ',ask:'（　）に入る語を選ぶ',q:[
+  {s:'Ken is ___ than Taro.',ja:'ケンはタロウより背が高いです。',c:['taller','tall','tallest','more tall']},
+  {s:'This is the ___ building in the city.',ja:'これは市でいちばん高い建物です。',c:['tallest','taller','tall','most tall']},
+  {s:'This book is ___ interesting than that one.',ja:'この本はあの本よりおもしろいです。',c:['more','most','very','than']},
+  {s:'I like summer ___ than winter.',ja:'私は冬より夏のほうが好きです。',c:['better','best','good','more good']},
+  {s:'Aya is as ___ as Emi.',ja:'アヤはエミと同じくらいの背の高さです。',c:['tall','taller','tallest','more tall']},
+  {s:'Soccer is the most ___ sport in my class.',ja:'サッカーは私のクラスでいちばん人気のあるスポーツです。',c:['popular','busy','sick','tired']},
+  {s:"I'm ___. I want to go to bed.",ja:'ねむいです。寝たいです。',c:['sleepy','hungry','busy','angry']},
+  {s:"A: Are you ___ tomorrow?  B: Yes. Let's go shopping.",ja:'A：明日はひまですか。　B：うん。買い物に行こう。',c:['free','busy','sick','sorry']},
+  {s:"I'm ___ I'm late.",ja:'遅れてごめんなさい。',c:['sorry','glad','happy','busy']},
+  {s:"This question is very ___. I can't answer it.",ja:'この問題はとても難しいです。答えられません。',c:['difficult','easy','popular','beautiful']}]},
+ {id:'p4',name:'会話の返事',desc:'質問に合う返事を選ぶ',ask:'A に合う B の返事を選ぶ',q:[
+  {a:'You look tired.',aja:'疲れているみたいだね。',c:[['Yes. I studied until late last night.','うん。昨夜遅くまで勉強したんだ。'],["Yes, I'm glad.",'うん、うれしいよ。'],["No, it's easy.",'いいえ、簡単です。'],['Yes, you are.','はい、あなたはそうです。']]},
+  {a:'Which is bigger, Tokyo or Kyoto?',aja:'東京と京都では、どちらが大きいですか。',c:[['Tokyo is.','東京です。'],['Tokyo does.','東京がします。'],['Yes, it is.','はい、そうです。'],["It's a big city.",'大きな都市です。']]},
+  {a:'Who is the tallest in your family?',aja:'あなたの家族でいちばん背が高いのはだれですか。',c:[['My father is.','父です。'],['My father does.','父がします。'],['Yes, he is.','はい、彼はそうです。'],["He's taller.",'彼のほうが背が高いです。']]},
+  {a:'Which season do you like the best?',aja:'あなたはどの季節がいちばん好きですか。',c:[['I like spring the best.','春がいちばん好きです。'],['Yes, I do.','はい、好きです。'],["It's spring now.",'今は春です。'],['I like it better.','そっちのほうが好きです。']]},
+  {a:'How was the test?',aja:'テストはどうでしたか。',c:[['It was easy.','簡単でした。'],["It's on Monday.",'月曜日です。'],['Yes, it was.','はい、そうでした。'],["I'm a student.",'私は生徒です。']]},
+  {a:"I'm sorry I'm late.",aja:'遅れてごめんなさい。',c:[["That's all right.",'大丈夫だよ。'],["You're welcome.",'どういたしまして。'],["I'm glad.",'私はうれしいです。'],['Yes, you are.','はい、あなたはそうです。']]},
+  {a:'Are you busy now?',aja:'あなたは今、忙しいですか。',c:[['Yes, I have a lot of homework.','はい、宿題がたくさんあります。'],["Yes, I'm free.",'はい、ひまです。'],["No, it isn't.",'いいえ、それはちがいます。'],['Yes, I did.','はい、しました。']]},
+  {a:'Why are you happy?',aja:'あなたはなぜうれしそうなのですか。',c:[['Because I got a present.','プレゼントをもらったからです。'],['Because I was sick.','病気だったからです。'],['Yes, I am.','はい、そうです。'],["I'm happy.",'私はうれしいです。']]},
+  {a:'Is this movie interesting?',aja:'この映画はおもしろいですか。',c:[["Yes, it's very exciting.",'はい、とてもわくわくします。'],["No, I'm not.",'いいえ、私はちがいます。'],['Yes, I do.','はい、します。'],["It's a movie.",'それは映画です。']]},
+  {a:'Is your bag as big as mine?',aja:'あなたのかばんは私のと同じくらい大きいですか。',c:[["No, it's smaller.",'いいえ、もっと小さいです。'],["No, I'm not.",'いいえ、私はちがいます。'],['Yes, I do.','はい、します。'],["It's my bag.",'それは私のかばんです。']]}]},
+ {id:'p5',name:'並べ替え',desc:'カードをタッチして英文を作る',ask:'日本語に合う英文を作る。使わないカードもある',q:[
+  {ja:'ケンはタロウより背が高いです。',a:['Ken','is','taller','than','Taro'],x:['tallest','as'],p:'.',h:'「〜より」は 比較級 ＋ than'},
+  {ja:'これはこの町でいちばん古い建物です。',a:['This is','the oldest','building','in','this town'],x:['older','of'],p:'.',h:'場所の中で「いちばん」は in'},
+  {ja:'この本はあの本よりおもしろいです。',a:['This book','is','more interesting','than','that one'],x:['most interesting','as'],p:'.',h:'長い語は more 〜 than'},
+  {ja:'私は冬より夏のほうが好きです。',a:['I','like','summer','better','than winter'],x:['best','good'],p:'.',h:'like A better than B'},
+  {ja:'アヤはエミと同じくらいの背の高さです。',a:['Aya','is','as tall as','Emi'],x:['taller','than'],p:'.',h:'「同じくらい」は as 〜 as'},
+  {ja:'私はとても疲れています。',a:["I'm",'very','tired'],x:['tiring','much'],p:'.',h:'「疲れた」は tired'},
+  {ja:'遅れてごめんなさい。',a:["I'm",'sorry',"I'm",'late'],x:['glad','was'],p:'.',h:"I'm sorry 〜. で「〜してごめんなさい」"},
+  {ja:'サッカーは日本で人気があります。',a:['Soccer','is','popular','in Japan'],x:['are','famous'],p:'.',h:'「人気がある」は popular'},
+  {ja:'あなたは明日ひまですか。',a:['Are','you','free','tomorrow'],x:['Do','busy'],p:'?',h:'free（ひまな）の疑問文は Are で始める'},
+  {ja:'あなたはどの季節がいちばん好きですか。',a:['Which season','do you like','the best'],x:['better','does you like'],p:'?',h:'「いちばん好き」は like 〜 the best'}]},
+ {id:'p6',name:'聞いて答える',desc:'質問を聞いて、合う返事を選ぶ',ask:'▶ を押して質問を聞き、合う返事を選ぶ。英文は答えたあとに出る',q:[
+  {a:'Who is the oldest in your family?',aja:'あなたの家族でいちばん年上なのはだれですか。',c:[['My grandfather is.','祖父です。'],['My grandfather does.','祖父がします。'],['Yes, he is.','はい、彼はそうです。']]},
+  {a:'Are you tired?',aja:'あなたは疲れていますか。',c:[['Yes, a little.','はい、少し。'],['Yes, I did.','はい、しました。'],['Yes, it is.','はい、それはそうです。']]},
+  {a:'Which do you like better, cats or dogs?',aja:'ネコと犬では、どちらのほうが好きですか。',c:[['I like cats better.','ネコのほうが好きです。'],['Yes, I do.','はい、好きです。'],["They're cute.",'かわいいです。']]},
+  {a:'Why were you late?',aja:'あなたはなぜ遅れたのですか。',c:[['Because I got up late.','遅く起きたからです。'],["Because I'm free.",'ひまだからです。'],['At nine.','9時にです。']]},
+  {a:'Is math difficult for you?',aja:'数学はあなたにとって難しいですか。',c:[["No, it's easy for me.",'いいえ、私には簡単です。'],["No, I'm not.",'いいえ、私はちがいます。'],['Yes, I can.','はい、できます。']]},
+  {a:'How was the concert?',aja:'コンサートはどうでしたか。',c:[['It was great.','すばらしかったです。'],['It was yesterday.','昨日でした。'],["It's at the hall.",'ホールであります。']]},
+  {a:'Is Ken as tall as you?',aja:'ケンはあなたと同じくらいの背の高さですか。',c:[['No, he is taller than me.','いいえ、彼は私より背が高いです。'],["No, he isn't busy.",'いいえ、彼は忙しくありません。'],['Yes, he does.','はい、彼はします。']]},
+  {a:"What's the most popular sport in your class?",aja:'あなたのクラスでいちばん人気のあるスポーツは何ですか。',c:[['Basketball is.','バスケットボールです。'],['Yes, it is.','はい、そうです。'],['In my class.','私のクラスでです。']]},
+  {a:'Are you free this Saturday?',aja:'あなたは今度の土曜日ひまですか。',c:[["Sorry, I'm busy.",'ごめん、忙しいんだ。'],['Yes, it was.','はい、そうでした。'],["No, I don't.",'いいえ、しません。']]},
+  {a:'You look happy.',aja:'うれしそうだね。',c:[['Yes, I won the game.','うん、試合に勝ったんだ。'],["Yes, I'm sick.",'うん、病気なんだ。'],["No, it isn't.",'いいえ、それはちがいます。']]}]}
+];
+const TIPS={
+ p3:[['than → 比較級','tall → taller'],['the ＋ いちばん','tallest'],['長い語は more','more interesting'],['like A better than B','B より A が好き'],['as 〜 as','もとの形 → tall'],['the most ＋ 長い語','the most popular'],['sleepy ＝ ねむい','寝たい'],['free ＝ ひまな','買い物に行こう'],["I'm sorry 〜",'〜してごめんなさい'],['difficult ＝ 難しい','答えられない']],
+ p4:[['You look tired.','→ 理由を言う'],['Which is bigger ？','→ 〜 is.'],['Who is the tallest ？','→ 〜 is.'],['the best ？','→ I like 〜 the best.'],['How was 〜 ？','→ It was 〜.'],["I'm sorry.","→ That's all right."],['Are you busy ？','→ Yes, I have 〜.'],['Why ？','→ Because 〜.'],['Is 〜 interesting ？',"→ Yes, it's 〜."],['as big as ？',"→ No, it's smaller."]],
+ p5:null,
+ p6:[['Who is the oldest ？','→ 〜 is.'],['Are you tired ？','→ Yes, a little.'],['Which 〜 better ？','→ I like 〜 better.'],['Why ？','→ Because 〜.'],['Is 〜 difficult ？',"→ No, it's easy."],['How was 〜 ？','→ It was 〜.'],['as tall as ？','→ taller than 〜'],['the most popular ？','→ 〜 is.'],['Are you free ？',"→ Sorry, I'm busy."],['You look happy.','→ よかったことを言う']]
+};
+
+P.forEach(p=>{if(TIPS[p.id])p.q.forEach((q,i)=>q.t=TIPS[p.id][i]);if(p.id==='p5')p.q.forEach(q=>q.t=['ポイント',q.h]);});
+
+
+return {M,WORDS,P,name:"気持ちと比べ方"};})(),
+(()=>{
+/*META {"level":"4","file":"ryokou","title":"旅行と乗り物","h1":"旅行の英語を、聞いて・選んで・並べる","desc":"旅行・乗り物・自然と、旅先ですることの英語","gname":{"乗り物":"旅行と乗り物","自然":"国と自然","すること":"旅先ですること"}} META*/
+const EXTRA={
+ trip:'旅行',travel:'旅行する',traveling:'旅行すること',airport:'空港',plane:'飛行機',train:'電車',ship:'船',taxi:'タクシー',ticket:'切符・チケット',tickets:'切符（ticket の複数形）',hotel:'ホテル',
+ country:'国',countries:'国（country の複数形）',world:'世界',mountain:'山',river:'川',lake:'湖',beach:'浜辺',camera:'カメラ',pictures:'写真（picture の複数形）',
+ fly:'飛ぶ',drive:'運転する',drives:'運転する（drive に s）',ride:'乗る',wait:'待つ',waiting:'待っている',enjoy:'楽しむ',enjoyed:'楽しんだ（enjoy の過去形）',get:'（get on で）乗る・（get off で）降りる',
+ on:'（get on で）乗る・〜の上で',off:'（get off で）降りる',by:'〜で（乗り物）',around:'〜のあちこちを',birds:'鳥（bird の複数形）',swam:'泳いだ（swim の過去形）',
+ mt:'〜山',fuji:'富士',highest:'いちばん高い（high の最上級）',higher:'もっと高い',japan:'日本',canada:'カナダ',australia:'オーストラリア',london:'ロンドン',
+ nagoya:'名古屋',kyoto:'京都',nara:'奈良',okinawa:'沖縄',hokkaido:'北海道',temples:'寺（temple の複数形）',uncle:'おじ',"uncle's":'おじの',
+ swimming:'泳ぐこと',visit:'訪れる',stay:'泊まる',stayed:'泊まった（stay の過去形）',went:'行った（go の過去形）',took:'とった（take の過去形）',saw:'見た（see の過去形）',
+ bought:'買った（buy の過去形）',want:'〜したい（want to）',hundred:'100',first:'最初の',love:'大好きだ',wonderful:'すばらしい',nice:'すてきな',
+ here:'ここに',thanks:'ありがとう',think:'思う',future:'将来',long:'長い（How long で、どのくらい）',week:'週',weeks:'週（week の複数形）',days:'日（day の複数形）',
+ next:'次の',station:'駅',stop:'停留所',arrive:'着く',leave:'出発する',come:'来る',came:'来た（come の過去形）',big:'大きい',
+ tree:'木',try:'やってみる',afternoon:'午後',april:'4月',kitchen:'台所',chicken:'とり肉',tennis:'テニス',plan:'計画',play:'遊ぶ',place:'場所',rice:'ごはん',rainy:'雨の',
+ like:'好きだ',late:'遅い',lunch:'昼食',bench:'ベンチ',peach:'もも',teach:'教える',word:'単語',walk:'歩く',work:'働く',driver:'運転手',dry:'かわいた',candy:'あめ',city:'都市',cut:'切る',
+ money:'お金',map:'地図',town:'町',sea:'海',make:'作る',do:'する',
+ 'take pictures':'写真をとる','get on':'乗る','get off':'降りる','wait for':'〜を待つ','to the airport':'空港へ','by bus':'バスで','the next station':'次の駅',
+ 'in the sea':'海で','can i':'〜してもいいですか','do i':'私は〜しますか','for':'〜を（wait for）・〜の間','my father':'私の父','a car':'車','which country':'どの国',
+ 'do you':'あなたは〜しますか','does you':'まちがい（you には do）','to visit':'訪れること','at a hotel':'ホテルに','near the lake':'湖の近くの',
+ 'the highest mountain':'いちばん高い山','in japan':'日本で','your trip':'あなたの旅行','to kyoto':'京都への'
+};
+const KEY='step-tap-eiken4-ryokou';
+const M=EXTRA;
+const wd=(t,m,ex,exja,g)=>({t,m,ex,exja,g});
+const WORDS=[
+ wd('trip','旅行','I took a trip to Kyoto.','私は京都へ旅行しました。','乗り物'),
+ wd('travel','旅行する','I want to travel around the world.','私は世界中を旅行したいです。','乗り物'),
+ wd('airport','空港','We went to the airport by bus.','私たちはバスで空港へ行きました。','乗り物'),
+ wd('plane','飛行機','The plane leaves at ten.','飛行機は10時に出発します。','乗り物'),
+ wd('train','電車','I go to school by train.','私は電車で学校へ行きます。','乗り物'),
+ wd('ship','船','Look at that big ship.','あの大きな船を見て。','乗り物'),
+ wd('taxi','タクシー',"Let's take|乗る a taxi.",'タクシーに乗ろう。','乗り物'),
+ wd('ticket','切符','I bought two train tickets.','私は電車の切符を2枚買いました。','乗り物'),
+ wd('hotel','ホテル','We stayed at a nice hotel.','私たちはすてきなホテルに泊まりました。','乗り物'),
+ wd('country','国','Which country do you want to visit?','あなたはどの国を訪れたいですか。','自然'),
+ wd('world','世界','There are many countries in the world.','世界にはたくさんの国があります。','自然'),
+ wd('mountain','山','Mt. Fuji is the highest mountain in Japan.','富士山は日本でいちばん高い山です。','自然'),
+ wd('river','川','We swam in the river.','私たちは川で泳ぎました。','自然'),
+ wd('lake','湖','There is a beautiful lake near the hotel.','ホテルの近くに美しい湖があります。','自然'),
+ wd('beach','浜辺','We played on the beach.','私たちは浜辺で遊びました。','自然'),
+ wd('camera','カメラ','This is my new camera.','これは私の新しいカメラです。','すること'),
+ wd('take pictures','写真をとる','Can I take pictures here?','ここで写真をとってもいいですか。','すること'),
+ wd('fly','飛ぶ','Birds can fly.','鳥は飛べます。','すること'),
+ wd('drive','運転する','My father drives a car.','父は車を運転します。','すること'),
+ wd('ride','乗る',"Let's ride bikes in the park.",'公園で自転車に乗ろう。','すること'),
+ wd('wait for','〜を待つ',"I'm waiting for the bus.",'私はバスを待っています。','すること'),
+ wd('enjoy','楽しむ','We enjoyed swimming in the sea.','私たちは海で泳ぐのを楽しみました。','すること'),
+ wd('get on','乗る','Get on the train here.','ここで電車に乗ってください。','すること'),
+ wd('get off','降りる','Get off at the next station.','次の駅で降りてください。','すること'),
+ wd('by','〜で（乗り物）','I went to Nagoya by train.','私は電車で名古屋へ行きました。','すること')
+];
+const P=[
+ {id:'p1',name:'聞いて選ぶ',desc:'英語を聞いて、聞こえた単語を選ぶ',ask:'▶ を押して聞き、聞こえた単語を選ぶ',q:[
+  {say:'trip',c:['trip','tree','try','train']},
+  {say:'airport',c:['airport','afternoon','April','arrive']},
+  {say:'ticket',c:['ticket','kitchen','chicken','tennis']},
+  {say:'plane',c:['plane','plan','play','place']},
+  {say:'river',c:['river','rice','ride','rainy']},
+  {say:'lake',c:['lake','like','late','lunch']},
+  {say:'beach',c:['beach','bench','peach','teach']},
+  {say:'world',c:['world','word','walk','work']},
+  {say:'drive',c:['drive','arrive','driver','dry']},
+  {say:'country',c:['country','candy','city','cut']}]},
+ {id:'p2',name:'意味から選ぶ',desc:'日本語を見て、合う英語を選ぶ',ask:'日本語に合う英語を選ぶ',q:[
+  {ja:'空港',c:['airport','station','hotel','museum']},
+  {ja:'飛行機',c:['plane','train','ship','taxi']},
+  {ja:'船',c:['ship','plane','train','bus']},
+  {ja:'切符',c:['ticket','money','map','camera']},
+  {ja:'国',c:['country','world','city','town']},
+  {ja:'世界',c:['world','country','word','city']},
+  {ja:'湖',c:['lake','river','sea','beach']},
+  {ja:'浜辺',c:['beach','lake','river','mountain']},
+  {ja:'（車を）運転する',c:['drive','ride','fly','arrive']},
+  {ja:'待つ',c:['wait','enjoy','stay','walk']}]},
+ {id:'p3',name:'穴うめ',desc:'英文の（　）に入る語を選ぶ',ask:'（　）に入る語を選ぶ',q:[
+  {s:'I went to Kyoto ___ train.',ja:'私は電車で京都へ行きました。',c:['by','on','in','with']},
+  {s:'We ___ swimming in the sea.',ja:'私たちは海で泳ぐのを楽しみました。',c:['enjoyed','played','wanted','did']},
+  {s:'Please ___ off the bus at the next stop.',ja:'次の停留所でバスを降りてください。',c:['get','take','ride','have']},
+  {s:"I'm waiting ___ the bus.",ja:'私はバスを待っています。',c:['for','to','at','on']},
+  {s:'My father can ___ a car.',ja:'父は車を運転できます。',c:['drive','fly','swim','sing']},
+  {s:"Let's take a ___ to the station.",ja:'駅までタクシーに乗ろう。',c:['taxi','hotel','camera','country']},
+  {s:'We stayed ___ a nice hotel in Okinawa.',ja:'私たちは沖縄ですてきなホテルに泊まりました。',c:['at','to','for','by']},
+  {s:'Can I ___ pictures here?',ja:'ここで写真をとってもいいですか。',c:['take','make','get','do']},
+  {s:'I want to visit many ___ in the future.',ja:'私は将来たくさんの国を訪れたいです。',c:['countries','country','countrys','a country']},
+  {s:'How ___ did you stay in London?',ja:'あなたはロンドンにどのくらい滞在しましたか。',c:['long','many','much','old']}]},
+ {id:'p4',name:'会話の返事',desc:'質問に合う返事を選ぶ',ask:'A に合う B の返事を選ぶ',q:[
+  {a:'How did you go to Hokkaido?',aja:'あなたはどうやって北海道へ行きましたか。',c:[['By plane.','飛行機でです。'],['For a week.','1週間です。'],['With my family.','家族といっしょにです。'],['Last summer.','去年の夏です。']]},
+  {a:'How was your trip?',aja:'旅行はどうでしたか。',c:[['It was wonderful.','すばらしかったです。'],['It was by train.','電車でした。'],["It's next week.",'来週です。'],["I'm going to go.",'行く予定です。']]},
+  {a:'Where did you stay?',aja:'あなたはどこに泊まりましたか。',c:[["At my uncle's house.",'おじの家です。'],['For five days.','5日間です。'],['By car.','車でです。'],['Last month.','先月です。']]},
+  {a:'Have a nice trip!',aja:'よい旅行を！',c:[['Thanks.','ありがとう。'],["You're welcome.",'どういたしまして。'],['Yes, I did.','はい、しました。'],['Nice to meet you.','はじめまして。']]},
+  {a:'Can I see your ticket, please?',aja:'切符を見せていただけますか。',c:[['Sure. Here it is.','はい。これです。'],["No, I can't see.",'いいえ、見えません。'],["It's a ticket.",'それは切符です。'],['Yes, I did.','はい、しました。']]},
+  {a:'What time does the next train leave?',aja:'次の電車は何時に出発しますか。',c:[['At three fifteen.','3時15分です。'],['From Tokyo.','東京からです。'],['For ten minutes.','10分間です。'],['By train.','電車でです。']]},
+  {a:'Which country do you want to visit?',aja:'あなたはどの国を訪れたいですか。',c:[['I want to go to Canada.','カナダへ行きたいです。'],['Yes, I want.','はい、ほしいです。'],["It's a big country.",'大きな国です。'],['Last year.','去年です。']]},
+  {a:'Did you take many pictures?',aja:'写真はたくさんとりましたか。',c:[['Yes, I took about a hundred.','はい、100枚くらいとりました。'],['Yes, I take.','はい、とります。'],["No, I don't.",'いいえ、とりません。'],["It's my camera.",'それは私のカメラです。']]},
+  {a:'Where do I get off?',aja:'私はどこで降りればいいですか。',c:[['At the next station.','次の駅です。'],["At three o'clock.",'3時にです。'],['By bus.','バスでです。'],['Yes, you do.','はい、あなたはします。']]},
+  {a:'Are you going to travel this summer?',aja:'あなたはこの夏、旅行する予定ですか。',c:[["Yes, I'm going to visit Australia.",'はい、オーストラリアを訪れる予定です。'],['Yes, I did.','はい、しました。'],['Yes, I traveled.','はい、旅行しました。'],["It's summer.",'夏です。']]}]},
+ {id:'p5',name:'並べ替え',desc:'カードをタッチして英文を作る',ask:'日本語に合う英文を作る。使わないカードもある',q:[
+  {ja:'私はバスで空港へ行きました。',a:['I','went','to the airport','by bus'],x:['go','on'],p:'.',h:'「バスで」は by bus'},
+  {ja:'次の駅で降りてください。',a:['Please','get off','at','the next station'],x:['get on','in'],p:'.',h:'「降りる」は get off'},
+  {ja:'私たちは海で泳ぐのを楽しみました。',a:['We','enjoyed','swimming','in the sea'],x:['enjoy','swim'],p:'.',h:'enjoy のあとは 〜ing'},
+  {ja:'ここで写真をとってもいいですか。',a:['Can I','take','pictures','here'],x:['make','Do I'],p:'?',h:'「写真をとる」は take pictures'},
+  {ja:'私はバスを待っています。',a:["I'm",'waiting','for','the bus'],x:['wait','to'],p:'.',h:'「〜を待つ」は wait for 〜'},
+  {ja:'父は車を運転できます。',a:['My father','can','drive','a car'],x:['drives','ride'],p:'.',h:'can のあとは動詞の原形'},
+  {ja:'あなたはどの国を訪れたいですか。',a:['Which country','do you','want','to visit'],x:['does you','visiting'],p:'?',h:'want to ＋ 動詞の原形'},
+  {ja:'私たちは湖の近くのホテルに泊まりました。',a:['We','stayed','at a hotel','near the lake'],x:['stay','between'],p:'.',h:'「〜の近くの」は near 〜'},
+  {ja:'富士山は日本でいちばん高い山です。',a:['Mt. Fuji','is','the highest mountain','in Japan'],x:['higher','of'],p:'.',h:'国や場所の中で「いちばん」は in'},
+  {ja:'京都への旅行はどうでしたか。',a:['How','was','your trip','to Kyoto'],x:['What','were'],p:'?',h:'「どうでしたか」は How was 〜?'}]},
+ {id:'p6',name:'聞いて答える',desc:'質問を聞いて、合う返事を選ぶ',ask:'▶ を押して質問を聞き、合う返事を選ぶ。英文は答えたあとに出る',q:[
+  {a:'How did you come here?',aja:'あなたはどうやってここへ来ましたか。',c:[['By taxi.','タクシーでです。'],['Yesterday.','昨日です。'],['With my sister.','姉といっしょにです。']]},
+  {a:'How long are you going to stay in Japan?',aja:'あなたは日本にどのくらい滞在する予定ですか。',c:[['For two weeks.','2週間です。'],['Two weeks ago.','2週間前です。'],['By plane.','飛行機でです。']]},
+  {a:'Did you enjoy your trip to Nara?',aja:'奈良への旅行は楽しかったですか。',c:[['Yes, I did.','はい、楽しかったです。'],['Yes, I will.','はい、そうします。'],['Yes, it is.','はい、それはそうです。']]},
+  {a:'Where are you going this summer?',aja:'あなたはこの夏、どこへ行きますか。',c:[['To Okinawa.','沖縄へ行きます。'],['By ship.','船でです。'],['Last summer.','去年の夏です。']]},
+  {a:'What time does the plane arrive?',aja:'飛行機は何時に着きますか。',c:[['At eleven.','11時です。'],['At the airport.','空港にです。'],['For an hour.','1時間です。']]},
+  {a:'Can I take pictures here?',aja:'ここで写真をとってもいいですか。',c:[["Sorry, you can't.",'すみません、だめです。'],["Sorry, I'm late.",'遅れてごめんなさい。'],['Yes, I did.','はい、しました。']]},
+  {a:'Is this your first trip to Tokyo?',aja:'これはあなたにとって初めての東京旅行ですか。',c:[['Yes, it is.','はい、そうです。'],['Yes, I do.','はい、します。'],['Yes, I did.','はい、しました。']]},
+  {a:'Which train goes to Nagoya?',aja:'どの電車が名古屋へ行きますか。',c:[['The red one.','赤い電車です。'],['At Nagoya.','名古屋でです。'],['By train.','電車でです。']]},
+  {a:'Do you like traveling?',aja:'あなたは旅行するのが好きですか。',c:[['Yes, I love it.','はい、大好きです。'],['Yes, I traveled.','はい、旅行しました。'],['Yes, it is.','はい、それはそうです。']]},
+  {a:'What did you see in Kyoto?',aja:'あなたは京都で何を見ましたか。',c:[['I saw many old temples.','古いお寺をたくさん見ました。'],['I went by train.','電車で行きました。'],['For three days.','3日間です。']]}]}
+];
+const TIPS={
+ p3:[['by ＋ 乗り物','by train'],['enjoy ＋ 〜ing','enjoy swimming'],['get off ＝ 降りる','get on ＝ 乗る'],['wait for 〜','〜を待つ'],['drive ＝ 運転する','drive a car'],['take a taxi','タクシーに乗る'],['stay at ＋ 場所','stay at a hotel'],['take pictures','写真をとる'],['many ＋ 複数形','country → countries'],['How long ＝ どのくらい','期間をたずねる']],
+ p4:[['How did you go ？','→ By ＋ 乗り物'],['How was 〜 ？','→ It was 〜.'],['Where did you stay ？','→ At 〜.'],['Have a nice trip!','→ Thanks.'],['Can I see 〜 ？','→ Here it is.'],['What time ？','→ At ＋ 時刻'],['Which country ？','→ I want to go to 〜.'],['Did you 〜 ？','→ Yes, I took 〜.'],['Where do I get off ？','→ At 〜.'],['Are you going to 〜 ？',"→ Yes, I'm going to 〜."]],
+ p5:null,
+ p6:[['How did you come ？','→ By ＋ 乗り物'],['How long ？','→ For 〜.'],['Did you enjoy 〜 ？','→ Yes, I did.'],['Where are you going ？','→ To 〜.'],['What time ？','→ At ＋ 時刻'],['Can I 〜 ？',"→ Sorry, you can't."],['Is this 〜 ？','→ Yes, it is.'],['Which train ？','→ The 〜 one.'],['Do you like 〜 ？','→ Yes, I love it.'],['What did you see ？','→ I saw 〜.']]
+};
+
+P.forEach(p=>{if(TIPS[p.id])p.q.forEach((q,i)=>q.t=TIPS[p.id][i]);if(p.id==='p5')p.q.forEach(q=>q.t=['ポイント',q.h]);});
+
+
+return {M,WORDS,P,name:"旅行と乗り物"};})(),
+(()=>{
+/*META {"level":"4","file":"bukatsu","title":"学校生活と部活","h1":"部活と行事を、聞いて・選んで・並べる","desc":"部活・学校行事・勉強と、それについて話す英語","gname":{"部活":"部活と行事","勉強":"勉強とテスト","動き":"することを表す語"}} META*/
+const EXTRA={
+ club:'部・クラブ',team:'チーム',member:'部員・メンバー',practice:'練習する・練習',contest:'コンテスト・大会',festival:'祭り',concert:'コンサート',test:'テスト',
+ question:'質問・問題',answer:'答え・答える',idea:'考え',join:'入る・参加する',win:'勝つ',won:'勝った（win の過去形）',lose:'負ける',lost:'負けた（lose の過去形）',
+ start:'始まる・始める',starts:'始まる（start に s）',finish:'終える・終わる',finished:'終えた（finish の過去形）',remember:'覚えている・思い出す',forget:'忘れる',
+ teach:'教える',teaches:'教える（teach に es）',learn:'習う・学ぶ',try:'やってみる',hard:'一生けんめいに',because:'なぜなら〜だから',uniform:'制服',classmate:'同級生',
+ trip:'旅行',singing:'歌うこと',ask:'たずねる',asked:'たずねた（ask の過去形）',may:'〜してもよい',luck:'運（Good luck! でがんばって）',"i'll":'I will を縮めた形',best:'最善',
+ course:'（of course で）もちろん',of:'〜の（of course でもちろん）',great:'すばらしい',bad:'悪い（too bad で残念）',too:'あまりに（too bad で残念）',mr:'〜先生（男性）',tanaka:'タナカ（人の名前）',
+ smith:'スミス（人の名前）',again:'もう一度',umbrella:'かさ',things:'こと・もの（thing の複数形）',doing:'すること（do の ing 形）',studied:'勉強した（study の過去形）',
+ interesting:'おもしろい',october:'10月',saturday:'土曜日',friday:'金曜日',tuesday:'火曜日',hope:'望む',know:'知っている',gym:'体育館',hall:'ホール',
+ cloud:'雲',clock:'時計',class:'クラス・授業',cup:'カップ',tea:'お茶',ten:'10',time:'時間',present:'プレゼント',pretty:'かわいい',park:'公園',first:'最初の',fast:'速い',favorite:'いちばん好きな',
+ country:'国',corner:'角',quiet:'静かな',quick:'速い',kitchen:'台所',animal:'動物',any:'何か',forest:'森',fork:'フォーク',lunch:'昼食',left:'左',listen:'聞く',number:'数',november:'11月',
+ room:'部屋',art:'美術',animals:'動物（animal の複数形）',red:'赤い',sorry:'すまなく思って',late:'遅れて',songs:'歌（song の複数形）',
+ tall:'背が高い',high:'高く',early:'早く',than:'〜よりも',or:'または',but:'しかし',
+ 'want to':'〜したい','wants to':'〜したい（主語が3人称単数）','the soccer club':'サッカー部','our team':'私たちのチーム','the game':'試合','my homework':'私の宿題',
+ 'to do':'すること（finish のあとには置かない）','your umbrella':'あなたのかさ','ms. brown':'ブラウン先生','after school':'放課後','every day':'毎日','for the test':'テストのために',
+ "that's":'that is を縮めた形','a good':'よい','what club':'何部','i like music':'私は音楽が好きです',"it's":'it is を縮めた形',its:'それの'
+};
+const KEY='step-tap-eiken4-bukatsu';
+const M=EXTRA;
+const wd=(t,m,ex,exja,g)=>({t,m,ex,exja,g});
+const WORDS=[
+ wd('club','部・クラブ',"I'm in the tennis club.",'私はテニス部に入っています。','部活'),
+ wd('team','チーム','Our team won the game.','私たちのチームは試合に勝ちました。','部活'),
+ wd('member','部員','She is a member of the music club.','彼女は音楽部の部員です。','部活'),
+ wd('practice','練習する','We practice every day after school.','私たちは毎日放課後に練習します。','部活'),
+ wd('contest','コンテスト','I sang in the music contest.','私は音楽コンテストで歌いました。','部活'),
+ wd('festival','祭り','Our school festival is in October.','私たちの学校祭は10月です。','部活'),
+ wd('concert','コンサート',"Let's go to the concert.",'コンサートに行こう。','部活'),
+ wd('uniform','制服','Our school uniform is blue.','私たちの学校の制服は青です。','部活'),
+ wd('school trip','修学旅行','We went to Kyoto on our school trip.','私たちは修学旅行で京都へ行きました。','部活'),
+ wd('classmate','同級生','Ken is my classmate.','ケンは私の同級生です。','部活'),
+ wd('test','テスト','We have a math test tomorrow.','明日、数学のテストがあります。','勉強'),
+ wd('question','質問','May I ask a question?','質問してもいいですか。','勉強'),
+ wd('answer','答え','I know the answer.','私は答えを知っています。','勉強'),
+ wd('idea','考え',"That's a good idea.",'それはいい考えですね。','勉強'),
+ wd('teach','教える','Ms. Brown teaches English.','ブラウン先生は英語を教えています。','勉強'),
+ wd('learn','習う・学ぶ','We learn many things at school.','私たちは学校でたくさんのことを学びます。','勉強'),
+ wd('hard','一生けんめいに','I studied hard for the test.','私はテストのために一生けんめい勉強しました。','勉強'),
+ wd('join','入る・参加する','I want to join the soccer club.','私はサッカー部に入りたいです。','動き'),
+ wd('win','勝つ','I hope our team will win.','私たちのチームが勝つといいな。','動き'),
+ wd('lose','負ける','We lost the game.','私たちは試合に負けました。','動き'),
+ wd('start','始まる','Class starts at eight thirty.','授業は8時30分に始まります。','動き'),
+ wd('finish','終える','I finished my homework.','私は宿題を終えました。','動き'),
+ wd('remember','覚えている','Do you remember her name?','あなたは彼女の名前を覚えていますか。','動き'),
+ wd('forget','忘れる',"Don't forget your bag.",'かばんを忘れないでね。','動き'),
+ wd('try','やってみる',"Let's try again.",'もう一度やってみよう。','動き'),
+ wd('because','なぜなら','I like music because it is fun.','音楽は楽しいので好きです。','動き')
+];
+const P=[
+ {id:'p1',name:'聞いて選ぶ',desc:'英語を聞いて、聞こえた単語を選ぶ',ask:'▶ を押して聞き、聞こえた単語を選ぶ',q:[
+  {say:'club',c:['club','clock','class','cup']},
+  {say:'team',c:['team','tea','ten','time']},
+  {say:'practice',c:['practice','present','pretty','park']},
+  {say:'festival',c:['festival','first','fast','favorite']},
+  {say:'concert',c:['concert','contest','country','corner']},
+  {say:'question',c:['question','quiet','quick','kitchen']},
+  {say:'answer',c:['answer','animal','any','ask']},
+  {say:'forget',c:['forget','forest','for','fork']},
+  {say:'learn',c:['learn','lunch','left','listen']},
+  {say:'member',c:['member','number','remember','November']}]},
+ {id:'p2',name:'意味から選ぶ',desc:'日本語を見て、合う英語を選ぶ',ask:'日本語に合う英語を選ぶ',q:[
+  {ja:'練習する',c:['practice','play','try','teach']},
+  {ja:'テスト',c:['test','question','answer','contest']},
+  {ja:'質問',c:['question','answer','idea','test']},
+  {ja:'答え',c:['answer','question','idea','test']},
+  {ja:'考え',c:['idea','answer','question','club']},
+  {ja:'入る・参加する',c:['join','win','start','learn']},
+  {ja:'（試合に）負ける',c:['lose','win','finish','forget']},
+  {ja:'覚えている',c:['remember','forget','learn','teach']},
+  {ja:'習う・学ぶ',c:['learn','teach','try','join']},
+  {ja:'一生けんめいに',c:['hard','fast','well','early']}]},
+ {id:'p3',name:'穴うめ',desc:'英文の（　）に入る語を選ぶ',ask:'（　）に入る語を選ぶ',q:[
+  {s:'I want to ___ the tennis club.',ja:'私はテニス部に入りたいです。',c:['join','win','lose','finish']},
+  {s:'Our team ___ the game yesterday.',ja:'私たちのチームは昨日、試合に勝ちました。',c:['won','win','wins','winning']},
+  {s:'Ms. Brown ___ English at our school.',ja:'ブラウン先生は私たちの学校で英語を教えています。',c:['teaches','teach','learns','teaching']},
+  {s:'I finished ___ my homework.',ja:'私は宿題をし終えました。',c:['doing','do','to do','did']},
+  {s:"Don't ___ your umbrella.",ja:'かさを忘れないでね。',c:['forget','remember','learn','join']},
+  {s:'We practice soccer ___ school.',ja:'私たちは放課後にサッカーを練習します。',c:['after','for','of','with']},
+  {s:'I studied ___ for the test.',ja:'私はテストのために一生けんめい勉強しました。',c:['hard','tall','high','fast']},
+  {s:"I like math ___ it's interesting.",ja:'数学はおもしろいので好きです。',c:['because','but','or','than']},
+  {s:"That's a good ___.",ja:'それはいい考えですね。',c:['idea','club','team','test']},
+  {s:'The school festival ___ at nine.',ja:'学校祭は9時に始まります。',c:['starts','start','starting','to start']}]},
+ {id:'p4',name:'会話の返事',desc:'質問に合う返事を選ぶ',ask:'A に合う B の返事を選ぶ',q:[
+  {a:'What club are you in?',aja:'あなたは何部に入っていますか。',c:[["I'm in the art club.",'美術部に入っています。'],["I'm a student.",'私は生徒です。'],['Yes, I am.','はい、そうです。'],["It's after school.",'放課後です。']]},
+  {a:'Did your team win the game?',aja:'あなたのチームは試合に勝ちましたか。',c:[['No, we lost.','いいえ、負けました。'],['Yes, we lost.','はい、負けました。'],["No, I'm not.",'いいえ、私はちがいます。'],["It's a game.",'それは試合です。']]},
+  {a:'May I ask you a question?',aja:'質問してもいいですか。',c:[['Sure. What is it?','いいですよ。何ですか。'],["No, I'm not.",'いいえ、私はちがいます。'],['Yes, I asked.','はい、たずねました。'],["It's a question.",'それは質問です。']]},
+  {a:'When is your school festival?',aja:'あなたの学校の学校祭はいつですか。',c:[["It's next Saturday.",'次の土曜日です。'],["It's fun.",'楽しいです。'],['At the gym.','体育館でです。'],['Yes, it is.','はい、そうです。']]},
+  {a:'Do you practice every day?',aja:'あなたは毎日練習しますか。',c:[['Yes, we practice after school every day.','はい、毎日放課後に練習します。'],['Yes, it is.','はい、それはそうです。'],["No, I'm not.",'いいえ、私はちがいます。'],["It's practice.",'練習です。']]},
+  {a:'Good luck on your test!',aja:'テストがんばってね！',c:[["Thanks. I'll do my best.",'ありがとう。全力を出すよ。'],["You're welcome.",'どういたしまして。'],['Me too.','私もです。'],['Yes, it was.','はい、そうでした。']]},
+  {a:'Why do you like the music club?',aja:'あなたはなぜ音楽部が好きなのですか。',c:[['Because I love singing.','歌うのが大好きだからです。'],['Yes, I do.','はい、好きです。'],['After school.','放課後です。'],['In the music room.','音楽室でです。']]},
+  {a:'Who teaches you math?',aja:'だれがあなたに数学を教えていますか。',c:[['Mr. Tanaka does.','タナカ先生です。'],['Mr. Tanaka is.','タナカ先生はそうです。'],['Yes, he does.','はい、彼はします。'],['Math is fun.','数学は楽しいです。']]},
+  {a:'Do you remember my name?',aja:'私の名前を覚えていますか。',c:[["Of course. You're Aya.",'もちろん。アヤでしょう。'],['Yes, I forget.','はい、忘れます。'],["No, it isn't.",'いいえ、それはちがいます。'],["It's my name.",'それは私の名前です。']]},
+  {a:'I won the singing contest!',aja:'歌のコンテストで優勝したよ！',c:[["That's great!",'すごいね！'],["That's too bad.",'それは残念だね。'],["You're welcome.",'どういたしまして。'],['Me too.','私もです。']]}]},
+ {id:'p5',name:'並べ替え',desc:'カードをタッチして英文を作る',ask:'日本語に合う英文を作る。使わないカードもある',q:[
+  {ja:'私はサッカー部に入りたいです。',a:['I','want to','join','the soccer club'],x:['wants to','win'],p:'.',h:'主語が I なら want to'},
+  {ja:'私たちのチームは昨日、試合に勝ちました。',a:['Our team','won','the game','yesterday'],x:['win','lost'],p:'.',h:'win の過去形は won'},
+  {ja:'私は宿題をし終えました。',a:['I','finished','doing','my homework'],x:['to do','finish'],p:'.',h:'finish のあとは 〜ing'},
+  {ja:'かさを忘れないでね。',a:["Don't",'forget','your umbrella'],x:['remember',"Doesn't"],p:'.',h:"「〜しないで」は Don't で始める"},
+  {ja:'ブラウン先生は私たちに英語を教えています。',a:['Ms. Brown','teaches','us','English'],x:['teach','we'],p:'.',h:'teach 人 もの で「人にものを教える」'},
+  {ja:'私たちは毎日放課後に練習します。',a:['We','practice','after school','every day'],x:['practices','before'],p:'.',h:'「放課後に」は after school'},
+  {ja:'私はテストのために一生けんめい勉強しました。',a:['I','studied','hard','for the test'],x:['study','to'],p:'.',h:'「一生けんめいに」は hard'},
+  {ja:'それはいい考えですね。',a:["That's",'a good','idea'],x:['an','ideas'],p:'.',h:"That's a good idea. は決まった言い方"},
+  {ja:'あなたは何部に入っていますか。',a:['What club','are','you','in'],x:['do','is'],p:'?',h:'be in 〜 club で「〜部に入っている」'},
+  {ja:'音楽は楽しいので好きです。',a:['I like music','because',"it's",'fun'],x:['but','its'],p:'.',h:'「〜なので」は because'}]},
+ {id:'p6',name:'聞いて答える',desc:'質問を聞いて、合う返事を選ぶ',ask:'▶ を押して質問を聞き、合う返事を選ぶ。英文は答えたあとに出る',q:[
+  {a:'Are you a member of the tennis club?',aja:'あなたはテニス部の部員ですか。',c:[['Yes, I am.','はい、そうです。'],['Yes, I do.','はい、します。'],['Yes, it is.','はい、それはそうです。']]},
+  {a:'When does the concert start?',aja:'コンサートはいつ始まりますか。',c:[["At two o'clock.",'2時です。'],['In the gym.','体育館でです。'],['For two hours.','2時間です。']]},
+  {a:'How was the math test?',aja:'数学のテストはどうでしたか。',c:[['It was difficult.','難しかったです。'],['It was on Friday.','金曜日でした。'],['Yes, it was.','はい、そうでした。']]},
+  {a:'What do you learn in science class?',aja:'あなたは理科の授業で何を学びますか。',c:[['We learn about animals.','動物について学びます。'],['In the science room.','理科室でです。'],['On Tuesday.','火曜日です。']]},
+  {a:'Do you remember Mr. Smith?',aja:'あなたはスミス先生を覚えていますか。',c:[['Yes, he was our English teacher.','はい、私たちの英語の先生でした。'],['Yes, I forgot.','はい、忘れました。'],["No, it isn't.",'いいえ、それはちがいます。']]},
+  {a:'Who won the game?',aja:'だれが試合に勝ちましたか。',c:[['The red team did.','赤チームです。'],['The red team is.','赤チームはそうです。'],['Yes, it did.','はい、それはしました。']]},
+  {a:'Can you answer this question?',aja:'あなたはこの質問に答えられますか。',c:[["Sorry, I don't know.",'ごめんなさい、わかりません。'],["Sorry, I'm late.",'遅れてごめんなさい。'],['Yes, I asked.','はい、たずねました。']]},
+  {a:'What time does your club practice finish?',aja:'あなたの部の練習は何時に終わりますか。',c:[['At five thirty.','5時30分です。'],['After school.','放課後です。'],['In the park.','公園でです。']]},
+  {a:"Let's try again.",aja:'もう一度やってみよう。',c:[["OK. Let's do it.",'うん、やろう。'],['Yes, I tried.','はい、やってみました。'],["No, it isn't.",'いいえ、それはちがいます。']]},
+  {a:'What are you going to do at the school festival?',aja:'あなたは学校祭で何をする予定ですか。',c:[["We're going to sing songs.",'歌を歌う予定です。'],["It's in October.",'10月です。'],['At our school.','私たちの学校でです。']]}]}
+];
+const TIPS={
+ p3:[['join ＝ 入る・参加する','join the club'],['yesterday → 過去','win → won'],['Ms. Brown ＝ 1人','teach ＋ es ＝ teaches'],['finish ＋ 〜ing','finish doing'],['forget ＝ 忘れる',"Don't forget 〜."],['after school','放課後'],['study hard','一生けんめい勉強する'],['because 〜','〜だから'],['idea ＝ 考え',"That's a good idea."],['start ＝ 始まる','The festival starts.']],
+ p4:[['What club ？',"→ I'm in the 〜 club."],['Did 〜 win ？','→ No, we lost.'],['May I 〜 ？','→ Sure.'],['When ？','→ 日にちで答える'],['Do you practice 〜 ？','→ Yes, we 〜.'],['Good luck!',"→ Thanks. I'll do my best."],['Why ？','→ Because 〜.'],['Who teaches ？','→ 〜 does.'],['Do you remember 〜 ？','→ Of course.'],['I won!',"→ That's great!"]],
+ p5:null,
+ p6:[['Are you a member ？','→ Yes, I am.'],['When does 〜 start ？','→ At ＋ 時刻'],['How was 〜 ？','→ It was 〜.'],['What do you learn ？','→ We learn about 〜.'],['Do you remember 〜 ？','→ Yes, he was 〜.'],['Who won ？','→ 〜 did.'],['Can you answer ？',"→ Sorry, I don't know."],['What time ？','→ At ＋ 時刻'],["Let's 〜.","→ OK. Let's do it."],['What are you going to do ？',"→ We're going to 〜."]]
+};
+
+P.forEach(p=>{if(TIPS[p.id])p.q.forEach((q,i)=>q.t=TIPS[p.id][i]);if(p.id==='p5')p.q.forEach(q=>q.t=['ポイント',q.h]);});
+
+
+return {M,WORDS,P,name:"学校生活と部活"};})(),
+(()=>{
+/*META {"level":"4","file":"seikatsu","title":"家の手伝いと生活","h1":"家の生活を、聞いて・選んで・並べる","desc":"家の手伝い・ふだんの生活と、have to・want to・進行形・頻度の言い方","gname":{"手伝い":"家の手伝い","生活":"ふだんの生活","頻度":"どのくらいするか"}} META*/
+const EXTRA={
+ help:'手伝う',helps:'手伝う（help に s）',wash:'洗う',washes:'洗う（wash に es）',washing:'洗っている',clean:'そうじする',cleaning:'そうじしている',dishes:'皿（dish の複数形）',room:'部屋',
+ garden:'庭',shopping:'買い物',have:'（have to で）〜しなければならない',has:'（has to で）〜しなければならない',want:'（want to で）〜したい',wants:'（wants to で）〜したい',need:'必要とする',
+ usually:'たいてい',sometimes:'ときどき',always:'いつも',often:'よく・しばしば',never:'一度も〜ない',call:'電話をかける',letter:'手紙',"e-mail":'Eメール',phone:'電話',
+ bath:'ふろ（take a bath でふろに入る）',carry:'運ぶ',use:'使う',using:'使っている',bring:'持ってくる',brings:'持ってくる（bring に s）',together:'いっしょに',
+ writing:'書いている',wrote:'書いた（write の過去形）',sent:'送った（send の過去形）',box:'箱',computer:'コンピューター',kind:'親切な',home:'家・家に',night:'夜',
+ nurse:'看護師',doctor:'医者',future:'将来',ahead:'前へ',forget:'忘れる',sure:'もちろん',weekend:'週末',
+ notebook:'ノート',notebooks:'ノート（notebook の複数形）',some:'いくつかの',any:'（疑問文で）何か',much:'たくさんの（量）',must:'〜しなければならない',
+ watch:'見る',walk:'歩く・散歩させる',cream:'クリーム',green:'緑',close:'閉める',guitar:'ギター',girl:'女の子',card:'カード',useful:'役に立つ',umbrella:'かさ',under:'〜の下に',
+ something:'何か',summer:'夏',sunday:'日曜日',later:'あとで',little:'小さい',lemon:'レモン',curry:'カレー',car:'車',cold:'寒い',spring:'春',brown:'茶色',break:'こわす',
+ next:'次の',new:'新しい',fun:'楽しいこと',fine:'元気な',send:'送る',talk:'話す',take:'持っていく・とる',
+ grandmother:'祖母',bathroom:'ふろ場',nine:'9',
+ 'have to':'〜しなければならない','has to':'〜しなければならない（主語が3人称単数）','want to':'〜したい','wants to':'〜したい（主語が3人称単数）','like to':'〜するのが好きだ','try to':'〜しようとする',
+ 'go shopping':'買い物に行く','go to shopping':'まちがい（go shopping に to は付けない）','take a bath':'ふろに入る','my room':'私の部屋','a teacher':'先生','get up':'起きる','at six':'6時に',
+ 'can you':'〜してくれますか','with my homework':'私の宿題を','my brother':'私の兄（弟）','the dishes':'皿','every night':'毎晩','a letter':'手紙','your lunch':'あなたのお弁当',
+ 'my mother':'私の母','go home':'家に帰る','early today':'今日早く','may i':'〜してもいいですか','your pen':'あなたのペン','your phone':'あなたの電話'
+};
+const KEY='step-tap-eiken4-seikatsu';
+const M=EXTRA;
+const wd=(t,m,ex,exja,g)=>({t,m,ex,exja,g});
+const WORDS=[
+ wd('help','手伝う','Can you help me?','手伝ってくれますか。','手伝い'),
+ wd('wash','洗う','I wash the dishes after dinner.','私は夕食のあとに皿を洗います。','手伝い'),
+ wd('clean','そうじする','I have to clean my room.','私は部屋をそうじしなければなりません。','手伝い'),
+ wd('dishes','皿','My brother washes the dishes.','兄は皿を洗います。','手伝い'),
+ wd('garden','庭','My grandmother has a beautiful garden.','祖母は美しい庭を持っています。','手伝い'),
+ wd('go shopping','買い物に行く',"Let's go shopping this weekend.",'今週末、買い物に行こう。','手伝い'),
+ wd('carry','運ぶ','Can you carry this box?','この箱を運んでくれますか。','手伝い'),
+ wd('bring','持ってくる','Please bring your lunch tomorrow.','明日はお弁当を持ってきてください。','手伝い'),
+ wd('use','使う','May I use your pen?','あなたのペンを使ってもいいですか。','手伝い'),
+ wd('have to','〜しなければならない','I have to get up early tomorrow.','私は明日早く起きなければなりません。','生活'),
+ wd('want to','〜したい','I want to be a doctor.','私は医者になりたいです。','生活'),
+ wd('need','必要とする','I need a new notebook.','私は新しいノートが必要です。','生活'),
+ wd('call','電話をかける',"I'll call you tonight.",'今夜電話するね。','生活'),
+ wd('letter','手紙','I wrote a letter to my grandmother.','私は祖母に手紙を書きました。','生活'),
+ wd('e-mail','Eメール','I sent an e-mail to Ken.','私はケンにEメールを送りました。','生活'),
+ wd('phone','電話','Can I use your phone?','あなたの電話を使ってもいいですか。','生活'),
+ wd('take a bath','ふろに入る','I take a bath at nine.','私は9時にふろに入ります。','生活'),
+ wd('together','いっしょに',"Let's eat lunch together.",'いっしょに昼食を食べよう。','生活'),
+ wd('usually','たいてい','I usually get up at six.','私はたいてい6時に起きます。','頻度'),
+ wd('sometimes','ときどき','I sometimes cook dinner.','私はときどき夕食を作ります。','頻度'),
+ wd('always','いつも','She always helps her mother.','彼女はいつもお母さんを手伝います。','頻度'),
+ wd('often','よく','We often play tennis.','私たちはよくテニスをします。','頻度'),
+ wd('never','一度も〜ない','My father never eats breakfast.','父は朝食をまったく食べません。','頻度')
+];
+const P=[
+ {id:'p1',name:'聞いて選ぶ',desc:'英語を聞いて、聞こえた単語を選ぶ',ask:'▶ を押して聞き、聞こえた単語を選ぶ',q:[
+  {say:'wash',c:['wash','watch','walk','want']},
+  {say:'clean',c:['clean','cream','green','close']},
+  {say:'garden',c:['garden','guitar','girl','card']},
+  {say:'usually',c:['usually','useful','umbrella','under']},
+  {say:'sometimes',c:['sometimes','something','summer','Sunday']},
+  {say:'letter',c:['letter','later','little','lemon']},
+  {say:'carry',c:['carry','curry','car','cold']},
+  {say:'bring',c:['bring','spring','brown','break']},
+  {say:'never',c:['never','nurse','next','new']},
+  {say:'phone',c:['phone','home','fun','fine']}]},
+ {id:'p2',name:'意味から選ぶ',desc:'日本語を見て、合う英語を選ぶ',ask:'日本語に合う英語を選ぶ',q:[
+  {ja:'手伝う',c:['help','wash','carry','bring']},
+  {ja:'（皿などを）洗う',c:['wash','clean','cook','use']},
+  {ja:'そうじする',c:['clean','wash','carry','close']},
+  {ja:'庭',c:['garden','park','room','kitchen']},
+  {ja:'たいてい',c:['usually','sometimes','always','never']},
+  {ja:'ときどき',c:['sometimes','often','usually','always']},
+  {ja:'いつも',c:['always','usually','often','never']},
+  {ja:'〜しなければならない',c:['have to','want to','like to','try to']},
+  {ja:'電話をかける',c:['call','send','write','talk']},
+  {ja:'持ってくる',c:['bring','carry','take','use']}]},
+ {id:'p3',name:'穴うめ',desc:'英文の（　）に入る語を選ぶ',ask:'（　）に入る語を選ぶ',q:[
+  {s:'I ___ to clean my room today.',ja:'私は今日、部屋をそうじしなければなりません。',c:['have','has','having','must']},
+  {s:'My sister ___ to be a teacher.',ja:'姉は先生になりたいと思っています。',c:['wants','want','wanting','to want']},
+  {s:'I ___ get up at six.',ja:'私はたいてい6時に起きます。',c:['usually','never','always','sometimes']},
+  {s:'Can you ___ me with my homework?',ja:'私の宿題を手伝ってくれますか。',c:['help','use','call','carry']},
+  {s:'My brother ___ the dishes every night.',ja:'兄は毎晩皿を洗います。',c:['washes','wash','washs','washing']},
+  {s:'I need ___ new notebooks.',ja:'私は新しいノートが何冊か必要です。',c:['some','any','much','a']},
+  {s:"Let's eat lunch ___.",ja:'いっしょに昼食を食べよう。',c:['together','always','often','never']},
+  {s:'Please ___ your lunch tomorrow.',ja:'明日はお弁当を持ってきてください。',c:['bring','wash','clean','call']},
+  {s:"I'm ___ a letter to my grandmother now.",ja:'私は今、祖母に手紙を書いています。',c:['writing','write','wrote','writes']},
+  {s:'May I ___ your phone?',ja:'あなたの電話を使ってもいいですか。',c:['use','using','used','uses']}]},
+ {id:'p4',name:'会話の返事',desc:'質問に合う返事を選ぶ',ask:'A に合う B の返事を選ぶ',q:[
+  {a:'Can you help me?',aja:'手伝ってくれますか。',c:[['Sure. What can I do?','いいよ。何をすればいい？'],["No, I'm not.",'いいえ、私はちがいます。'],['Yes, I did.','はい、しました。'],["You're welcome.",'どういたしまして。']]},
+  {a:'What do you usually do on Saturdays?',aja:'あなたは土曜日にたいてい何をしますか。',c:[['I usually help my mother.','たいてい母を手伝います。'],['On Saturday.','土曜日にです。'],['Yes, I do.','はい、します。'],["It's Saturday.",'土曜日です。']]},
+  {a:'Do you have to go now?',aja:'あなたはもう行かなければなりませんか。',c:[['Yes, I have to go home.','はい、家に帰らなければなりません。'],['Yes, I have.','はい、持っています。'],["No, I'm not.",'いいえ、私はちがいます。'],["It's now.",'今です。']]},
+  {a:'Can I carry your bag for you?',aja:'あなたのかばんを運びましょうか。',c:[["Thank you. That's kind of you.",'ありがとう。親切ですね。'],["You're welcome.",'どういたしまして。'],["Yes, you can't.",'はい、だめです。'],["It's my bag.",'それは私のかばんです。']]},
+  {a:'What are you doing?',aja:'あなたは何をしているのですか。',c:[["I'm washing the dishes.",'皿を洗っています。'],['I washed the dishes.','皿を洗いました。'],['Yes, I am.','はい、そうです。'],['In the kitchen.','台所でです。']]},
+  {a:'Do you often go shopping?',aja:'あなたはよく買い物に行きますか。',c:[['Yes, every weekend.','はい、毎週末行きます。'],['Yes, I went.','はい、行きました。'],["No, it isn't.",'いいえ、それはちがいます。'],['At the store.','その店でです。']]},
+  {a:'Can I use your computer?',aja:'あなたのコンピューターを使ってもいいですか。',c:[['Sure. Here you are.','いいよ。はい、どうぞ。'],["No, I don't.",'いいえ、しません。'],['Yes, I did.','はい、しました。'],["It's a computer.",'それはコンピューターです。']]},
+  {a:'Please call me tonight.',aja:'今夜電話してね。',c:[["OK. I'll call you at eight.",'わかった。8時に電話するね。'],['OK. I called you.','わかった。電話したよ。'],["You're welcome.",'どういたしまして。'],['Yes, I am.','はい、そうです。']]},
+  {a:'What do you want to be in the future?',aja:'あなたは将来何になりたいですか。',c:[['I want to be a nurse.','看護師になりたいです。'],['I want a nurse.','看護師がほしいです。'],['Yes, I do.','はい、そうしたいです。'],['In the future.','将来です。']]},
+  {a:"Don't forget to bring your lunch.",aja:'お弁当を持ってくるのを忘れないでね。',c:[['All right.','わかりました。'],["You're welcome.",'どういたしまして。'],['Me too.','私もです。'],['Yes, it is.','はい、そうです。']]}]},
+ {id:'p5',name:'並べ替え',desc:'カードをタッチして英文を作る',ask:'日本語に合う英文を作る。使わないカードもある',q:[
+  {ja:'私は今日、部屋をそうじしなければなりません。',a:['I','have to','clean','my room','today'],x:['has to','cleaning'],p:'.',h:'have to のあとは動詞の原形'},
+  {ja:'姉は先生になりたいと思っています。',a:['My sister','wants to','be','a teacher'],x:['want to','is'],p:'.',h:'「〜になりたい」は want to be 〜'},
+  {ja:'私はたいてい6時に起きます。',a:['I','usually','get up','at six'],x:['gets up','on'],p:'.',h:'usually は動詞の前に置く'},
+  {ja:'私の宿題を手伝ってくれますか。',a:['Can you','help','me','with my homework'],x:['I','for'],p:'?',h:'help 人 with 〜 で「人の〜を手伝う」'},
+  {ja:'兄は毎晩皿を洗います。',a:['My brother','washes','the dishes','every night'],x:['wash','at'],p:'.',h:'主語の My brother は1人。wash に es'},
+  {ja:'私は今、手紙を書いています。',a:["I'm",'writing','a letter','now'],x:['write','wrote'],p:'.',h:'「今〜している」は be ＋ 〜ing'},
+  {ja:'明日はお弁当を持ってきてください。',a:['Please','bring','your lunch','tomorrow'],x:['carry','brings'],p:'.',h:'「持ってくる」は bring'},
+  {ja:'いっしょに買い物に行こう。',a:["Let's",'go shopping','together'],x:['go to shopping','always'],p:'.',h:'go shopping に to は付けない'},
+  {ja:'母はときどき夕食を作ります。',a:['My mother','sometimes','cooks','dinner'],x:['cook','always'],p:'.',h:'sometimes は動詞の前に置く'},
+  {ja:'あなたは今日、早く家に帰らなければなりませんか。',a:['Do','you','have to','go home','early today'],x:['Does','has to'],p:'?',h:'have to の疑問文は Do で始める'}]},
+ {id:'p6',name:'聞いて答える',desc:'質問を聞いて、合う返事を選ぶ',ask:'▶ を押して質問を聞き、合う返事を選ぶ。英文は答えたあとに出る',q:[
+  {a:'What are you doing now?',aja:'あなたは今、何をしていますか。',c:[["I'm cleaning my room.",'部屋をそうじしています。'],['I cleaned my room.','部屋をそうじしました。'],['In my room.','私の部屋でです。']]},
+  {a:'Do you help your mother at home?',aja:'あなたは家でお母さんを手伝いますか。',c:[['Yes, I often cook with her.','はい、よくいっしょに料理します。'],['Yes, she does.','はい、彼女はします。'],['Yes, it is.','はい、それはそうです。']]},
+  {a:'Do you have to get up early tomorrow?',aja:'あなたは明日早く起きなければなりませんか。',c:[['Yes, I do.','はい、そうです。'],['Yes, I have.','はい、持っています。'],['Yes, it is.','はい、それはそうです。']]},
+  {a:'Who washes the dishes in your family?',aja:'あなたの家族では、だれが皿を洗いますか。',c:[['My father does.','父です。'],['My father is.','父はそうです。'],['In the kitchen.','台所でです。']]},
+  {a:'What do you want to do this weekend?',aja:'あなたは今週末、何をしたいですか。',c:[['I want to go shopping.','買い物に行きたいです。'],['I went shopping.','買い物に行きました。'],['Last weekend.','先週末です。']]},
+  {a:'Can you carry this box for me?',aja:'この箱を運んでくれますか。',c:[['Sure.','いいですよ。'],['Yes, it is.','はい、それはそうです。'],["It's a box.",'それは箱です。']]},
+  {a:'When do you usually take a bath?',aja:'あなたはたいていいつふろに入りますか。',c:[['At nine at night.','夜9時です。'],['In the bathroom.','ふろ場でです。'],['Every day.','毎日です。']]},
+  {a:'Can I use your phone?',aja:'あなたの電話を使ってもいいですか。',c:[["Sorry, I'm using it now.",'ごめん、今使っているんだ。'],["Sorry, I'm late.",'遅れてごめんなさい。'],['Yes, I used it.','はい、使いました。']]},
+  {a:'Do you always get up at six?',aja:'あなたはいつも6時に起きますか。',c:[['No, sometimes I get up at seven.','いいえ、ときどき7時に起きます。'],["No, I don't have.",'いいえ、持っていません。'],['Yes, I am.','はい、私はそうです。']]},
+  {a:'Who did you write a letter to?',aja:'あなたはだれに手紙を書きましたか。',c:[['To my grandmother.','祖母にです。'],['Last week.','先週です。'],['With a pen.','ペンでです。']]}]}
+];
+const TIPS={
+ p3:[['have to ＋ 原形','〜しなければならない'],['want to be 〜','〜になりたい'],['usually ＝ たいてい','どのくらいするかを表す語'],['help 人 with 〜','〜を手伝う'],['My brother ＝ 1人','wash ＋ es ＝ washes'],['some ＋ 複数形','ふつうの文で'],['together ＝ いっしょに',"Let's 〜 together."],['bring ＝ 持ってくる','bring your lunch'],["I'm 〜ing now",'今〜している'],['May I ＋ 原形','May I use 〜?']],
+ p4:[['Can you help me ？','→ Sure.'],['What do you usually do ？','→ I usually 〜.'],['Do you have to 〜 ？','→ Yes, I have to 〜.'],['Can I carry 〜 ？','→ Thank you.'],['What are you doing ？',"→ I'm 〜ing."],['Do you often 〜 ？','→ Yes, every 〜.'],['Can I use 〜 ？','→ Sure.'],['Please call me.',"→ OK. I'll 〜."],['What do you want to be ？','→ I want to be 〜.'],["Don't forget 〜.",'→ All right.']],
+ p5:null,
+ p6:[['What are you doing ？',"→ I'm 〜ing."],['Do you help 〜 ？','→ Yes, I often 〜.'],['Do you have to 〜 ？','→ Yes, I do.'],['Who washes ？','→ 〜 does.'],['What do you want to do ？','→ I want to 〜.'],['Can you carry 〜 ？','→ Sure.'],['When ？','→ 時刻で答える'],['Can I use 〜 ？',"→ Sorry, I'm using it."],['Do you always 〜 ？','→ No, sometimes 〜.'],['Who 〜 to ？','→ To 〜.']]
+};
+
+P.forEach(p=>{if(TIPS[p.id])p.q.forEach((q,i)=>q.t=TIPS[p.id][i]);if(p.id==='p5')p.q.forEach(q=>q.t=['ポイント',q.h]);});
+
+
+return {M,WORDS,P,name:"家の手伝いと生活"};})()
+];
+const KEY='step-tap-eiken4-matome';
+const M=Object.assign({},{
+ sunday:'日曜日',monday:'月曜日',tuesday:'火曜日',wednesday:'水曜日',thursday:'木曜日',friday:'金曜日',saturday:'土曜日',
+ sundays:'日曜日（毎週の）',mondays:'月曜日（毎週の）',wednesdays:'水曜日（毎週の）',saturdays:'土曜日（毎週の）',
+ day:'日・曜日',days:'日（day の複数形）',week:'週',weekend:'週末',weekends:'週末（weekend の複数形）',today:'今日',tomorrow:'明日',
+ morning:'朝・午前',afternoon:'午後',evening:'夕方',night:'夜',time:'時刻・時間',"o'clock":'〜時（ちょうど）',now:'今',
+ clock:'時計（置き時計・かけ時計）',watch:'腕時計',watches:'見る（watch に es）',early:'早く',late:'遅れて・遅い',every:'毎〜・どの〜も',
+ get:'（get up で）起きる',up:'（get up で）起きる',go:'行く',goes:'行く（go に es）',bed:'ベッド（go to bed で寝る）',breakfast:'朝食',lunch:'昼食',dinner:'夕食',
+ i:'私は',you:'あなたは・あなたを',he:'彼は',she:'彼女は',it:'それは（時刻・曜日を言うときの主語）',we:'私たちは',my:'私の',your:'あなたの',
+ is:'〜です',are:'〜です',am:'〜です',"it's":'it is を縮めた形',"i'm":'I am を縮めた形',"you're":'you are を縮めた形',"don't":'〜しない（do not）',"let's":'〜しよう',
+ do:'（疑問文をつくる語）',does:'（疑問文をつくる語）',what:'何',when:'いつ',how:'どのように',many:'たくさんの（how many で、いくつ）',
+ on:'〜に（曜日の前）',in:'〜に（朝・午後などの前）・〜の中で',at:'〜に（時刻の前）・〜で',to:'〜へ',for:'〜として・〜のために',with:'〜といっしょに',and:'そして・〜と',a:'1つの',the:'その',
+ play:'（スポーツを）する・（楽器を）ひく',plays:'ひく・する（play に s）',soccer:'サッカー',tennis:'テニス',piano:'ピアノ',music:'音楽',
+ study:'勉強する',studies:'勉強する（study → studies）',english:'英語',read:'読む',books:'本（book の複数形）',school:'学校',park:'公園',
+ eat:'食べる',eats:'食べる（eat に s）',bread:'パン',rice:'ごはん',miso:'みそ',soup:'スープ',have:'持っている・ある・食べる',
+ tv:'テレビ',father:'父',mother:'母',mom:'お母さん',brother:'兄・弟',sister:'姉・妹',friends:'友だち（friend の複数形）',
+ good:'よい（Good morning でおはよう）',see:'会う（See you でまたね）',yes:'はい',no:'いいえ',sure:'もちろん',
+ can:'〜できる',come:'来る',house:'家',seven:'7',six:'6',ten:'10',eight:'8',nine:'9',three:'3',two:'2',twelve:'12',thirty:'30',
+ ms:'〜さん・〜先生（女性）',green:'グリーン（人の名前）',ken:'ケン（人の名前）',taro:'タロウ（人の名前）',
+ new:'新しい',this:'この・これ',be:"（Don't be 〜 で）〜になるな",favorite:'いちばん好きな',hot:'暑い',fine:'元気な',
+ wall:'かべ',walk:'散歩させる',dog:'犬',sunny:'晴れた',bag:'かばん',room:'部屋',kitchen:'台所',
+ welcome:"（You're welcome で）どういたしまして",thank:'感謝する',please:'お願いします',
+ color:'色',name:'名前',summer:'夏',white:'白',thirteen:'13',class:'授業・クラス',cook:'料理する',
+ 'get up':'起きる','go to bed':'寝る','stand up':'立つ','go home':'家に帰る','go to school':'学校へ行く','see you':'またね',
+ all:'全部の',so:'だから',looks:'見る（look に s）',"isn't":'is not を縮めた形',not:'〜ない',"doesn't":'〜しない（does not）',has:'持っている（have が変わった形）',stand:'（stand up で）立つ',home:'家に・家へ',of:'〜の'
+},{
+ family:'家族',father:'父',mother:'母',brother:'兄・弟',brothers:'兄弟（brother の複数形）',sister:'姉・妹',sisters:'姉妹（sister の複数形）',
+ grandfather:'祖父（おじいさん）',grandmother:'祖母（おばあさん）',dad:'お父さん',mom:'お母さん',
+ friend:'友だち',friends:'友だち（friend の複数形）',boy:'男の子',girl:'女の子',man:'男の人',woman:'女の人',
+ teacher:'先生',student:'生徒・学生',doctor:'医者',name:'名前',"name's":'name is を縮めた形',
+ he:'彼は',she:'彼女は',his:'彼の',her:'彼女の',they:'彼らは・彼女らは',who:'だれ',how:'どのように（how old で何歳）',old:'年をとった・古い（how old で何歳）',
+ tall:'背が高い',cute:'かわいい',nice:'すてきな・よい',meet:'会う',too:'〜もまた',
+ i:'私は',you:'あなたは・あなたを',we:'私たちは',my:'私の',your:'あなたの',our:'私たちの',me:'私を',
+ is:'〜です',are:'〜です',am:'〜です',be:'〜である',"it's":'it is を縮めた形',"i'm":'I am を縮めた形',"he's":'he is を縮めた形',"she's":'she is を縮めた形',
+ "you're":'you are を縮めた形',"isn't":'is not を縮めた形',"don't":'〜しない（do not）',"what's":'what is を縮めた形',
+ do:'（疑問文をつくる語）',does:'（疑問文をつくる語）',what:'何',where:'どこ',many:'たくさんの（how many で、いくつ）',much:'たくさんの（量）',
+ this:'この・これ・こちら',that:'あの・あれ',these:'これらは',a:'1つの・1人の',an:'1つの（母音の前）',the:'その',any:'（疑問文で）いくらかの',
+ in:'〜の中に',at:'〜に・〜で',to:'〜へ・〜すること',with:'〜といっしょに',and:'そして・〜と',of:'〜の',very:'とても',
+ have:'いる・持っている',has:'いる・持っている（have が変わった形）',like:'好きだ',likes:'好きだ（like に s）',live:'住む',lives:'住む（live に s）',
+ make:'作る',makes:'作る（make に s）',look:'見る',go:'行く',say:'言う',see:'会う・見る',
+ yes:'はい',no:'いいえ',thank:'感謝する',welcome:"（You're welcome で）どういたしまして",good:'よい',night:'夜',
+ baseball:'野球',kitchen:'台所',home:'家に・家で',room:'部屋',bag:'かばん',bike:'自転車',dog:'犬',picture:'写真・絵',
+ cookies:'クッキー（cookie の複数形）',hungry:'おなかがすいた',big:'大きい',small:'小さい',red:'赤い',music:'音楽',english:'英語',fun:'楽しいこと',
+ junior:'（junior high school で）中学校',high:'高い（junior high school で中学校）',school:'学校',now:'今',tomorrow:'明日',
+ one:'1',two:'2',ten:'10',twelve:'12',thirteen:'13',fifteen:'15',forty:'40',six:'6',
+ "mother's":'母の',"father's":'父の',"sister's":'姉の・妹の',it:'それは',not:'〜ない',
+ osaka:'大阪',ken:'ケン（人の名前）',yuki:'ユキ（人の名前）',aya:'アヤ（人の名前）',taro:'タロウ（人の名前）',emi:'エミ（人の名前）',yumi:'ユミ（人の名前）',
+ mika:'ミカ（人の名前）',hiroshi:'ヒロシ（人の名前）',ms:'〜さん・〜先生（女性）',brown:'ブラウン（人の名前）',
+ bread:'パン',game:'ゲーム・試合',guitar:'ギター',monday:'月曜日',friday:'金曜日',february:'2月',fine:'元気な・すばらしい',
+ tennis:'テニス',tea:'お茶',door:'ドア',desk:'机',ball:'ボール',sit:'すわる',
+ 'how old':'何歳','how many':'いくつ・何人','this is':'こちらは〜です','my father':'私の父','your grandmother':'あなたのおばあさん','ken and yuki':'ケンとユキ'
+},{
+ table:'テーブル',by:'〜で（乗り物）',bed:'ベッド',
+ school:'学校',class:'授業・クラス',classes:'授業（class の複数形）',classroom:'教室',library:'図書館',gym:'体育館',
+ math:'数学',science:'理科',music:'音楽',art:'美術',japanese:'国語・日本語',english:'英語',
+ desk:'机',chair:'いす',book:'本',books:'本（book の複数形）',notebook:'ノート',notebooks:'ノート（notebook の複数形）',pen:'ペン',pencil:'えんぴつ',eraser:'消しゴム',bag:'かばん',
+ study:'勉強する',read:'読む',write:'書く',speak:'話す',listen:'聞く（listen to で〜を聞く）',open:'開ける',close:'閉める',sit:'すわる',stand:'立つ',down:'下へ（sit down ですわる）',up:'上へ（stand up で立つ）',
+ homework:'宿題',window:'窓',door:'ドア',use:'使う',here:'ここに',draw:'（絵を）かく',sing:'歌う',songs:'歌（song の複数形）',pictures:'絵・写真（picture の複数形）',
+ basketball:'バスケットボール',fun:'楽しいこと',bike:'自転車',after:'〜のあとに',dinner:'夕食',lunch:'昼食',page:'ページ',
+ please:'どうぞ・お願いします',all:'（All right で）わかりました',right:'（All right で）わかりました',sure:'もちろん',are:'〜です',
+ cd:'CD',blue:'青い',long:'長い',new:'新しい',five:'5',six:'6',ten:'10',three:'3',
+ friday:'金曜日',monday:'月曜日',tuesday:'火曜日',wednesday:'水曜日',today:'今日',day:'日',every:'毎〜',
+ little:'（a little で）少し',dance:'おどる',dog:'犬',milk:'牛乳',map:'地図',pink:'ピンク',nose:'鼻',nine:'9',
+ evening:'夕方',eat:'食べる',car:'車',cat:'ネコ',cup:'カップ',white:'白',red:'赤',rice:'ごはん',clock:'時計',cold:'寒い・冷たい',like:'好きだ',
+ "ken's":'ケンのもの',mr:'〜さん・〜先生（男性）',sato:'サトウ（人の名前）',
+ "here's":'',
+ 'sit down':'すわる','stand up':'立つ','listen to':'〜を聞く','in the library':'図書館で','your name':'あなたの名前','your pen':'あなたのペン',
+ 'my bag':'私のかばん','the desk':'その机','in the gym':'体育館で','your homework':'あなたの宿題','on monday':'月曜日に'
+},{
+ "they're":'they are を縮めた形','a banana':'1本のバナナ（1本だけの話になる）','an banana':'まちがい（banana の前は a）',
+ food:'食べ物',apple:'りんご',apples:'りんご（apple の複数形）',banana:'バナナ',bananas:'バナナ（banana の複数形）',orange:'オレンジ',strawberry:'いちご',strawberries:'いちご（strawberry の複数形）',
+ cake:'ケーキ',ice:'氷（ice cream でアイスクリーム）',cream:'クリーム（ice cream でアイスクリーム）',cookie:'クッキー',cookies:'クッキー（cookie の複数形）',
+ bread:'パン',rice:'ごはん・米',egg:'卵',eggs:'卵（egg の複数形）',fish:'魚',salad:'サラダ',pizza:'ピザ',hamburger:'ハンバーガー',hamburgers:'ハンバーガー（hamburger の複数形）',
+ milk:'牛乳',juice:'ジュース',water:'水',tea:'お茶・紅茶',coffee:'コーヒー',
+ eat:'食べる',eats:'食べる（eat に s）',drink:'飲む',drinks:'飲む（drink に s）',cook:'料理する・作る',cooks:'料理する（cook に s）',make:'作る',makes:'作る（make に s）',
+ want:'ほしい',like:'好きだ',likes:'好きだ（like に s）',hungry:'おなかがすいた',happy:'うれしい',sad:'悲しい',fine:'元気な',
+ about:'（How about 〜? で）〜はどうですか',some:'いくらかの',good:'おいしい・よい',for:'〜に（食事）・〜のために',
+ breakfast:'朝食',lunch:'昼食',dinner:'夕食',morning:'朝',every:'毎〜',sundays:'日曜日（毎週の）',twelve:'12',seven:'7',two:'2',three:'3',
+ monkeys:'サル（monkey の複数形）',table:'テーブル',kitchen:'台所',house:'家',
+ april:'4月',animal:'動物',afternoon:'午後',bag:'かばん',ball:'ボール',bike:'自転車',open:'開ける',old:'古い・年をとった',our:'私たちの',
+ math:'数学',map:'地図',june:'6月',july:'7月',jump:'とぶ',watch:'腕時計・見る',winter:'冬',walk:'歩く',cat:'ネコ',cup:'カップ',
+ eight:'8',eraser:'消しゴム',five:'5',four:'4',color:'色',sit:'すわる',go:'行く',friday:'金曜日',
+ curry:'カレー',here:'（Here you are. で）はい、どうぞ',sure:'もちろん',please:'お願いします',thank:'感謝する',very:'とても',much:'たくさん（very much でとても）',
+ 'ice cream':'アイスクリーム','orange juice':'オレンジジュース','how about':'〜はどうですか','some water':'水','some tea':'お茶','my mother':'私の母','my father':'私の父','a cake':'ケーキ','on sundays':'毎週日曜日に','every morning':'毎朝'
+},{
+ 
+ january:'1月',february:'2月',march:'3月',april:'4月',may:'5月',june:'6月',july:'7月',august:'8月',september:'9月',october:'10月',november:'11月',december:'12月',
+ month:'（暦の）月',months:'月（month の複数形）',year:'年',spring:'春',summer:'夏',fall:'秋',winter:'冬',
+ weather:'天気',"how's":'how is を縮めた形',sunny:'晴れた',rainy:'雨の',cloudy:'くもりの',snowy:'雪の',rain:'雨',snow:'雪',sun:'太陽',
+ hot:'暑い',cold:'寒い',cool:'すずしい',birthday:'誕生日',christmas:'クリスマス',
+ swim:'泳ぐ',ski:'スキーをする',sea:'海',comes:'来る（come に s）',new:'新しい',student:'生徒・学生',play:'する・ひく',baseball:'野球',
+ eat:'食べる',cake:'ケーキ',ice:'氷（ice cream でアイスクリーム）',cream:'クリーム',white:'白い',
+ when:'いつ',after:'〜のあとに',lot:'（a lot of で）たくさんの',days:'日（day の複数形）',day:'日',today:'今日',now:'今',very:'とても',
+ park:'公園',go:'行く',tennis:'テニス',family:'家族',hokkaido:'北海道',tokyo:'東京',osaka:'大阪',japan:'日本',
+ juice:'ジュース',jump:'とぶ',math:'数学',much:'たくさんの',afternoon:'午後',water:'水',window:'窓',clock:'時計',color:'色',
+ snake:'ヘビ',small:'小さい',sing:'歌う',sport:'スポーツ',sister:'姉・妹',red:'赤い',rice:'ごはん',seven:'7',hat:'ぼうし',hand:'手',home:'家',
+ twelve:'12',thirteen:'13',five:'5',"let's":'〜しよう',in:'〜に（月・季節の前）・〜で',
+ 'my birthday':'私の誕生日','the weather':'天気','in winter':'冬に','in summer':'夏に','in august':'8月に','in june':'6月に'
+},{
+ cat:'ネコ','is run':'まちがい（is と run はいっしょに使わない）','to run':'走ること（can のあとには置かない）','is dance':'まちがい（is と dance はいっしょに使わない）',dancing:'おどっている（このままでは文にならない）',
+ sport:'スポーツ',sports:'スポーツ（sport の複数形）',soccer:'サッカー',baseball:'野球',basketball:'バスケットボール',tennis:'テニス',volleyball:'バレーボール',table:'テーブル（table tennis で卓球）',ball:'ボール',
+ play:'（スポーツを）する・（楽器を）ひく・遊ぶ',plays:'する・ひく（play に s）',swim:'泳ぐ',swims:'泳ぐ（swim に s）',run:'走る',runs:'走る（run に s）',jump:'とぶ',ski:'スキーをする',dance:'おどる',dances:'おどる（dance に s）',
+ game:'ゲーム・試合',games:'ゲーム・試合（game の複数形）',piano:'ピアノ',guitar:'ギター',sing:'歌う',sings:'歌う（sing に s）',song:'歌',draw:'（絵を）かく',draws:'かく（draw に s）',pictures:'絵（picture の複数形）',park:'公園',fun:'楽しいこと',
+ can:'〜できる',"can't":'〜できない（cannot）',well:'上手に',fast:'速く',high:'高く',watch:'見る',write:'書く',
+ after:'〜のあとに',school:'学校',gym:'体育館',sea:'海',class:'クラス',together:'いっしょに',little:'（a little で）少し',
+ sundays:'日曜日（毎週の）',saturday:'土曜日',sunday:'日曜日',august:'8月',winter:'冬',every:'毎〜',day:'日',
+ sock:'くつ下',sing2:'',six:'6',bus:'バス',ten:'10',teacher:'先生',see:'見る・会う',june:'6月',juice:'ジュース',july:'7月',desk:'机',door:'ドア',girl:'女の子',good:'よい',
+ rain:'雨',red:'赤い',rice:'ごはん',drink:'飲む',dog:'犬',pen:'ペン',pink:'ピンク',walk:'歩く',speak:'話す',
+ racket:'ラケット',aya:'アヤ（人の名前）',
+ 'table tennis':'卓球','the guitar':'ギター','the piano':'ピアノ','in the park':'公園で','what sport':'どのスポーツ','every day':'毎日','my sister':'私の姉（妹）'
+},{
+ library:'図書館',cake:'ケーキ',pizza:'ピザ',cold:'寒い',tired:'疲れた',homework:'宿題',yellow:'黄色',start:'始める・始まる',stop:'止まる・やめる',
+ coming:'来ている（come の ing 形）',leaving:'出発している（leave の ing 形）',having:'持っている・食べている（have の ing 形）',by:'〜で（乗り物）',train:'電車',back:'もどって（come back で帰る）',from:'〜から',
+ rain:'雨が降る・雨',"that's":'that is を縮めた形',hour:'時間（60分）',hours:'時間（hour の複数形）',watched:'見た（watch の過去形）',long:'長い（How long で、どのくらい）',practiced:'練習した（practice の過去形）',
+ bought:'買った（buy の過去形）',book:'本',saw:'見た・会った（see の過去形）',shops:'店（shop の複数形）',"you'll":'you will を縮めた形',went:'行った（go の過去形）',want:'ほしい・（want to で）〜したい',
+ years:'年（year の複数形）',year:'年',buses:'バス（bus の複数形）',bus:'バス',did:'した（do の過去形）・（過去の疑問文をつくる語）',will:'〜するつもりだ・〜だろう',"where's":'where is を縮めた形',
+ was:'〜だった（is・am の過去形）',were:'〜だった（are の過去形）',after:'〜のあとに',math:'数学',winter:'冬',spring:'春',city:'都市',sport:'スポーツ',last:'この前の・最後の',or:'それとも・または',
+ right:'正しい（That’s all right で大丈夫）',little:'（a little で）少し',"they're":'they are を縮めた形',yesterday:'昨日',hall:'ホール',basketball:'バスケットボール',
+ which:'どちら・どの',there:'（there is で）〜がある',beautiful:'美しい',near:'〜の近くに',played:'した・遊んだ（play の過去形）',take:'とる・乗る・（時間が）かかる',car:'車',museum:'博物館・美術館',
+ wanted:'ほしかった（want の過去形）',swim:'泳ぐ',sing:'歌う',going:'（be going to で）〜する予定だ・行くところ',five:'5',month:'（暦の）月',"can't":'〜できない（cannot）',tokyo:'東京',minutes:'分（minute の複数形）',
+ about:'約・〜について',traveled:'旅行した（travel の過去形）',visiting:'訪れること（visit の ing 形）',between:'〜の間に',ago:'〜前に',eleven:'11',sorry:'すまなく思って・ごめんなさい',
+ sang:'歌った（sing の過去形）',blue:'青い',kyoto:'京都',well:'上手に・よく',winning:'勝っている（win の ing 形）',teaching:'教えている（teach の ing 形）',starting:'始まっている（start の ing 形）',
+ next:'次の',why:'なぜ',love:'大好きだ',wants:'ほしい・（wants to で）〜したい',us:'私たちに・私たちを',before:'〜の前に',difficult:'難しい',science:'理科',forgot:'忘れた（forget の過去形）',
+ ok:'わかった・いいよ',tried:'やってみた（try の過去形）',"we're":'we are を縮めた形',may:'〜してもよい',pen:'ペン',"i'll":'I will を縮めた形',tonight:'今夜',try:'やってみる',write:'書く',
+ wanting:'ほしがっている（want の ing 形）',writes:'書く（write に s）',used:'使った（use の過去形）',doing:'している・すること（do の ing 形）',washed:'洗った（wash の過去形）',store:'店',here:'ここに（Here you are で、はい、どうぞ）',
+ called:'電話した（call の過去形）',cleaned:'そうじした（clean の過去形）',free:'ひまな',busy:'忙しい',fun:'楽しいこと',great:'すばらしい',
+ 'will go':'行くだろう（yesterday には合わない）','more tall':'まちがい（tall は taller にする）','most tall':'まちがい（tall は tallest にする）','more good':'まちがい（good は better にする）',
+ 'a country':'1つの国（many のあとには置かない）',countrys:'まちがい（country は countries にする）','to do':'すること（finish のあとには置かない）','to start':'始めること','to leave':'出発すること','to want':'ほしがること',
+ 'every week':'毎週','this week':'今週','next week':'来週','is dance':'まちがい'
+},...T.map(t=>t.M));
+const WORDS=[].concat(...T.map(t=>t.WORDS.map(w=>Object.assign({},w,{g:t.name}))));
+const P=T[0].P.map((p,i)=>Object.assign({},p,{q:[].concat(...T.map(t=>t.P[i].q))}));
+
+/* ════════ 読み上げ ════════ */
+const syn=window.speechSynthesis;let voice=null,rate=0.85;
+const pickVoice=()=>{try{const v=syn.getVoices().filter(x=>/^en/i.test(x.lang));voice=v.find(x=>/en-US/i.test(x.lang)&&/Samantha|Google US|Aria|Jenny|Zira/i.test(x.name))||v.find(x=>/en-US/i.test(x.lang))||v[0]||null;}catch(e){}};
+if(syn){pickVoice();syn.onvoiceschanged=pickVoice;}
+function say(text,r){
+  if(!syn){document.getElementById('novoice').hidden=false;return;}
+  try{syn.cancel();}catch(e){}
+  const u=new SpeechSynthesisUtterance(text.replace(/___/g,'').replace(/\b[AB]:\s*/g,''));u.lang='en-US';if(voice)u.voice=voice;u.rate=r||rate;syn.speak(u);
+}
+document.querySelectorAll('.rate').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rate=+b.dataset.r;document.querySelectorAll('.rate button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.r===b.dataset.r));say(b.dataset.r==='0.6'?'slow':b.dataset.r==='1.05'?'fast':'normal');}));
+
+/* ════════ 文を、タッチできる単語に分ける ════════ */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const keyOf=t=>t.toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g,'').replace(/^'+|'+$/g,'').replace(/^(it's|i'm|you're|don't|let's|o'clock)$/,'$1');
+const meanOf=t=>{const k=keyOf(t);if(M[t.toLowerCase()])return M[t.toLowerCase()];return M[k]||M[k.replace(/s$/,'')]||'';};
+/* fill：___ に入れる語（答えたあと）。blank：答える前は空欄にする */
+function tokens(s,fill){
+  return s.split(/\s+/).filter(Boolean).map(tok=>{
+    if(/^[AB]:$/.test(tok))return `<span class="who">${tok}</span>`;
+    if(tok.includes('___')){const tail=tok.replace('___','');return fill?`<button class="w" data-t="${esc(fill)}" data-m="${esc(meanOf(fill))}"><span class="blank" style="color:var(--b)">${esc(fill)}</span></button>${esc(tail)}`:`<span class="blank">（　）</span>${esc(tail)}`;}
+    let word=tok,m='';const bar=tok.indexOf('|');if(bar>0){word=tok.slice(0,bar);m=tok.slice(bar+1);}
+    const lead=(word.match(/^[^A-Za-z']*/)||[''])[0],tail=(word.match(/[^A-Za-z']*$/)||[''])[0];
+    const core=word.slice(lead.length,word.length-tail.length);
+    if(!core)return esc(word);
+    return `${esc(lead)}<button class="w" data-t="${esc(core)}" data-m="${esc(m||meanOf(core))}">${esc(core)}</button>${esc(tail)}`;
+  }).join(' ');
+}
+const plainText=s=>s.replace(/\|[^\s.,?!]+/g,'');
+
+/* ════════ 見返す単語 ════════ */
+const WKEY=KEY+'-words';let book={};
+try{book=JSON.parse(localStorage.getItem(WKEY)||'{}')||{};}catch(e){book={};}
+const save=()=>{try{localStorage.setItem(WKEY,JSON.stringify(book));}catch(e){}};
+function remember(t,m){const k=t.replace(/[,.?!]$/,'');const o=book[k]||{m,c:0};o.c++;if(m)o.m=m;book[k]=o;save();}
+const wl=document.getElementById('wl');
+function drawWords(){
+  const list=Object.entries(book).sort((a,b)=>b[1].c-a[1].c);
+  wl.innerHTML=list.length?list.map(([k,o])=>`<li><button class="play" data-say="${esc(k)}" aria-label="${esc(k)}を聞く">▶</button><div><b>${esc(k)}</b><small>${esc(o.m||'')}</small></div><span class="cnt">${o.c}回</span><button class="del" data-del="${esc(k)}" aria-label="${esc(k)}を消す">×</button></li>`).join(''):'<li class="empty">まだ単語はない。英文の単語をタッチすると、ここにたまる。</li>';
+}
+wl.addEventListener('click',e=>{const p=e.target.closest('[data-say]'),d=e.target.closest('[data-del]');if(p)say(p.dataset.say);if(d){delete book[d.dataset.del];save();drawWords();}});
+document.getElementById('wclear').addEventListener('click',()=>{book={};save();drawWords();});
+
+/* ════════ 下の吹き出し ════════ */
+const sheet=document.getElementById('sheet'),shW=document.getElementById('shW'),shM=document.getElementById('shM');let cur='';
+function showWord(t,m,btn){
+  document.querySelectorAll('.w.hit').forEach(b=>b.classList.remove('hit'));if(btn)btn.classList.add('hit');
+  cur=t;shW.textContent=t;shM.textContent=m||'';sheet.classList.add('show');say(t);remember(t,m);
+}
+const closeSheet=()=>{sheet.classList.remove('show');document.querySelectorAll('.w.hit').forEach(b=>b.classList.remove('hit'));};
+document.getElementById('shPlay').addEventListener('click',()=>say(cur));
+document.getElementById('shClose').addEventListener('click',closeSheet);
+document.addEventListener('click',e=>{const w=e.target.closest('.w');if(w){showWord(w.dataset.t,w.dataset.m,w);}});
+
+/* ════════ 覚える ════════ */
+const groups=[...new Set(WORDS.map(w=>w.g))];
+const gname={};
+document.getElementById('wordlist').innerHTML=groups.map(g=>`<h2 class="grp">${gname[g]||g}</h2>`+WORDS.filter(w=>w.g===g).map(w=>`<div class="wd"><button class="play" data-sayw="${esc(w.t)}" aria-label="${esc(w.t)}を聞く">▶</button><div class="head"><button class="w" data-t="${esc(w.t)}" data-m="${esc(w.m)}">${esc(w.t)}</button><small>${esc(w.m)}</small></div><p class="ex en"><button class="play" style="width:30px;height:30px;font-size:11px;margin-right:4px;vertical-align:middle" data-sayx="${esc(plainText(w.ex))}" aria-label="例文を聞く">▶</button>${tokens(w.ex)}</p><p class="ex-ja">${esc(w.exja)}</p></div>`).join('')).join('');
+document.getElementById('wordlist').addEventListener('click',e=>{const a=e.target.closest('[data-sayw]'),b=e.target.closest('[data-sayx]');if(a)say(a.dataset.sayw);if(b)say(b.dataset.sayx);});
+
+/* ════════ 問題 ════════ */
+const DKEY=KEY+'-done';let done={};try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{};}catch(e){done={};}
+const saveDone=()=>{try{localStorage.setItem(DKEY,JSON.stringify(done));}catch(e){}};
+const pat=document.getElementById('pat'),qsel=document.getElementById('qsel'),qrun=document.getElementById('qrun');
+function drawPat(){pat.innerHTML=P.map((p,i)=>`<button data-p="${i}"><b>${i+1}．${p.name}</b><span>${p.desc}</span><em>${done[p.id]?'✓ 全問正解した回あり':''}</em></button>`).join('');}
+drawPat();
+const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+
+const pick10=pi=>shuffle(P[pi].q.map((_,i)=>i)).slice(0,10);
+let run=null; /* {pi, order:[問題番号], n:今の位置, wrong:Set, answered} */
+pat.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;start(+b.dataset.p,pick10(+b.dataset.p));});
+function start(pi,order){run={pi,order,n:0,wrong:new Set(),answered:false};qsel.hidden=true;qrun.hidden=false;closeSheet();drawQ();scrollTo(0,0);}
+function back(){try{syn&&syn.cancel();}catch(e){}run=null;qrun.hidden=true;qsel.hidden=false;drawPat();closeSheet();scrollTo(0,0);}
+
+function head(){
+  const p=P[run.pi],tot=run.order.length;
+  return `<div class="qtop"><button class="back" data-back>← 型を選ぶ</button><span class="nm">${p.name}</span><span class="pg">${Math.min(run.n+1,tot)} / ${tot}</span></div><div class="bar"><i style="width:${run.n/tot*100}%"></i></div>`;
+}
+function drawQ(){
+  const p=P[run.pi];run.answered=false;
+  if(run.n>=run.order.length)return drawEnd();
+  const q=p.q[run.order[run.n]];let body='';
+  if(p.id==='p1'){body=`<div class="listen"><button data-listen="${esc(q.say)}">▶ 聞く</button><button class="slow" data-slow="${esc(q.say)}">ゆっくり聞く</button></div>`;}
+  if(p.id==='p2'){body=`<p class="qja">${esc(q.ja)}</p>`;}
+  if(p.id==='p3'){body=`<p class="qen en">${tokens(q.s)}</p>`;}
+  if(p.id==='p4'){body=`<p class="qen en"><span class="who">A:</span> ${tokens(q.a)}</p><p class="ask" style="margin-top:6px">B の返事は？</p>`;}
+  if(p.id==='p6'){body=`<div class="listen"><button data-listen="${esc(q.a)}">▶ 質問を聞く</button><button class="slow" data-slow="${esc(q.a)}">ゆっくり聞く</button></div>`;}
+  if(p.id==='p5'){
+    run.cards=shuffle([...q.a,...q.x]);run.pick=[];run.tries=0;
+    qrun.innerHTML=head()+`<div class="qbox"><p class="ask">${p.ask}</p><p class="qja">${esc(q.ja)}</p><div class="ans"></div><div class="pool"></div><p class="cm"></p><div class="next"><button class="go" data-check>答え合わせ</button><button data-reset>やり直す</button><button data-show hidden>答えを見る</button></div><p class="msg"></p><div class="afterbox"></div></div>`;
+    drawCards();return;
+  }
+  /* 選ぶ問題：c[0] が正解 */
+  const ch=shuffle(q.c.map((c,i)=>({en:Array.isArray(c)?c[0]:c,ja:Array.isArray(c)?c[1]:meanOf(c)||M[keyOf(c)]||'',ok:i===0})));
+  run.ch=ch;
+  qrun.innerHTML=head()+`<div class="qbox"><p class="ask">${p.ask}</p>${body}<div class="chs">${ch.map((c,i)=>`<button class="ch" data-ch="${i}"><b>${esc(c.en)}</b><small hidden>${esc(c.ja)}</small></button>`).join('')}</div><p class="msg"></p><div class="afterbox"></div></div>`;
+  if(p.id==='p1')setTimeout(()=>say(q.say),250);
+  if(p.id==='p6')setTimeout(()=>say(q.a),250);
+}
+/* 答えたあとに出す文（単語をタッチできる） */
+function tipHTML(q){return q.t?`<div class="tip"><b>${esc(q.t[0])}</b><span>${esc(q.t[1])}</span></div>`:'';}
+function afterHTML(p,q){return tipHTML(q)+afterBody(p,q);}
+function afterBody(p,q){
+  const line=(en,ja,lab)=>`<p class="lab">${lab}</p><div class="line"><button class="play" data-sayx="${esc(plainText(en))}" aria-label="聞く">▶</button><div><p class="en">${tokens(en)}</p><p class="ja">${esc(ja)}</p></div></div>`;
+  if(p.id==='p3'){const ans=q.c[0];return `<div class="after">${'<p class="lab">文の単語をタッチすると意味が出る</p>'}<div class="line"><button class="play" data-sayx="${esc(q.s.replace('___',ans))}" aria-label="聞く">▶</button><div><p class="en">${tokens(q.s,ans)}</p><p class="ja">${esc(q.ja)}</p></div></div></div>`;}
+  if(p.id==='p4'||p.id==='p6'){const c=q.c[0];return `<div class="after">${line('A: '+q.a,q.aja,p.id==='p6'?'聞こえた質問（単語をタッチすると意味が出る）':'会話（単語をタッチすると意味が出る）')}<div class="line" style="margin-top:4px"><button class="play" data-sayx="${esc(c[0])}" aria-label="聞く">▶</button><div><p class="en"><span class="who">B:</span> ${tokens(c[0])}</p><p class="ja">${esc(c[1])}</p></div></div></div>`;}
+  if(p.id==='p5'){const s=q.a.join(' ')+q.p;return `<div class="after">${line(s,q.ja,'できた英文（単語をタッチすると意味が出る）')}</div>`;}
+  return '';
+}
+function nextBtns(){return `<div class="next"><button class="go" data-next>${run.n+1>=run.order.length?'結果を見る':'次へ →'}</button></div>`;}
+
+function choose(i){
+  if(run.answered)return;run.answered=true;
+  const p=P[run.pi],q=p.q[run.order[run.n]],c=run.ch[i],box=qrun.querySelector('.chs'),msg=qrun.querySelector('.msg');
+  box.classList.add('done');
+  box.querySelectorAll('.ch').forEach((b,j)=>{b.querySelector('small').hidden=false;if(run.ch[j].ok)b.classList.add('ok');});
+  const right=run.ch.find(x=>x.ok);
+  if(c.ok){msg.className='msg ok';msg.textContent='正解！';}
+  else{box.querySelectorAll('.ch')[i].classList.add('ng');run.wrong.add(run.order[run.n]);msg.className='msg ng';msg.textContent='おしい。正しいのは「'+right.en+'」';}
+  /* 発音：正解の語・文を読む */
+  const speak=p.id==='p3'?q.s.replace('___',q.c[0]):(p.id==='p4'||p.id==='p6')?right.en:right.en;
+  say(speak);
+  qrun.querySelector('.afterbox').innerHTML=afterHTML(p,q)+nextBtns();
+}
+function drawCards(){
+  const ans=qrun.querySelector('.ans'),pool=qrun.querySelector('.pool');
+  ans.innerHTML=run.pick.map(i=>`<button class="card" data-backc="${i}">${esc(run.cards[i])}</button>`).join('');
+  pool.innerHTML=run.cards.map((c,i)=>`<button class="card${run.pick.includes(i)?' used':''}" data-pick="${i}">${esc(c)}</button>`).join('');
+}
+function cardMean(t){const k=t.toLowerCase();if(M[k])return M[k];return [...new Set(t.split(' ').map(w=>meanOf(w)).filter(Boolean))].join('／');}
+function finishOrder(ok){
+  const p=P[run.pi],q=p.q[run.order[run.n]],msg=qrun.querySelector('.msg'),ans=qrun.querySelector('.ans');
+  run.answered=true;run.pick=q.a.map(w=>run.cards.indexOf(w));drawCards();
+  ans.className='ans ok';qrun.querySelector('.pool').hidden=true;qrun.querySelector('.cm').hidden=true;
+  qrun.querySelectorAll('[data-check],[data-reset],[data-show]').forEach(b=>b.hidden=true);
+  msg.className='msg ok';msg.textContent=ok?'正解！ '+q.a.join(' ')+q.p:'答え：'+q.a.join(' ')+q.p;
+  say(q.a.join(' ')+q.p);
+  qrun.querySelector('.afterbox').innerHTML=afterHTML(p,q)+nextBtns();
+}
+function drawEnd(){
+  const p=P[run.pi],w=[...run.wrong];
+  if(run.order.length===10&&!w.length){done[p.id]=1;saveDone();}
+  
+  const label=i=>{const q=p.q[i];if(p.id==='p1')return `<b>${esc(q.say)}</b>`;if(p.id==='p2')return `${esc(q.ja)} → <b>${esc(q.c[0])}</b>`;if(p.id==='p3')return `<b>${esc(q.s.replace('___',q.c[0]))}</b>`;if(p.id==='p5')return `<b>${esc(q.a.join(' ')+q.p)}</b>`;return `<b>${esc(q.a)}</b> → <b>${esc(q.c[0][0])}</b>`;};
+  qrun.innerHTML=`<div class="qtop"><button class="back" data-back>← 型を選ぶ</button><span class="nm">${p.name}</span></div><div class="end">`+
+   (w.length?`<h2>まちがえた問題が ${w.length}問</h2><p>まちがえた問題だけ、もう一度やろう。</p><div class="next"><button class="go" data-retry>まちがえた問題だけもう一度</button><button data-again>別の10問をやる</button></div><ul>${w.map(i=>`<li>${label(i)}</li>`).join('')}</ul>`
+   :`<h2>全部できた！</h2><p>ほかの型にも挑戦しよう。</p><div class="next"><button class="go" data-back>型を選ぶ</button><button data-again>別の10問をやる</button></div>`)+`</div>`;
+  scrollTo(0,0);
+}
+qrun.addEventListener('click',e=>{
+  if(e.target.closest('.w'))return;
+  const t=e.target;
+  if(t.closest('[data-back]'))return back();
+  if(t.closest('[data-listen]'))return say(t.closest('[data-listen]').dataset.listen);
+  if(t.closest('[data-slow]'))return say(t.closest('[data-slow]').dataset.slow,0.6);
+  if(t.closest('[data-sayx]'))return say(t.closest('[data-sayx]').dataset.sayx);
+  if(t.closest('[data-ch]'))return choose(+t.closest('[data-ch]').dataset.ch);
+  if(t.closest('[data-next]')){run.n++;closeSheet();drawQ();scrollTo(0,0);return;}
+  if(t.closest('[data-retry]')){const w=[...run.wrong];return start(run.pi,shuffle(w));}
+  if(t.closest('[data-again]'))return start(run.pi,pick10(run.pi));
+  if(run.answered)return;
+  const q=P[run.pi].q[run.order[run.n]],ans=qrun.querySelector('.ans'),msg=qrun.querySelector('.msg'),cm=qrun.querySelector('.cm');
+  const pk=t.closest('[data-pick]'),bk=t.closest('[data-backc]');
+  if(pk&&!run.pick.includes(+pk.dataset.pick)){const c=run.cards[+pk.dataset.pick];run.pick.push(+pk.dataset.pick);say(c);cm.textContent=c+'：'+cardMean(c);}
+  else if(bk){run.pick=run.pick.filter(i=>i!==+bk.dataset.backc);cm.textContent='';}
+  else if(t.closest('[data-reset]')){run.pick=[];run.cards=shuffle(run.cards);cm.textContent='';}
+  else if(t.closest('[data-show]')){return finishOrder(false);}
+  else if(t.closest('[data-check]')){
+    const made=run.pick.map(i=>run.cards[i]);
+    if(made.join(' ')===q.a.join(' ')){if(run.tries>0)run.wrong.add(run.order[run.n]);return finishOrder(true);}
+    run.tries++;run.wrong.add(run.order[run.n]);ans.className='ans';void ans.offsetWidth;ans.className='ans ng';msg.className='msg ng';msg.textContent=made.length<q.a.length?'まだカードが足りない。':'おしい。ヒント：'+q.h;qrun.querySelector('[data-show]').hidden=false;return;
+  }else return;
+  ans.className='ans';msg.textContent='';msg.className='msg';drawCards();
+});
+
+/* ════════ タブ ════════ */
+const tabs=document.querySelectorAll('[data-tab]');
+tabs.forEach(t=>t.addEventListener('click',()=>{try{syn&&syn.cancel();}catch(e){}closeSheet();tabs.forEach(x=>x.setAttribute('aria-selected',x===t));['learn','quiz','words'].forEach(id=>document.getElementById(id).hidden=id!==t.dataset.tab);if(t.dataset.tab==='words')drawWords();scrollTo(0,0);}));
+drawWords();
+
+/* 確かめ用：辞書にない語を書き出す */
+window.__check=()=>{const miss=new Set();const chk=s=>s.split(/\s+/).forEach(tok=>{if(tok.includes('|')||/^[AB]:$/.test(tok)||tok.includes('___'))return;const core=tok.replace(/^[^A-Za-z']+|[^A-Za-z']+$/g,'');if(core&&!meanOf(core))miss.add(core);});
+ WORDS.forEach(w=>chk(w.ex));P.forEach(p=>p.q.forEach(q=>{if(q.s)chk(q.s);if(q.a&&typeof q.a==='string')chk(q.a);if(Array.isArray(q.a))chk(q.a.join(' '));if(q.c)q.c.forEach(c=>chk(Array.isArray(c)?c[0]:c));if(q.x)chk(q.x.join(' '));}));return [...miss];};
+}
+</script>
+</body>
+</html>
